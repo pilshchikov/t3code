@@ -1,7 +1,7 @@
 import {
   EnvironmentRegistry,
-  ConnectionTransientError,
   EnvironmentSupervisor,
+  fetchSharedEnvironmentCatalog,
   PrimaryConnectionTarget,
   isSharedHostConnectionTarget,
   sharedEnvironmentRegistrations,
@@ -9,58 +9,55 @@ import {
   type PreparedConnection,
   type PrimaryConnectionRegistration,
 } from "@t3tools/client-runtime/connection";
-import { environmentEndpointUrl } from "@t3tools/client-runtime/environment";
-import { SharedEnvironmentCatalog, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { environmentGatewayPath } from "@t3tools/shared/environmentGateway";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { HttpClient, HttpClientResponse } from "effect/http";
+
+const DENIED_STATUSES = new Set([401, 403, 404]);
 
 export const discoverSharedHostEnvironments = Effect.fn("mobile.sharedEnvironments.discover")(
   function* (host: PreparedConnection) {
+    const authorization = host.httpAuthorization;
     if (
       host.target._tag !== "BearerConnectionTarget" ||
-      host.httpAuthorization?._tag !== "Bearer" ||
+      // A relay token is minted per environment, so it cannot be presented for the host's gateway.
+      !(
+        authorization?._tag === "Bearer" ||
+        (authorization?._tag === "Dpop" && authorization.directConnection !== undefined)
+      ) ||
       environmentGatewayPath(host.httpBaseUrl) !== ""
     ) {
       return Option.some<ReadonlyArray<PrimaryConnectionRegistration>>([]);
     }
     const connectionId = host.target.connectionId;
-    const http = yield* HttpClient.HttpClient;
-    return yield* http
-      .get(environmentEndpointUrl(host.httpBaseUrl, "/api/shared-environments"), {
-        headers: { authorization: `Bearer ${host.httpAuthorization.token}` },
-      })
-      .pipe(
-        Effect.flatMap((response) =>
-          Effect.gen(function* () {
-            // Revocation and older hosts are authoritative; transport failures retain the last catalog.
-            if ([401, 403, 404].includes(response.status)) return [];
-            if (response.status !== 200)
-              return yield* new ConnectionTransientError({
-                reason: "endpoint-unavailable",
-                detail: "The host's shared environment catalog is temporarily unavailable.",
-              });
-            const catalog =
-              yield* HttpClientResponse.schemaBodyJson(SharedEnvironmentCatalog)(response);
-            return sharedEnvironmentRegistrations(
-              new PrimaryConnectionTarget({
-                environmentId: host.environmentId,
-                label: host.label,
-                httpBaseUrl: host.httpBaseUrl,
-                wsBaseUrl: host.socketUrl,
-              }),
-              catalog,
-              { environmentId: host.environmentId, connectionId },
-            );
+    return yield* fetchSharedEnvironmentCatalog(host, 5_000).pipe(
+      Effect.map((catalog) =>
+        sharedEnvironmentRegistrations(
+          new PrimaryConnectionTarget({
+            environmentId: host.environmentId,
+            label: host.label,
+            httpBaseUrl: host.httpBaseUrl,
+            wsBaseUrl: host.socketUrl,
           }),
+          catalog,
+          { environmentId: host.environmentId, connectionId },
         ),
-        Effect.timeout("5 seconds"),
-        Effect.option,
-      );
+      ),
+      // Revocation and older hosts are authoritative; transport failures retain the last catalog.
+      Effect.catchIf(
+        (error) =>
+          error._tag === "EnvironmentAuthInvalidError" ||
+          error._tag === "EnvironmentScopeRequiredError" ||
+          (error._tag === "RemoteEnvironmentAuthUndeclaredStatusError" &&
+            DENIED_STATUSES.has(error.status)),
+        () => Effect.succeed([]),
+      ),
+      Effect.option,
+    );
   },
 );
 

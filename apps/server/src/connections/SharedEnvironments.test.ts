@@ -14,6 +14,7 @@ import {
   type ExecutionEnvironmentDescriptor,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
@@ -32,6 +33,7 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import { makeDpopKey } from "../auth/dpop.testkit.ts";
 import * as AuthHttp from "../auth/http.ts";
 import * as SessionStore from "../auth/SessionStore.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
@@ -267,6 +269,61 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
             typeof frames[0] === "string" ? frames[0] : new TextDecoder().decode(frames[0]),
           );
           expect(message).toEqual({ machine: "Mac Mini", scopes: [...phoneScopes].sort() });
+          const key = makeDpopKey();
+          const nativePairing = yield* hostAuth.issuePairingCredential({
+            scopes: [...phoneScopes].sort(),
+          });
+          const nativeToken = (yield* hostAuth.exchangeBootstrapCredentialForAccessToken(
+            nativePairing.credential,
+            undefined,
+            { deviceType: "mobile" },
+            { proofKeyThumbprint: key.thumbprint },
+          )).access_token;
+          const iat = Math.floor((yield* DateTime.now).epochMilliseconds / 1_000);
+          const fetchAsNativePhone = (url: string, method: "GET" | "POST" = "GET") =>
+            http.execute(
+              HttpClientRequest.make(method)(url).pipe(
+                HttpClientRequest.setHeaders({
+                  authorization: `DPoP ${nativeToken}`,
+                  dpop: key.sign({ method, url, token: nativeToken, iat }),
+                }),
+              ),
+            );
+          const nativeCatalog = yield* fetchAsNativePhone(hostUrl + "/api/shared-environments");
+          expect(yield* nativeCatalog.json).toEqual(catalog);
+          const nativeResponse = yield* fetchAsNativePhone(base + "/api/example");
+          expect(yield* nativeResponse.json).toEqual({
+            machine: "Mac Mini",
+            scopes: [...phoneScopes].sort(),
+          });
+          const nativeTicket = (yield* (yield* fetchAsNativePhone(
+            base + "/api/auth/websocket-ticket/rpc",
+            "POST",
+          )).json) as { ticket: string };
+          const nativeWsUrl = new URL(base + "/ws");
+          nativeWsUrl.protocol = "ws:";
+          nativeWsUrl.searchParams.set("wsTicket", nativeTicket.ticket);
+          nativeWsUrl.searchParams.set(
+            "dpop",
+            key.sign({ method: "GET", url: base + "/ws", token: nativeTicket.ticket, iat }),
+          );
+          const nativeSocket = yield* Socket.makeWebSocket(nativeWsUrl.href).pipe(
+            Effect.provide(NodeWS.layerWebSocketConstructor),
+          );
+          const nativeFrames = yield* (yield* nativeSocket.reader).pull;
+          expect(
+            JSON.parse(
+              typeof nativeFrames[0] === "string"
+                ? nativeFrames[0]
+                : new TextDecoder().decode(nativeFrames[0]),
+            ).machine,
+          ).toBe("Mac Mini");
+          const unsigned = yield* http.execute(
+            HttpClientRequest.get(base + "/api/example").pipe(
+              HttpClientRequest.setHeaders({ authorization: `DPoP ${nativeToken}` }),
+            ),
+          );
+          expect(unsigned.status).toBe(401);
           ticketAudiences = false;
           const cookieUrl = new URL(base + "/ws");
           cookieUrl.protocol = "ws:";

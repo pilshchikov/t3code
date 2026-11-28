@@ -16,6 +16,7 @@ import {
   BearerConnectionCredential,
   BearerConnectionProfile,
   type ConnectionCatalogEntry,
+  DpopConnectionCredential,
   SshConnectionProfile,
   type ConnectionCredential,
   type ConnectionProfile,
@@ -28,6 +29,7 @@ import {
   type ConnectionTarget,
 } from "./model.ts";
 import * as ConnectionProfileStore from "./profileStore.ts";
+import * as ManagedRelay from "../relay/managedRelay.ts";
 import * as RpcHttp from "../rpc/http.ts";
 import {
   PullRequestRoutingPermissions,
@@ -64,6 +66,8 @@ const makeDependencies = Effect.fn("TestConnectionResolver.makeDependencies")((o
   readonly primaryBearerToken?: string;
   readonly prepareSsh?: ClientCapabilities.SshEnvironmentGateway["Service"]["prepare"];
   readonly descriptorProtocolVersion?: number | null | undefined;
+  readonly authorizeDirectDpopHttp?: RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization["Service"]["authorizeDirectDpopHttp"];
+  readonly signer?: ManagedRelay.ManagedRelayDpopSigner["Service"];
 }) => {
   const profiles = new Map(
     (options?.profiles ?? []).map((profile) => [profile.connectionId, profile]),
@@ -111,7 +115,7 @@ const makeDependencies = Effect.fn("TestConnectionResolver.makeDependencies")((o
         })),
     authorizeDpopHttp: () => Effect.die("unused"),
     authorizeDirectDpop: () => Effect.die("unused"),
-    authorizeDirectDpopHttp: () => Effect.die("unused"),
+    authorizeDirectDpopHttp: options?.authorizeDirectDpopHttp ?? (() => Effect.die("unused")),
     rememberCheckedDescriptor: () => Effect.void,
     renewDpopBeforeExpiry: () => Effect.die("unused"),
   });
@@ -170,6 +174,9 @@ const makeDependencies = Effect.fn("TestConnectionResolver.makeDependencies")((o
     ),
     Layer.succeed(RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization, remote),
     Layer.succeed(ClientCapabilities.SshEnvironmentGateway, ssh),
+    options?.signer === undefined
+      ? Layer.empty
+      : Layer.succeed(ManagedRelay.ManagedRelayDpopSigner, options.signer),
   );
 
   return Effect.succeed(ConnectionResolver.layer.pipe(Layer.provide(layerDependencies)));
@@ -238,6 +245,107 @@ describe("ConnectionResolver", () => {
           .filter((call) => call.authorization !== null)
           .every((call) => call.url.startsWith(gateway + "/")),
       ).toBe(true);
+    }),
+  );
+  it.effect("connects a phone paired with its DPoP key to a shared environment", () =>
+    Effect.gen(function* () {
+      const gateway = "https://mac.test/api/shared-environments/proxy/mini";
+      const target = new PrimaryConnectionTarget({
+        environmentId: ENVIRONMENT_ID,
+        label: "Mini",
+        httpBaseUrl: gateway,
+        wsBaseUrl: gateway.replace("https:", "wss:") + "/ws",
+        sharedHost: { environmentId: EnvironmentId.make("host"), connectionId: "phone-host" },
+      });
+      const calls: Array<{ url: string; authorization: string | null; dpop: string | null }> = [];
+      const renewals: Array<string | undefined> = [];
+      const layerBroker = yield* makeDependencies({
+        profiles: [
+          new BearerConnectionProfile({
+            connectionId: "phone-host",
+            environmentId: EnvironmentId.make("host"),
+            label: "Mac",
+            httpBaseUrl: "https://mac.test/",
+            wsBaseUrl: "wss://mac.test/ws",
+          }),
+        ],
+        credentials: [
+          [
+            "phone-host",
+            new DpopConnectionCredential({ accessToken: "stale-token", expiresAtEpochMs: 0 }),
+          ],
+        ],
+        authorizeDirectDpopHttp: (connection, rejectedAccessToken) =>
+          Effect.sync(() => {
+            renewals.push(rejectedAccessToken);
+            return {
+              _tag: "Dpop" as const,
+              accessToken: rejectedAccessToken === undefined ? "stale-token" : "host-token",
+              expiresAtEpochMs: 1_000,
+              directConnection: connection,
+            };
+          }),
+        signer: {
+          thumbprint: Effect.succeed("phone-key"),
+          createProof: ({ method, url, accessToken }) =>
+            Effect.succeed(`proof:${method}:${url}:${accessToken}`),
+        },
+        fetch: (input, init) => {
+          const request = input instanceof Request ? input : new Request(input, init);
+          const authorization = request.headers.get("authorization");
+          const dpop = request.headers.get("dpop");
+          calls.push({ url: request.url, authorization, dpop });
+          if (request.url.includes("/api/shared-environments/")) {
+            if (
+              authorization !== "DPoP host-token" ||
+              dpop !== `proof:${request.method}:${request.url}:host-token`
+            )
+              return Promise.resolve(
+                Response.json(
+                  {
+                    _tag: "EnvironmentAuthInvalidError",
+                    code: "auth_invalid",
+                    reason: "invalid_credential",
+                    traceId: "trace",
+                  },
+                  { status: 401 },
+                ),
+              );
+            if (request.url.endsWith("/api/auth/websocket-ticket/rpc"))
+              return Promise.resolve(
+                Response.json({ ticket: "host-ticket", expiresAt: "2099-01-01T00:00:00Z" }),
+              );
+          }
+          return Promise.resolve(
+            Response.json({
+              environmentId: request.url.includes("/proxy/") ? ENVIRONMENT_ID : "host",
+              label: "Mac",
+              platform: { os: "darwin", arch: "arm64" },
+              serverVersion: "0.1.2",
+              orchestrationProtocolVersion: ORCHESTRATION_PROTOCOL_VERSION,
+              capabilities: { repositoryIdentity: true },
+            }),
+          );
+        },
+      });
+      const broker = yield* ConnectionResolver.ConnectionResolver.pipe(Effect.provide(layerBroker));
+      const prepared = yield* broker.prepare(catalogEntry(target));
+      expect(renewals).toEqual([undefined, "stale-token"]);
+      expect(prepared.httpAuthorization).toEqual({
+        _tag: "Dpop",
+        accessToken: "host-token",
+        expiresAtEpochMs: 1_000,
+        directConnection: { connectionId: "phone-host", httpBaseUrl: "https://mac.test/" },
+      });
+      const socketUrl = new URL(prepared.socketUrl);
+      expect(socketUrl.pathname).toBe("/api/shared-environments/proxy/mini/ws");
+      expect(socketUrl.searchParams.get("wsTicket")).toBe("host-ticket");
+      expect(socketUrl.searchParams.get("dpop")).toBe(
+        "proof:GET:https://mac.test/api/shared-environments/proxy/mini/ws:host-ticket",
+      );
+      const authorized = calls.filter((call) => call.authorization !== null);
+      expect(authorized.every((call) => call.url.startsWith(gateway + "/"))).toBe(true);
+      expect(authorized.map((call) => call.url)).toContain(`${gateway}/.well-known/t3/environment`);
     }),
   );
   it.effect("rejects a changed host identity or gateway origin before sending its credential", () =>

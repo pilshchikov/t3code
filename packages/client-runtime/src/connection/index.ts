@@ -23,4 +23,7 @@ export { orchestrationProtocolCompatibilityError } from "./compatibility.ts";
 // Flat so consumers' inferred command types can name it.
 export { OutdatedHostUpdateError } from "./outdatedHostUpdate.ts";
 
-export { sharedEnvironmentRegistrations } from "./sharedEnvironmentRoutes.ts";
+export {
+  fetchSharedEnvironmentCatalog,
+  sharedEnvironmentRegistrations,
+} from "./sharedEnvironmentRoutes.ts";

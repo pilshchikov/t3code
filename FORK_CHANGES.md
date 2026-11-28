@@ -1,5 +1,29 @@
 # Fork Changes
 
+## Shared host environments for DPoP-paired phones, 2026-11-28
+
+- Upstream's direct pairing (`e396bb2e26`) binds a native phone's host credential to its DPoP
+  key, so the prepared host carries `Dpop` authorization instead of `Bearer`. Native discovery
+  and the shared-target broker accepted only bearer credentials, so the phone never requested
+  `/api/shared-environments` and lost every "Shared through host" environment.
+- Native discovery now reads the catalog through `fetchSharedEnvironmentCatalog`
+  (client-runtime `connection/sharedEnvironmentRoutes.ts`), which uses the existing
+  authenticated environment request path for Bearer and direct DPoP hosts, including renewal
+  and one retry after a refused token. Relay-minted DPoP tokens stay excluded, since each is
+  minted per environment.
+- A shared target whose host credential is DPoP renews the token with the paired host itself
+  and keeps that host as `directConnection`, so socket renewal shares the host's credential
+  lock instead of renewing twice. Ticket, upgrade and descriptor proofs each sign the exact
+  gateway URL. Host identity and origin checks still run before the credential is sent.
+  Sources: client-runtime `connection/resolver.ts`, mobile `connection/shared-environments.ts`.
+- The server already accepted DPoP sessions on the catalog, proxied HTTP, proxied ticket and
+  gateway WebSocket, so it needed no change. A DPoP phone case in
+  `connections/SharedEnvironments.test.ts` now covers those four routes plus a refused unsigned
+  request.
+- Validation: the new mobile discovery and client-runtime resolver cases fail on the prior code.
+  Focused client-runtime, mobile, web and server tests, six package typechecks, `vp check`,
+  `knip:check` and `i18n:check` pass. No device run was performed.
+
 ## Folder settings on top of upstream tracked folders, 2026-11-25
 
 - Upstream's `trackedFolders` is now the only list of a project's folders. The fork's

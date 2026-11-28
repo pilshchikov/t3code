@@ -9,6 +9,8 @@ import {
   type PreparedConnection,
 } from "@t3tools/client-runtime/connection";
 import { EnvironmentId } from "@t3tools/contracts";
+import { RemoteEnvironmentAuthorization } from "@t3tools/client-runtime/authorization";
+import { ManagedRelay } from "@t3tools/client-runtime/relay";
 import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -176,30 +178,91 @@ describe("native shared environment discovery", () => {
         }
       }),
   );
-  it.effect(
-    "does not recursively discover through a gateway or attempt proof-only credentials",
-    () =>
-      Effect.gen(function* () {
-        for (const current of [
-          { ...host, httpBaseUrl: "https://mac.test/api/shared-environments/proxy/mini" },
-          {
-            ...host,
-            httpAuthorization: {
-              _tag: "Dpop" as const,
-              accessToken: "proof",
-              expiresAtEpochMs: 123,
-            },
+  it.effect("does not recursively discover through a gateway or present a relay-minted token", () =>
+    Effect.gen(function* () {
+      for (const current of [
+        { ...host, httpBaseUrl: "https://mac.test/api/shared-environments/proxy/mini" },
+        {
+          ...host,
+          httpAuthorization: {
+            _tag: "Dpop" as const,
+            accessToken: "proof",
+            expiresAtEpochMs: 123,
           },
-        ]) {
-          const result = yield* discoverSharedHostEnvironments(current).pipe(
-            Effect.provide(
-              layerRemoteHttpClient(() => {
-                throw new Error("Discovery should not make a request");
+        },
+      ]) {
+        const result = yield* discoverSharedHostEnvironments(current).pipe(
+          Effect.provide(
+            layerRemoteHttpClient(() => {
+              throw new Error("Discovery should not make a request");
+            }),
+          ),
+        );
+        expect(Option.getOrThrow(result)).toEqual([]);
+      }
+    }),
+  );
+  it.effect("discovers through a host paired with the device's DPoP key", () =>
+    Effect.gen(function* () {
+      const directConnection = { connectionId: "phone-mac", httpBaseUrl: "https://mac.test/" };
+      const dpopHost: PreparedConnection = {
+        ...host,
+        httpAuthorization: {
+          _tag: "Dpop",
+          accessToken: "expired-token",
+          expiresAtEpochMs: 0,
+          directConnection,
+        },
+      };
+      const renewals: Array<unknown> = [];
+      const authorizeDirectDpopHttp: RemoteEnvironmentAuthorization["Service"]["authorizeDirectDpopHttp"] =
+        (connection) =>
+          Effect.sync(() => {
+            renewals.push(connection);
+            return {
+              _tag: "Dpop" as const,
+              accessToken: "current-token",
+              expiresAtEpochMs: Number.MAX_SAFE_INTEGER,
+              directConnection: connection,
+            };
+          });
+      const requests: Array<Request> = [];
+      const result = yield* discoverSharedHostEnvironments(dpopHost).pipe(
+        Effect.provide(
+          layerRemoteHttpClient((input, init) => {
+            requests.push(new Request(input, init));
+            return Promise.resolve(
+              Response.json({
+                environments: [
+                  { environmentId: "mini", label: "Mini", available: true, reason: null },
+                ],
               }),
-            ),
-          );
-          expect(Option.getOrThrow(result)).toEqual([]);
-        }
-      }),
+            );
+          }),
+        ),
+        Effect.provideService(ManagedRelay.ManagedRelayDpopSigner, {
+          thumbprint: Effect.succeed("phone-key"),
+          createProof: ({ method, url, accessToken }) =>
+            Effect.succeed(`proof:${method}:${url}:${accessToken}`),
+        }),
+        Effect.provideService(RemoteEnvironmentAuthorization, {
+          authorizeDirectDpopHttp,
+        } as unknown as RemoteEnvironmentAuthorization["Service"]),
+      );
+      expect(renewals).toEqual([directConnection]);
+      expect(
+        requests.map((r) => [r.url, r.headers.get("authorization"), r.headers.get("dpop")]),
+      ).toEqual([
+        [
+          "https://mac.test/api/shared-environments",
+          "DPoP current-token",
+          "proof:GET:https://mac.test/api/shared-environments:current-token",
+        ],
+      ]);
+      expect(Option.getOrThrow(result)[0]?.target).toMatchObject({
+        environmentId: "mini",
+        sharedHost: { environmentId: "host", connectionId: "phone-mac" },
+      });
+    }),
   );
 });

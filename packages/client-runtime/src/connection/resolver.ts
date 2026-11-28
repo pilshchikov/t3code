@@ -9,6 +9,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -18,10 +19,13 @@ import {
   appendClientConnectionParams,
   type ClientOwnerParams,
   readClientOwnerParams,
+  resolveRemoteDpopWebSocketConnectionUrl,
   resolveRemoteWebSocketConnectionUrl,
 } from "../authorization/remote.ts";
 import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";
+import { environmentEndpointUrl } from "../environment/endpoint.ts";
 import * as ClientCapabilities from "../platform/capabilities.ts";
+import * as ManagedRelay from "../relay/managedRelay.ts";
 import {
   BearerConnectionCredential,
   BearerConnectionProfile,
@@ -32,6 +36,7 @@ import * as ConnectionCredentialStore from "./credentialStore.ts";
 import {
   credentialMissingError,
   environmentMismatchError,
+  mapRemoteDpopEnvironmentError,
   mapRemoteEnvironmentError,
   profileMissingError,
 } from "./errors.ts";
@@ -80,6 +85,12 @@ const isBearerProfile = Schema.is(BearerConnectionProfile);
 const isSshProfile = Schema.is(SshConnectionProfile);
 const isBearerCredential = Schema.is(BearerConnectionCredential);
 
+const proofError = () =>
+  new ConnectionBlockedError({
+    reason: "configuration",
+    ...translatableDetail(msg("Could not create the environment authorization proof.")),
+  });
+
 function primarySocketUrl(
   target: PrimaryConnectionTarget,
   clientMetadata: AuthClientPresentationMetadata | undefined,
@@ -100,6 +111,7 @@ const makePrimaryBroker = Effect.fn("clientRuntime.connection.broker.makePrimary
   const profiles = yield* ConnectionProfileStore.ConnectionProfileStore;
   const credentials = yield* ConnectionCredentialStore.ConnectionCredentialStore;
   const httpClient = yield* HttpClient.HttpClient;
+  const signer = yield* Effect.serviceOption(ManagedRelay.ManagedRelayDpopSigner);
 
   return Effect.fn("clientRuntime.connection.broker.primary")(function* (
     target: PrimaryConnectionTarget,
@@ -138,28 +150,63 @@ const makePrimaryBroker = Effect.fn("clientRuntime.connection.broker.makePrimary
           expected: host.environmentId,
           actual: descriptor.environmentId,
         });
+      const credentialId = credentialConnectionId(host.connectionId);
       const credential = yield* credentials
-        .get(credentialConnectionId(host.connectionId))
-        .pipe(
-          Effect.map(Option.filter(isBearerCredential)),
-          Effect.flatMap(Effect.fromOption(() => credentialMissingError(host.connectionId))),
+        .get(credentialId)
+        .pipe(Effect.flatMap(Effect.fromOption(() => credentialMissingError(host.connectionId))));
+      if (isBearerCredential(credential)) {
+        const socketUrl = yield* resolveRemoteWebSocketConnectionUrl({
+          httpBaseUrl: target.httpBaseUrl,
+          wsBaseUrl: target.wsBaseUrl,
+          bearerToken: credential.token,
+          clientMetadata: presentation.metadata,
+          connectionMethod: "direct",
+        }).pipe(
+          Effect.mapError(mapRemoteEnvironmentError),
+          Effect.provideService(HttpClient.HttpClient, httpClient),
         );
-      const socketUrl = yield* resolveRemoteWebSocketConnectionUrl({
-        httpBaseUrl: target.httpBaseUrl,
-        wsBaseUrl: target.wsBaseUrl,
-        bearerToken: credential.token,
-        clientMetadata: presentation.metadata,
-        connectionMethod: "direct",
-      }).pipe(
-        Effect.mapError(mapRemoteEnvironmentError),
-        Effect.provideService(HttpClient.HttpClient, httpClient),
-      );
+        return {
+          environmentId: target.environmentId,
+          label: target.label,
+          httpBaseUrl: target.httpBaseUrl,
+          socketUrl,
+          httpAuthorization: { _tag: "Bearer" as const, token: credential.token },
+          target,
+        } satisfies PreparedConnection;
+      }
+      if (Option.isNone(signer)) return yield* proofError();
+      // The token renews with the paired host itself; only proofs name the gateway URL.
+      const connection = { connectionId: credentialId, httpBaseUrl: profile.httpBaseUrl };
+      const openSocket = (accessToken: string) =>
+        resolveRemoteDpopWebSocketConnectionUrl({
+          httpBaseUrl: target.httpBaseUrl,
+          wsBaseUrl: target.wsBaseUrl,
+          accessToken,
+          createProof: (proof) => signer.value.createProof(proof).pipe(Effect.mapError(proofError)),
+          clientMetadata: presentation.metadata,
+          connectionMethod: "direct",
+        }).pipe(Effect.provideService(HttpClient.HttpClient, httpClient), Effect.result);
+      let httpAuthorization = yield* remote.authorizeDirectDpopHttp(connection);
+      let opened = yield* openSocket(httpAuthorization.accessToken);
+      if (Result.isFailure(opened) && opened.failure._tag === "EnvironmentAuthInvalidError") {
+        httpAuthorization = yield* remote.authorizeDirectDpopHttp(
+          connection,
+          httpAuthorization.accessToken,
+        );
+        opened = yield* openSocket(httpAuthorization.accessToken);
+      }
+      if (Result.isFailure(opened)) {
+        const failure = opened.failure;
+        return yield* failure._tag === "ConnectionBlockedError"
+          ? failure
+          : mapRemoteDpopEnvironmentError(failure, "direct");
+      }
       return {
         environmentId: target.environmentId,
         label: target.label,
         httpBaseUrl: target.httpBaseUrl,
-        socketUrl,
-        httpAuthorization: { _tag: "Bearer" as const, token: credential.token },
+        socketUrl: opened.success,
+        httpAuthorization,
         target,
       } satisfies PreparedConnection;
     }
@@ -350,6 +397,23 @@ export const make = Effect.gen(function* () {
   const relay = yield* makeRelayBroker();
   const ssh = yield* makeSshBroker();
   const httpClient = yield* HttpClient.HttpClient;
+  const signer = yield* Effect.serviceOption(ManagedRelay.ManagedRelayDpopSigner);
+
+  // Presigned because the descriptor read is the only request made with this client.
+  const sharedDescriptorHeaders = Effect.fnUntraced(function* (prepared: PreparedConnection) {
+    const authorization = prepared.httpAuthorization;
+    if (authorization === null) return {};
+    if (authorization._tag === "Bearer") return { authorization: `Bearer ${authorization.token}` };
+    if (Option.isNone(signer)) return yield* proofError();
+    const dpop = yield* signer.value
+      .createProof({
+        method: "GET",
+        url: environmentEndpointUrl(prepared.httpBaseUrl, "/.well-known/t3/environment"),
+        accessToken: authorization.accessToken,
+      })
+      .pipe(Effect.mapError(proofError));
+    return { authorization: `DPoP ${authorization.accessToken}`, dpop };
+  });
 
   const authorize = Effect.fn("clientRuntime.connection.broker.authorize")(function* (
     entry: ConnectionCatalogEntry,
@@ -382,10 +446,10 @@ export const make = Effect.gen(function* () {
         Effect.mapError(mapRemoteEnvironmentError),
         Effect.provideService(
           HttpClient.HttpClient,
-          isSharedHostConnectionTarget(target) && prepared.httpAuthorization?._tag === "Bearer"
+          isSharedHostConnectionTarget(target)
             ? httpClient.pipe(
                 HttpClient.mapRequest(
-                  HttpClientRequest.bearerToken(prepared.httpAuthorization.token),
+                  HttpClientRequest.setHeaders(yield* sharedDescriptorHeaders(prepared)),
                 ),
               )
             : httpClient,
