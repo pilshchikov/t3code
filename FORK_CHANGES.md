@@ -1,5 +1,15 @@
 # Fork Changes
 
+## Pentagram iOS icon and launch splash, 2026-11-28
+
+- The owner replaced the T3 mark on iOS with a red inverted pentagram. All three mobile variants
+  use `apps/mobile/assets/pentagram/` for the app icon (Icon Composer project plus 1024 PNG) and
+  the launch splash, set in `apps/mobile/app.config.ts`. The splash shows a smaller glowing
+  sigil (140pt instead of the 220pt full icon) on `#0a0a0a` in light and dark mode.
+- The in-app loading screen mark (`apps/mobile/src/components/brandAssets.ts`) uses the same icon.
+- Android icons and splash, and desktop/web branding under root `assets/`, are unchanged.
+- `pentagram.svg` is the source. The PNGs were rendered from it with `sharp`.
+
 ## Shared host environments for DPoP-paired phones, 2026-11-28
 
 - Upstream's direct pairing (`e396bb2e26`) binds a native phone's host credential to its DPoP
