@@ -2,6 +2,8 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { joinHostPath } from "./filePath";
+import { isMarkdownPreviewFile } from "./filePreviewMode";
+import { useFileDownload } from "./useFileDownload";
 import type { EnvironmentId, ProjectEntry } from "@t3tools/contracts";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import { T, useGT, useMessages } from "gt-react";
@@ -66,6 +68,7 @@ interface FileBrowserPanelProps {
   selectedPath: string | null;
   selectedPathRevealId: number;
   onOpenFile: (relativePath: string) => void;
+  onOpenFilePreview?: (relativePath: string) => void;
   /**
    * Set when `cwd` is a host folder outside the workspace rather than the
    * workspace root. Entries then open and mention as host paths. A host folder can
@@ -88,14 +91,14 @@ function RefreshFilesButton(props: { isPending: boolean; onRefresh: () => void }
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={gt("Refresh workspace files")}
+            aria-label={gt`Refresh workspace files`}
             onClick={props.onRefresh}
           />
         }
       >
         <RefreshIcon refreshing={props.isPending} />
       </TooltipTrigger>
-      <TooltipPopup>{props.isPending ? gt("Refreshing…") : gt("Refresh files")}</TooltipPopup>
+      <TooltipPopup>{props.isPending ? gt`Refreshing…` : gt`Refresh files`}</TooltipPopup>
     </Tooltip>
   );
 }
@@ -110,7 +113,7 @@ function CollapseDirectoriesButton(props: { onCollapse: () => void }) {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={gt("Collapse all directories except the open file")}
+            aria-label={gt`Collapse all directories except the open file`}
             onClick={props.onCollapse}
           />
         }
@@ -146,7 +149,7 @@ function FileSearchField({
         size="sm"
         value={props.value}
         aria-label={props.ariaLabel}
-        placeholder={gt("Search files")}
+        placeholder={gt`Search files`}
         data-workspace-focus-default
         spellCheck={false}
         onChange={(event) => props.onValueChange(event.target.value)}
@@ -190,6 +193,7 @@ export default function FileBrowserPanel({
   selectedPath,
   selectedPathRevealId,
   onOpenFile,
+  onOpenFilePreview,
   onRefreshSelectedFile,
   workspaceMutationId = null,
   hostFolder = false,
@@ -202,6 +206,7 @@ export default function FileBrowserPanel({
   const { resolvedTheme } = useTheme();
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
+  const downloadFile = useFileDownload(environmentId);
   const entriesQuery = useProjectEntriesQuery(environmentId, cwd, "", active);
   const [expandedDirectories, setExpandedDirectories] = useState<readonly string[]>([]);
   const directoryListings = useProjectDirectoryListings(environmentId, cwd, expandedDirectories);
@@ -374,18 +379,15 @@ export default function FileBrowserPanel({
         failed.length > 0
           ? {
               type: "error",
-              title: gt("Could not restore {failed} of {total}", {
-                failed: failed.length,
-                total: snapshot.length,
-              }),
-              description: gt("The rest were written back."),
+              title: gt`Could not restore ${{ failed: failed.length }} of ${{ total: snapshot.length }}`,
+              description: gt`The rest were written back.`,
             }
           : {
               type: "success",
               title:
                 snapshot.length === 1
-                  ? gt("Restored {path}", { path: snapshot[0]?.relativePath ?? "" })
-                  : gt("Restored {count} files", { count: snapshot.length }),
+                  ? gt`Restored ${{ path: snapshot[0]?.relativePath ?? "" }}`
+                  : gt`Restored ${{ count: snapshot.length }} files`,
             },
       );
     },
@@ -434,11 +436,8 @@ export default function FileBrowserPanel({
       if (failed.length > 0) {
         toastManager.add({
           type: "error",
-          title: gt("Could not delete {failed} of {total}", {
-            failed: failed.length,
-            total: paths.length,
-          }),
-          description: gt("Refresh the file list and try again."),
+          title: gt`Could not delete ${{ failed: failed.length }} of ${{ total: paths.length }}`,
+          description: gt`Refresh the file list and try again.`,
         });
         return;
       }
@@ -446,13 +445,13 @@ export default function FileBrowserPanel({
         type: "success",
         title:
           paths.length === 1
-            ? gt("Deleted {path}", { path: paths[0] ?? "" })
-            : gt("Deleted {count} entries", { count: paths.length }),
+            ? gt`Deleted ${{ path: paths[0] ?? "" }}`
+            : gt`Deleted ${{ count: paths.length }} entries`,
         ...(snapshot === null
           ? {}
           : {
               actionProps: {
-                children: gt("Undo"),
+                children: gt`Undo`,
                 onClick: () => void restoreSnapshot(snapshot),
               },
             }),
@@ -488,15 +487,21 @@ export default function FileBrowserPanel({
         isDirectory: !isFile,
       };
       const fileMenuItems = fileContextMenu.buildItems(fileTarget);
+      const canOpenPreview =
+        onOpenFilePreview !== undefined && isFile && isMarkdownPreviewFile(relativePath);
       const clicked = await api.contextMenu.show(
         [
+          ...(canOpenPreview ? [{ id: "open-preview", label: gt`Open preview` }] : []),
           ...fileMenuItems,
-          ...(isFile ? [{ id: "copy-mention", label: gt("Copy mention") }] : []),
-          { id: "copy-absolute-path", label: gt("Copy absolute path") },
-          ...(isFile ? [{ id: "add-to-chat", label: gt("Add to chat") }] : []),
+          ...(downloadFile && isFile
+            ? [{ id: "download", label: gt({ context: "verb, saves a file" })`Download` }]
+            : []),
+          ...(isFile ? [{ id: "copy-mention", label: gt`Copy mention` }] : []),
+          { id: "copy-absolute-path", label: gt`Copy absolute path` },
+          ...(isFile ? [{ id: "add-to-chat", label: gt`Add to chat` }] : []),
           {
             id: "delete",
-            label: isFile ? gt("Delete file") : gt("Delete folder"),
+            label: isFile ? gt`Delete file` : gt`Delete folder`,
             destructive: true,
             icon: "trash",
           },
@@ -511,14 +516,22 @@ export default function FileBrowserPanel({
         );
         return;
       }
+      if (clicked === "open-preview") {
+        onOpenFilePreview?.(hostFolder ? joinHostPath(cwd, relativePath) : relativePath);
+        return;
+      }
+      if (clicked === "download") {
+        downloadFile?.(cwd, relativePath);
+        return;
+      }
       if (clicked === "copy-mention") {
         try {
           await writeTextToClipboard(mention);
         } catch (error) {
           toastManager.add({
             type: "error",
-            title: gt("Failed to copy mention"),
-            description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+            title: gt`Failed to copy mention`,
+            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
           });
         }
         return;
@@ -529,8 +542,8 @@ export default function FileBrowserPanel({
         } catch (error) {
           toastManager.add({
             type: "error",
-            title: gt("Failed to copy absolute path"),
-            description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+            title: gt`Failed to copy absolute path`,
+            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
           });
         }
         return;
@@ -546,12 +559,23 @@ export default function FileBrowserPanel({
       if (!inserted) {
         toastManager.add({
           type: "error",
-          title: gt("Unable to add to chat"),
-          description: gt("The chat isn't ready to accept input right now."),
+          title: gt`Unable to add to chat`,
+          description: gt`The chat isn't ready to accept input right now.`,
         });
       }
     },
-    [composerRef, cwd, deletePaths, environmentId, fileContextMenu, filePaths, gt, hostFolder],
+    [
+      composerRef,
+      cwd,
+      deletePaths,
+      downloadFile,
+      environmentId,
+      fileContextMenu,
+      filePaths,
+      gt,
+      hostFolder,
+      onOpenFilePreview,
+    ],
   );
   const handleRefresh = useCallback(() => {
     setRefreshId((value) => value + 1);
@@ -651,7 +675,7 @@ export default function FileBrowserPanel({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label={gt("Expand all folders")}
+                aria-label={gt`Expand all folders`}
                 disabled={hostFolder}
                 onClick={() => setExpandAllRequestId((id) => id + 1)}
               />
@@ -659,20 +683,20 @@ export default function FileBrowserPanel({
           >
             <ChevronsUpDownIcon />
           </TooltipTrigger>
-          <TooltipPopup>{gt("Expand all folders")}</TooltipPopup>
+          <TooltipPopup>{gt`Expand all folders`}</TooltipPopup>
         </Tooltip>
         <CollapseDirectoriesButton onCollapse={() => setCollapseRequestId((value) => value + 1)} />
         <FileSearchField
           ref={searchInputRef}
           name="project-files-search"
-          ariaLabel={gt("Search {projectName} files", { projectName })}
+          ariaLabel={gt`Search ${{ projectName }} files`}
           value={query}
           onValueChange={setQuery}
         />
         {selectedFiles.length > 0 ? (
           <>
             <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-              {gt("{count} selected", { count: selectedFiles.length })}
+              {gt`${{ count: selectedFiles.length }} selected`}
             </span>
             <Tooltip>
               <TooltipTrigger
@@ -681,14 +705,14 @@ export default function FileBrowserPanel({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={gt("Clear file selection")}
+                    aria-label={gt`Clear file selection`}
                     onClick={clearSelection}
                   />
                 }
               >
                 <XIcon />
               </TooltipTrigger>
-              <TooltipPopup>{gt("Clear selection")}</TooltipPopup>
+              <TooltipPopup>{gt`Clear selection`}</TooltipPopup>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger
@@ -698,9 +722,7 @@ export default function FileBrowserPanel({
                     variant="ghost"
                     size="icon-xs"
                     className="text-destructive hover:text-destructive"
-                    aria-label={gt("Delete {count} selected files", {
-                      count: selectedFiles.length,
-                    })}
+                    aria-label={gt`Delete ${{ count: selectedFiles.length }} selected files`}
                     disabled={isDeleting}
                     onClick={() => void deleteSelectedFiles()}
                   />
@@ -710,8 +732,8 @@ export default function FileBrowserPanel({
               </TooltipTrigger>
               <TooltipPopup>
                 {selectedFiles.length === 1
-                  ? gt("Delete 1 selected file")
-                  : gt("Delete {count} selected files", { count: selectedFiles.length })}
+                  ? gt`Delete 1 selected file`
+                  : gt`Delete ${{ count: selectedFiles.length }} selected files`}
               </TooltipPopup>
             </Tooltip>
           </>

@@ -2,7 +2,10 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 
-import { hasUnseenCompletion, resolveSidebarThreadStatus } from "../Sidebar.logic";
+import {
+  hasUnseenCompletion,
+  resolveThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
 
 export interface ProjectRailStatus {
   running: boolean;
@@ -25,7 +28,7 @@ export function projectRailStatuses(
       completed: false,
       input: false,
     };
-    const threadStatus = resolveSidebarThreadStatus(thread);
+    const threadStatus = resolveThreadListStatus(thread);
     status.running ||= threadStatus === "working";
     status.monitoring ||=
       threadStatus !== "working" && (thread.pendingBackgroundTasks?.length ?? 0) > 0;

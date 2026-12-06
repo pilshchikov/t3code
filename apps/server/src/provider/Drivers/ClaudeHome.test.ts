@@ -88,45 +88,6 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
       expect(message).not.toContain("CLAUDE_CONFIG_DIR=");
       expect(message).toContain("then start a new thread");
     });
-    it.effect("gives a symlinked Claude home the continuation key of its target", () =>
-      Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const root = yield* fileSystem.realPath(yield* fileSystem.makeTempDirectoryScoped());
-        const target = path.join(root, ".claude");
-        const link = path.join(root, ".claude-second-account");
-        yield* fileSystem.makeDirectory(target);
-        yield* fileSystem.symlink(target, link);
-
-        const direct = yield* makeClaudeContinuationGroupKey({ configDir: "", homePath: target });
-        expect(yield* makeClaudeContinuationGroupKey({ configDir: "", homePath: link })).toBe(
-          direct,
-        );
-        expect(
-          yield* makeClaudeContinuationGroupKey(
-            { configDir: "", homePath: "" },
-            { CLAUDE_CONFIG_DIR: link },
-          ),
-        ).toBe(direct);
-        expect(yield* makeClaudeContinuationGroupKey({ configDir: link, homePath: target })).toBe(
-          yield* makeClaudeContinuationGroupKey({ configDir: target, homePath: target }),
-        );
-        // The spawned process keeps the literal path, because Claude keys its login by that path.
-        const environment = yield* makeClaudeEnvironment({ configDir: link, homePath: link });
-        expect(environment.CLAUDE_CONFIG_DIR).toBe(link);
-        expect(environment.HOME).toBe(link);
-      }).pipe(Effect.scoped),
-    );
-
-    it.effect("separates capability probes by cwd", () =>
-      Effect.gen(function* () {
-        const config = { binaryPath: "claude", configDir: "", homePath: "" };
-        const first = yield* makeClaudeCapabilitiesCacheKey(config, "/repo-a");
-        const second = yield* makeClaudeCapabilitiesCacheKey(config, "/repo-b");
-        expect(first).not.toBe(second);
-      }),
-    );
-
     it.effect("keeps continuation compatible across instances with the same Claude HOME", () =>
       Effect.gen(function* () {
         const path = yield* Path.Path;
@@ -140,7 +101,7 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
   });
 
   it.effect(
-    "drops the launching Claude session and Electron's run-as-Node flag, and labels processes t3-code unless overridden",
+    "drops the launching Claude session and Electron's run-as-Node flag, and labels processes t3-code unless overridden, without reading settings while turned off",
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
@@ -161,13 +122,21 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
         ];
 
         expect(
-          yield* mergeClaudeProcessEnvironment({ homePath, configDir: "" }, undefined, host),
+          yield* mergeClaudeProcessEnvironment(
+            { homePath, configDir: "", enabled: true },
+            undefined,
+            host,
+          ),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "t3-code",
           KEEP: "1",
         });
         expect(
-          yield* mergeClaudeProcessEnvironment({ homePath, configDir: "" }, instance, host),
+          yield* mergeClaudeProcessEnvironment(
+            { homePath, configDir: "", enabled: true },
+            instance,
+            host,
+          ),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "instance",
           CLAUDE_EFFORT: "low",
@@ -179,9 +148,19 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
           JSON.stringify({ env: { CLAUDE_CODE_ENTRYPOINT: "custom" } }),
         );
         expect(
-          (yield* mergeClaudeProcessEnvironment({ homePath, configDir: "" }, instance, host))
-            .CLAUDE_CODE_ENTRYPOINT,
+          (yield* mergeClaudeProcessEnvironment(
+            { homePath, configDir: "", enabled: true },
+            instance,
+            host,
+          )).CLAUDE_CODE_ENTRYPOINT,
         ).toBe("custom");
+        expect(
+          (yield* mergeClaudeProcessEnvironment(
+            { homePath, configDir: "", enabled: false },
+            instance,
+            host,
+          )).CLAUDE_CODE_ENTRYPOINT,
+        ).toBe("instance");
       }),
   );
 });

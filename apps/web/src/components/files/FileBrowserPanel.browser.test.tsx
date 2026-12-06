@@ -33,6 +33,7 @@ const pathSearch = {
   refresh: () => {},
 };
 
+vi.mock("./useFileDownload", () => ({ useFileDownload: () => null }));
 vi.mock("./projectFilesQueryState", () => ({
   useProjectEntriesQuery: () => directory,
   useProjectDirectoryListings: () => new Map(),

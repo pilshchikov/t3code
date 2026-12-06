@@ -3,7 +3,11 @@ import {
   deriveWorkflowGroups,
   projectedSubagentsToRuntime,
 } from "@t3tools/client-runtime/state/subagentRuntime";
-import type { ThreadTurnSubagents } from "@t3tools/client-runtime/state/thread-subagents";
+import {
+  subagentThreadTarget,
+  type SubagentThreadTarget,
+  type ThreadTurnSubagents,
+} from "@t3tools/client-runtime/state/thread-subagents";
 import {
   isOrchestrationV2WorkActive,
   type EnvironmentId,
@@ -30,7 +34,7 @@ import { SubagentStopButton } from "./SubagentStopButton";
 import { ThreadWorkflowGroup } from "./ThreadWorkflowGroup";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { Button } from "../../components/ui/Button";
-import { subagentThreadTarget, type SubagentThreadTarget } from "./threadAgentsPresentation";
+import { orderAgentsSheetRows } from "./threadAgentsPresentation";
 import { useLinkedThreadReach } from "../../state/linkedThread";
 
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
@@ -106,7 +110,7 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
     >
       <View className="py-3">
         <Button
-          label={gt("Agent communication")}
+          label={gt`Agent communication`}
           onPress={() => navigation.navigate("ThreadCommunication", target)}
         />
       </View>
@@ -115,7 +119,7 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
           <T>No agents in this turn.</T>
         </Text>
       ) : (
-        subagents.map((subagent) => {
+        orderAgentsSheetRows(subagents).map((subagent) => {
           const group = workflowGroups.get(subagent.id);
           return group === undefined ? (
             <View key={subagent.id} className="border-b border-border">
@@ -144,7 +148,7 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
 
   return (
     <View collapsable={false} className="flex-1 bg-sheet">
-      <SheetHeader title={gt("Agents")} onClose={() => navigation.goBack()} />
+      <SheetHeader title={gt`Agents`} onClose={() => navigation.goBack()} />
       <ScreenContent>{content}</ScreenContent>
     </View>
   );
@@ -182,7 +186,7 @@ function AgentRow(props: {
       <View
         accessible
         className="min-w-0 flex-1"
-        accessibilityHint={gt("Provider-managed agent. Its work appears in the transcript.")}
+        accessibilityHint={gt`Provider-managed agent. Its work appears in the transcript.`}
       >
         {row}
       </View>
@@ -191,10 +195,8 @@ function AgentRow(props: {
         accessibilityRole="link"
         accessibilityHint={
           target.linked === undefined
-            ? gt("Opens this agent's thread")
-            : gt("Opens a read-only view of this agent's thread on {label}", {
-                label: target.linked.label,
-              })
+            ? gt`Opens this agent's thread`
+            : gt`Opens a read-only view of this agent's thread on ${{ label: target.linked.label }}`
         }
         onPress={() => props.onOpen(target, subagent.title)}
         className="min-w-0 flex-1 active:opacity-70"

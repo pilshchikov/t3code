@@ -21,7 +21,7 @@ export const openOnHostLabel = (
 ): string =>
   host === UNKNOWN_SOURCE_CONTROL_CLIENT
     ? resolve(msg("Open on host"))
-    : resolve(msg("Open on {host}", { host: host.label }));
+    : resolve(msg`Open on ${{ host: host.label }}`);
 
 /** The host's own name, for a control that has room for a word but not a sentence. */
 export const hostDisplayName = (provider: string): string => {

@@ -1,4 +1,5 @@
 import { assert, it } from "@effect/vitest";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";
 import * as FileSystem from "effect/FileSystem";
@@ -26,6 +27,7 @@ const makeTestLayer = (
   const baseLayer = Layer.mergeAll(
     Sqlite.layerMemory,
     NodeServices.layer,
+    NodeCrypto.layerDigest,
     ThreadCommandExecutor.layer,
     Layer.succeed(ServerSettings.ServerSettingsService, {
       getSettings: Effect.succeed(settings),

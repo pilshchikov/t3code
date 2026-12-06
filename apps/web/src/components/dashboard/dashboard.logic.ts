@@ -1,7 +1,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { presentPendingBackgroundWork } from "@t3tools/client-runtime/state/thread-execution";
-import { resolveSidebarThreadStatus, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 
 export type DashboardStatus = "working" | "monitoring" | "ready" | "reviewed";
@@ -44,7 +45,7 @@ export function collectDashboardItems(input: {
     if (!project) continue;
     const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
     if (input.hiddenThreadKeys?.has(key)) continue;
-    const phase = resolveSidebarThreadStatus(thread);
+    const phase = resolveThreadListStatus(thread);
     const attention =
       phase === "request"
         ? "Guest message waiting"

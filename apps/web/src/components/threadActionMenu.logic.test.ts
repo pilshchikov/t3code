@@ -223,9 +223,11 @@ describe("buildThreadActionMenuItems", () => {
       isRunning: true,
       canTurnIntoProject: true,
       moveTargets: [{ id: "0", label: "Mac Mini" }],
+      canContinueElsewhere: true,
     });
     expect(items.find((item) => item.id === "archive")?.disabled).toBe(true);
     expect(items.find((item) => item.id === "turn-into-project")?.disabled).toBe(true);
+    expect(items.find((item) => item.id === "continue-elsewhere")?.disabled).toBe(true);
     expect(items.find((item) => item.id === "move")).toMatchObject({
       disabled: true,
       children: [{ id: "move:0", label: "Mac Mini" }],

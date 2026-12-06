@@ -8,14 +8,6 @@ import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
 
 import { allowedFor, layerHeadlessRelayClient, layerServerRelayBroker } from "./relayTracing.ts";
 
-vi.mock("./publicConfig.ts", () => ({
-  resolveRelayClientTracingConfig: () => ({
-    tracesUrl: "https://collector.example.test/v1/traces",
-    tracesDataset: "server-traces",
-    tracesToken: "test-ingest-token",
-  }),
-}));
-
 it.effect.each([
   ["headless CLI", layerHeadlessRelayClient],
   ["environment server", layerServerRelayBroker],

@@ -104,9 +104,29 @@ export function shortcutKeyFromEvent(
   return physicalKey ?? layoutKey;
 }
 
+const SYMBOL_EVENT_CODES: ReadonlyMap<string, string> = new Map(
+  Object.entries(EVENT_CODE_SHORTCUT_KEYS).map(([code, key]) => [key, code]),
+);
+
+// A custom layout can type a symbol on a letter key while the symbol's own key still types it
+// ("." on KeyH and on Period). The letter key then resolves as its letter so the two stay apart.
+// Dvorak's "," on KeyW has no second key, so it keeps the symbol.
+export function duplicateSymbolLetterKey(
+  event: Pick<ShortcutEventLike, "key" | "code">,
+  keyboardLayoutMap: ShortcutKeyboardLayoutMap | undefined,
+): string | undefined {
+  const symbol = normalizeEventKey(event.key);
+  const symbolCode = SYMBOL_EVENT_CODES.get(symbol);
+  if (!symbolCode || keyboardLayoutMap?.get(symbolCode)?.toLowerCase() !== symbol) {
+    return undefined;
+  }
+  return event.code?.match(/^Key([A-Z])$/)?.[1]?.toLowerCase();
+}
+
 export function resolveEventKeys(
   event: ShortcutEventLike,
   keyboardLayoutMap?: ShortcutKeyboardLayoutMap,
+  allowDottedIFallback = false,
 ): Set<string> {
   const layoutKey = normalizeEventKey(event.key);
   const keys = new Set([layoutKey]);
@@ -123,7 +143,7 @@ export function resolveEventKeys(
     keys.add("§");
     keys.add(event.shiftKey ? "±" : "§");
   }
-
+  if (allowDottedIFallback && layoutKey === "i\u0307") keys.add("i");
   const letterCode = event.code?.match(/^Key([A-Z])$/)?.[1];
   const shortcutKey = shortcutKeyFromEvent(event, keyboardLayoutMap);
   if (letterCode && !/^[a-z]$/.test(shortcutKey)) {
@@ -151,36 +171,69 @@ export function matchesKeybindingShortcutModifiers(
   );
 }
 
-export function matchesKeybindingShortcut(
+export interface KeybindingShortcutMatcher {
+  /** Every shortcut key this event can match; a shortcut with another key never matches. */
+  readonly keys: ReadonlySet<string>;
+  readonly matches: (shortcut: KeybindingShortcut) => boolean;
+}
+
+/** Reads everything a shortcut match needs from the event once, for testing many shortcuts. */
+export function createKeybindingShortcutMatcher(
   event: ShortcutEventLike,
-  shortcut: KeybindingShortcut,
   platform: string,
   keyboardLayoutMap?: ShortcutKeyboardLayoutMap,
-): boolean {
-  if (
-    !isMacPlatform(platform) &&
-    event.getModifierState?.("AltGraph") &&
-    !/^[a-z0-9]$/i.test(event.key)
-  )
-    return false;
-  // On some macOS keyboard layouts the dedicated section-sign key arrives with Option asserted.
-  // Settings intentionally records that physical key as plain `§`, so runtime matching must make
-  // the same normalization or the composer wins before the configured command can run.
+  allowDottedIFallback = true,
+): KeybindingShortcutMatcher {
+  const isMac = isMacPlatform(platform);
+  const letterKey = duplicateSymbolLetterKey(event, keyboardLayoutMap);
+  const keys =
+    !isMac && event.getModifierState?.("AltGraph") && !/^[a-z0-9]$/i.test(event.key)
+      ? new Set<string>()
+      : letterKey
+        ? new Set([letterKey])
+        : resolveEventKeys(
+            event,
+            isMac && event.altKey ? keyboardLayoutMap : undefined,
+            allowDottedIFallback,
+          );
+  // On some macOS layouts the dedicated section-sign key arrives with Option asserted. Settings
+  // records that physical key as plain `§`, and a saved literal `±` implies Shift.
   const layoutKey = normalizeEventKey(event.key);
   const isSectionSignPhysicalKey =
     layoutKey === "§" ||
     layoutKey === "±" ||
     (event.code !== undefined && MAC_SECTION_SIGN_CODES.has(event.code));
-  const modifierEvent =
-    !shortcut.altKey && (shortcut.key === "§" || shortcut.key === "±") && isSectionSignPhysicalKey
-      ? { ...event, altKey: false, shiftKey: event.shiftKey || layoutKey === "±" }
-      : event;
-  // A saved literal `±` also represents the shifted ISO key, even if an older recorder
-  // omitted Shift. New recordings use `shift+§` and must match the same event.
-  const modifierShortcut = shortcut.key === "±" ? { ...shortcut, shiftKey: true } : shortcut;
-  if (!matchesKeybindingShortcutModifiers(modifierEvent, modifierShortcut, platform)) return false;
-  return resolveEventKeys(
+  return {
+    keys,
+    matches: (shortcut) => {
+      if (!keys.has(shortcut.key)) return false;
+      const sectionSign =
+        !shortcut.altKey &&
+        (shortcut.key === "§" || shortcut.key === "±") &&
+        isSectionSignPhysicalKey;
+      const altKey = sectionSign ? false : event.altKey;
+      const shiftKey = sectionSign ? event.shiftKey || layoutKey === "±" : event.shiftKey;
+      return (
+        event.metaKey === (shortcut.metaKey || (shortcut.modKey && isMac)) &&
+        event.ctrlKey === (shortcut.ctrlKey || (shortcut.modKey && !isMac)) &&
+        shiftKey === (shortcut.shiftKey || shortcut.key === "±") &&
+        altKey === shortcut.altKey
+      );
+    },
+  };
+}
+
+export function matchesKeybindingShortcut(
+  event: ShortcutEventLike,
+  shortcut: KeybindingShortcut,
+  platform: string,
+  keyboardLayoutMap?: ShortcutKeyboardLayoutMap,
+  allowDottedIFallback = true,
+): boolean {
+  return createKeybindingShortcutMatcher(
     event,
-    isMacPlatform(platform) && event.altKey ? keyboardLayoutMap : undefined,
-  ).has(shortcut.key);
+    platform,
+    keyboardLayoutMap,
+    allowDottedIFallback,
+  ).matches(shortcut);
 }

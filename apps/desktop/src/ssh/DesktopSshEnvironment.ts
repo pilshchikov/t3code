@@ -4,6 +4,7 @@ import type {
   DesktopDiscoveredSshHost,
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentTarget,
+  DesktopSshEnvironmentEnsureOptions,
 } from "@t3tools/contracts";
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
 import * as NetService from "@t3tools/shared/Net";
@@ -40,6 +41,7 @@ import * as DesktopSshPasswordPrompts from "./DesktopSshPasswordPrompts.ts";
 export type DesktopSshEnvironmentRuntimeServices =
   | ChildProcessSpawner.ChildProcessSpawner
   | Digest.Digest
+  | SecureRandom.SecureRandom
   | FileSystem.FileSystem
   | Path.Path
   | HttpClient.HttpClient
@@ -71,8 +73,9 @@ export class DesktopSshEnvironment extends Context.Service<
     ) => Effect.Effect<DesktopSshEnvironmentTarget, SshCommandError | SshInvalidTargetError>;
     readonly ensureEnvironment: (
       target: DesktopSshEnvironmentTarget,
-      options?: { readonly issuePairingToken?: boolean },
+      options?: DesktopSshEnvironmentEnsureOptions,
     ) => Effect.Effect<DesktopSshEnvironmentBootstrap, DesktopSshEnvironmentOperationError>;
+    readonly finishTunnelClaim: (claim: string, retain: boolean) => Effect.Effect<void>;
     readonly disconnectEnvironment: (
       target: DesktopSshEnvironmentTarget,
     ) => Effect.Effect<void, DesktopSshEnvironmentOperationError>;
@@ -235,27 +238,26 @@ export const make = Effect.fn("desktop.ssh.make")(function* (
       }
       return metadata;
     }),
-    discoverHosts: Effect.fn("desktop.ssh.discoverHosts")((input) =>
-      discoverDesktopSshHostsEffect(input).pipe(Effect.provide(runtimeContext)),
+    discoverHosts: Effect.fn("desktop.ssh.discoverHosts")(function* (input) {
+      return yield* discoverDesktopSshHostsEffect(input);
+    }, Effect.provide(runtimeContext)),
+    resolveHost: Effect.fn("desktop.ssh.resolveHost")(function* (alias) {
+      return yield* resolveSshTarget(alias.trim());
+    }, Effect.provide(runtimeContext)),
+    ensureEnvironment: Effect.fn("desktop.ssh.ensureEnvironment")(
+      function* (target, ensureOptions) {
+        return yield* manager.ensureEnvironment(target, ensureOptions);
+      },
+      Effect.provideService(SshAuth.SshPasswordPrompt, passwordPrompt),
+      Effect.provide(runtimeContext),
     ),
-    resolveHost: Effect.fn("desktop.ssh.resolveHost")((alias) =>
-      resolveSshTarget(alias.trim()).pipe(Effect.provide(runtimeContext)),
-    ),
-    ensureEnvironment: Effect.fn("desktop.ssh.ensureEnvironment")((target, ensureOptions) =>
-      manager
-        .ensureEnvironment(target, ensureOptions)
-        .pipe(
-          Effect.provideService(SshAuth.SshPasswordPrompt, passwordPrompt),
-          Effect.provide(runtimeContext),
-        ),
-    ),
-    disconnectEnvironment: Effect.fn("desktop.ssh.disconnectEnvironment")((target) =>
-      manager
-        .disconnectEnvironment(target)
-        .pipe(
-          Effect.provideService(SshAuth.SshPasswordPrompt, passwordPrompt),
-          Effect.provide(runtimeContext),
-        ),
+    finishTunnelClaim: manager.finishTunnelClaim,
+    disconnectEnvironment: Effect.fn("desktop.ssh.disconnectEnvironment")(
+      function* (target) {
+        return yield* manager.disconnectEnvironment(target);
+      },
+      Effect.provideService(SshAuth.SshPasswordPrompt, passwordPrompt),
+      Effect.provide(runtimeContext),
     ),
     closeAllTunnels: manager.closeAllTunnels,
   });

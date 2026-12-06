@@ -1,5 +1,48 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-06 (d8e049f9ed)
+
+- Merged 3226 upstream commits. Recovery branch: `backup/pre-upstream-20261206`.
+- Migrations: upstream 119 to 133 run as fork 129 to 143 (`Migrations.ts`). Fork-only data
+  migration tests 049, 050 and 051 stay. Upstream deleted the others.
+- gt-react v12: fork copy uses tagged templates (gt`...`, `plural`). Catalogs regenerated. Fork
+  strings that matched an old catalog entry kept their translations. The rest were untranslated
+  before the merge too.
+- Thread status: client-runtime `resolveThreadListStatus` uses `resolveThreadWorkPhase`, so an
+  idle thread reads Ready and any pending background task, awaited or not, reads Monitoring on
+  web and mobile. A thread blocked on another thread reads Waiting. Mobile Monitoring rows show no
+  timer.
+- Kept the fork's DiffPanel, file tree, sidebar (upstream's folders and multi-project scope stay
+  off; its row layout setting works), idle compaction (upstream's compact-before-send is
+  dropped), usage strips, telemetry off, OpenIDEA and custom editors, and `spilshchikov/` branch
+  prefix. Upstream's "Copy for chat apps" replaces the fork's "Copy for Slack". Antigravity
+  limits use upstream's `agy usage --json`, so the fork's token renewal is gone. Upstream's PR
+  service covers tracked-folder viewer roots.
+- DiffPanel ports: empty Turn submenu, Enter picks the first ref, picker scrollbars, base-ref
+  search filter, context menu spacing, header memo, Commits menu width. Not ported (no matching
+  fork code): hidden-diff fetch gating, live refresh and status-revision refetch, image
+  previews, tool-call diff targeting, nested-repo file open, tilde folders, branch diff on a new
+  thread, loading skeleton.
+- Upstream's `t3_thread_handoff` overlaps the fork's cross-machine `t3_thread_move`. Both stay
+  for now. Handoff carries the real conversation and git state with user consent. The fork's
+  move remains the only same-machine project move.
+- Upstream's task-stop path in `RemoteDelegation.ts` passes the fork's relay or linked route.
+  Removed now-unused upstream relay tracing config, server telemetry owners and boring-sidebar
+  helpers. Grok left the all-drivers registry test after upstream retired the package.
+- `pullCurrentBranch` (`apps/server/src/vcs/GitVcsDriverCore.ts`): when a pull is refused
+  because both sides moved, the fork's "diverged" result reads status locally instead of waiting
+  on the status fetch the pull itself claimed (that hung), and leaves that fetch to run on its
+  own as upstream does.
+- The composer sketch canvas attaches through a helper without `try`/`finally`, which the newer
+  React Compiler rejects. A failed attach now shows an error toast.
+- Validation: per-package typecheck (contracts, shared, client-runtime, provider-core, server,
+  web, mobile, desktop) clean, `vp check` 0 errors, `knip:check` and `i18n:check` clean. Server,
+  packages, mobile and desktop: 12,645 tests pass. Web unit: 3,916 pass. Still failing: the
+  pre-merge set (triage x2, migrations 055 and 075, worktree `registration.test`,
+  `t3ProjectFile` schema) and `ClaudeAgentSdkQueryRunner` "stops a job the CLI detached", which
+  needs `ps -E` to show process environments and this macOS no longer does. Web browser tests
+  were run per area only.
+
 ## Pentagram iOS icon and launch splash, 2026-11-28
 
 - The owner replaced the T3 mark on iOS with a red inverted pentagram. All three mobile variants

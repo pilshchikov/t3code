@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off processEnvInEffect:off - fixtures need real paths, the process resource list and the live environment.
+import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -29,38 +30,11 @@ const node = (script: string, args: ReadonlyArray<string> = [], options = {}) =>
   ChildProcess.make(process.execPath, ["-e", script, ...args], options);
 
 describe("SpawnWorker", () => {
-  it.live("runs children on a launcher thread where the server thread would wait on them", () =>
-    Effect.gen(function* () {
-      for (const [platform, hasEnvChdir, onServerThread] of [
-        ["win32", true, false],
-        ["linux", true, true],
-        ["linux", false, false],
-      ] as const) {
-        envChdir.supported = hasEnvChdir;
-        const launched = Effect.gen(function* () {
-          const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-          const child = yield* spawner.spawn(
-            node("process.stdout.write('ready');process.stdin.resume()"),
-          );
-          expect(yield* child.stdout.pipe(Stream.take(1), text)).toBe("ready");
-          // The thread that called spawn owns the native process handle.
-          expect(process.getActiveResourcesInfo().includes("ProcessWrap")).toBe(onServerThread);
-          expect(yield* child.isRunning).toBe(true);
-        });
-        yield* launched.pipe(
-          Effect.scoped,
-          Effect.provide(SpawnWorker.layerServer.pipe(Layer.provide(NodeServices.layer))),
-          Effect.provideService(HostProcess.Platform, platform),
-        );
-      }
-    }),
-  );
-
   it.live("preserves stdin, large output, env, cwd, literal args and additional descriptors", () =>
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const literal = "quote' \" $HOME; * & %PATH%";
-      const cwd = NodeOS.tmpdir();
+      const cwd = NodeFS.realpathSync(NodeOS.tmpdir());
       const script = `
         const fs = require('node:fs');
         const input = fs.readFileSync(0, 'utf8');

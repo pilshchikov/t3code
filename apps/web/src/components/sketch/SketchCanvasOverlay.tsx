@@ -606,46 +606,49 @@ export function SketchCanvasOverlay() {
     setSelection(new Set());
   };
 
+  const attachSketch = async () => {
+    const blob = await exportSketchPng(elements, scene.current.background);
+    if (!blob) return;
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const prepared = await prepareImageForAttachment(
+      new File([blob], `sketch-${stamp}.png`, { type: "image/png" }),
+      PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+    );
+    if (!prepared.ok) {
+      toastManager.add({ type: "error", title: "The sketch is too large to attach." });
+      return;
+    }
+    const file = prepared.file;
+    const attachment: ComposerImageAttachment = {
+      type: "image",
+      id: randomUUID(),
+      name: file.name || `sketch-${stamp}.png`,
+      mimeType: file.type,
+      sizeBytes: file.size,
+      previewUrl: URL.createObjectURL(file),
+      file,
+    };
+    const stored = useComposerDraftStore.getState().addImages(origin.target, [attachment]);
+    if (stored.length === 0) {
+      URL.revokeObjectURL(attachment.previewUrl);
+      toastManager.add({ type: "error", title: "Could not attach the sketch." });
+      return;
+    }
+    toastManager.add({ type: "success", title: `Sketch added to ${origin.label}` });
+    setHistory({ past: [], future: [] });
+    setElements([]);
+    setSelection(new Set());
+    setView({ x: 0, y: 0, zoom: 1 });
+    close();
+  };
+
   const send = async () => {
     if (sending || elements.length === 0) return;
     setSending(true);
-    try {
-      const blob = await exportSketchPng(elements, scene.current.background);
-      if (!blob) return;
-      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-      const prepared = await prepareImageForAttachment(
-        new File([blob], `sketch-${stamp}.png`, { type: "image/png" }),
-        PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-      );
-      if (!prepared.ok) {
-        toastManager.add({ type: "error", title: "The sketch is too large to attach." });
-        return;
-      }
-      const file = prepared.file;
-      const attachment: ComposerImageAttachment = {
-        type: "image",
-        id: randomUUID(),
-        name: file.name || `sketch-${stamp}.png`,
-        mimeType: file.type,
-        sizeBytes: file.size,
-        previewUrl: URL.createObjectURL(file),
-        file,
-      };
-      const stored = useComposerDraftStore.getState().addImages(origin.target, [attachment]);
-      if (stored.length === 0) {
-        URL.revokeObjectURL(attachment.previewUrl);
-        toastManager.add({ type: "error", title: "Could not attach the sketch." });
-        return;
-      }
-      toastManager.add({ type: "success", title: `Sketch added to ${origin.label}` });
-      setHistory({ past: [], future: [] });
-      setElements([]);
-      setSelection(new Set());
-      setView({ x: 0, y: 0, zoom: 1 });
-      close();
-    } finally {
-      setSending(false);
-    }
+    await attachSketch().catch(() => {
+      toastManager.add({ type: "error", title: "Could not attach the sketch." });
+    });
+    setSending(false);
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {

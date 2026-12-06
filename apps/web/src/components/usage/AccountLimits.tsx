@@ -11,7 +11,7 @@ import {
   paceRemainingPercent,
   remainingPercent,
 } from "@t3tools/shared/usageLimits";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { TicketIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -124,7 +124,13 @@ function HoverPool({ pool, nowMs }: { readonly pool: LimitPool; readonly nowMs: 
                 {credits > 0 ? (
                   <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-foreground tabular-nums">
                     <TicketIcon className="size-3" aria-hidden />
-                    {gt("{count, plural, one {# reset} other {# resets}}", { count: credits })}
+                    {gt`${plural(
+                      { count: credits },
+                      {
+                        one: part`${{ count: credits }} reset`,
+                        other: part`${{ count: credits }} resets`,
+                      },
+                    )}`}
                   </span>
                 ) : null}
               </div>

@@ -54,7 +54,7 @@ export function FolderColorButton(props: {
       <MenuTrigger
         render={<Button type="button" size="icon-xs" variant="ghost" />}
         disabled={props.disabled}
-        aria-label={gt("Color for {directory}", { directory: props.folderName })}
+        aria-label={gt`Color for ${{ directory: props.folderName }}`}
       >
         <span
           className={cn("size-3 rounded-full", workspaceColorOption(props.color).dotClassName)}
@@ -83,9 +83,7 @@ export function AgentGuidanceButton(props: {
             variant={props.hasGuidance ? "secondary" : "ghost"}
             size="icon-xs"
             disabled={props.disabled}
-            aria-label={gt("Edit agent guidance for {directory}", {
-              directory: props.folderName,
-            })}
+            aria-label={gt`Edit agent guidance for ${{ directory: props.folderName }}`}
             onClick={props.onClick}
           />
         }
@@ -93,7 +91,7 @@ export function AgentGuidanceButton(props: {
         <NotebookPenIcon className="size-3.5" />
       </TooltipTrigger>
       <TooltipPopup side="top">
-        {props.hasGuidance ? gt("Edit agent guidance") : gt("Add agent guidance")}
+        {props.hasGuidance ? gt`Edit agent guidance` : gt`Add agent guidance`}
       </TooltipPopup>
     </Tooltip>
   );
@@ -133,13 +131,11 @@ export function AgentGuidanceDialog(props: {
             <Textarea
               value={draft}
               maxLength={8000}
-              placeholder={gt(
-                "Example: Commit directly to main after each completed change. Do not create a branch.",
-              )}
+              placeholder={gt`Example: Commit directly to main after each completed change. Do not create a branch.`}
               onChange={(event) => setDraft(event.target.value)}
             />
             <p className="text-2xs text-muted-foreground">
-              {gt("{count} / 8,000 characters", { count: draft.length.toLocaleString() })}
+              {gt`${{ count: draft.length.toLocaleString() }} / 8,000 characters`}
             </p>
           </div>
         </DialogPanel>

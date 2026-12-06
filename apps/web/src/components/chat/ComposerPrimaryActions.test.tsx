@@ -1,6 +1,7 @@
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { renderStaticMarkup } from "../../../test/staticMarkup";
 
 const stageArtworkState = vi.hoisted(() => ({
   mode: "none" as "artwork" | "none",
@@ -26,7 +27,7 @@ vi.mock("../SidebarStageBackdrop", () => ({
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
 
 function renderPendingActions(isRunning: boolean) {
-  return renderToStaticMarkup(
+  return renderStaticMarkup(
     createElement(ComposerPrimaryActions, {
       compact: true,
       canOperateThread: true,
@@ -51,7 +52,7 @@ function renderPendingActions(isRunning: boolean) {
 }
 
 function renderSendButton(sendDisabledReason: string | null = null) {
-  return renderToStaticMarkup(
+  return renderStaticMarkup(
     createElement(ComposerPrimaryActions, {
       compact: true,
       canOperateThread: true,

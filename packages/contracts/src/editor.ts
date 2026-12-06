@@ -153,6 +153,7 @@ export const EDITORS = [
   },
   { id: "custom", label: "Custom command", commands: null, launchStyle: "direct-path" },
   { id: "file-manager", label: "File Manager", commands: null, launchStyle: "direct-path" },
+  { id: "devin", label: "Devin", commands: ["devin-desktop"], launchStyle: "goto" },
 ] as const satisfies ReadonlyArray<EditorDefinition>;
 
 export const EditorId = Schema.Literals(EDITORS.map((e) => e.id));
@@ -168,7 +169,8 @@ export const CustomEditorCommand = Schema.Struct({
 export type CustomEditorCommand = typeof CustomEditorCommand.Type;
 
 export const LaunchEditorInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  /** Untrimmed: file names may start or end with spaces. */
+  cwd: Schema.NonEmptyString,
   editor: EditorId,
   customCommand: Schema.optionalKey(CustomEditorCommand),
   /** When present, cwd is an exact path; {} opens it without a position. Omit for diagnostic suffix parsing. */

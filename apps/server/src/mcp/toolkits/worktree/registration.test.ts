@@ -61,8 +61,22 @@ import { FeedbackStore } from "../../../feedback/FeedbackStore.ts";
 import { AnalyticsService } from "../../../telemetry/AnalyticsService.ts";
 import { TaskFolders } from "../../../workspace/TaskFolders.ts";
 import { Workflows } from "../../../workflows/Workflows.ts";
+import { HandoffImport } from "../../../peer/handoff/HandoffImport.ts";
+import { HostResources } from "../../../resourceTelemetry/HostResources.ts";
+import { McpSignIn } from "../../../mcpApps/McpSignIn.ts";
+import { ThreadHandoff } from "../../../peer/handoff/ThreadHandoff.ts";
+import { ThreadImportService } from "../../../orchestration-v2/ThreadImportService.ts";
+import { ThreadViewers } from "../../../orchestration-v2/ThreadViewers.ts";
+import { WorkspaceFolders } from "../../../workspace/WorkspaceFolders.ts";
 
 const layerStubServices = Layer.mergeAll(
+  Layer.mock(HandoffImport)({}),
+  Layer.mock(HostResources)({}),
+  Layer.mock(McpSignIn)({}),
+  Layer.mock(ThreadHandoff)({}),
+  Layer.mock(ThreadImportService)({}),
+  Layer.mock(ThreadViewers)({ isViewed: () => false, previewTheme: () => undefined }),
+  Layer.mock(WorkspaceFolders)({}),
   Layer.mock(FeedbackStore)({}),
   Layer.mock(MilestoneHub)({}),
   Layer.mock(AnalyticsService)({}),

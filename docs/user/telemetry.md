@@ -1,4 +1,4 @@
-# Product usage data
+# Product usage data and diagnostics
 
 This fork disables external product usage events and network telemetry on the server, desktop,
 web, and native mobile clients. It does not collect installation identifiers or send events to

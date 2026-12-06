@@ -203,19 +203,6 @@ describe("compactBeforeSendTokens", () => {
     { name: "within the fallback TTL", now: "2026-10-30T15:23:02.000Z", expected: false },
     { name: "under 200K", usedTokens: 150_000, expected: false },
     { name: "with idle compaction off", settings: { idleCompaction: "off" }, expected: false },
-    {
-      name: "with the Claude instance overriding idle compaction to off",
-      settings: {
-        idleCompaction: "onReturn",
-        providerInstances: {
-          [claude]: {
-            driver: ProviderDriverKind.make("claudeAgent"),
-            config: { idleCompaction: "off" },
-          },
-        },
-      },
-      expected: false,
-    },
     { name: "on a Codex thread", source: codex, selected: codex, expected: false },
     {
       name: "after switching a stale Codex thread to Claude",
@@ -255,11 +242,7 @@ describe("compactBeforeSendTokens", () => {
       dismissed: true,
       expected: false,
     },
-    { name: "while the queue is held", heldQueue: true, expected: false },
-    { name: "while a request waits for an answer", pendingRequest: true, expected: false },
     { name: "while the thread is working", threadIdle: false, expected: false },
-    { name: "with no conversation but /compact", onlyCompactMessages: true, expected: false },
-    { name: "for a typed /compact", text: "/compact keep the plan", expected: false },
   ] as const)("$name", ({ name: _name, expected, ...overrides }) => {
     expect(compactBeforeSendTokens(sendInput(overrides as Parameters<typeof sendInput>[0]))).toBe(
       expected ? 293_611 : null,

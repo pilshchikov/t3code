@@ -238,7 +238,7 @@ export function deriveLatestContextWindowSnapshot(
   return null;
 }
 
-export function hasDismissedResumeCompaction(
+function hasDismissedResumeCompaction(
   activities: ReadonlyArray<{ readonly kind: string; readonly payload: unknown }>,
 ): boolean {
   return activities.some((activity) => {
