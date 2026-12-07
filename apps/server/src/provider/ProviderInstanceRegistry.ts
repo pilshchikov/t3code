@@ -100,6 +100,10 @@ const withLivePresentation = (
       if (stamped) next[key] = stamped;
       else delete next[key];
     }
+    // A user who turned usage access off has answered; asking again is noise.
+    if (current.usageAccess === "denied" && next.usageLimits?.needsUsageAccess) {
+      delete next.usageLimits;
+    }
     return next;
   };
   const { snapshot, snapshotForCwd } = instance;

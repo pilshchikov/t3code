@@ -1,5 +1,12 @@
 # Fork Changes
 
+## No usage access prompt after the user turns it off
+
+- A provider instance with `usageAccess: "denied"` drops `needsUsageAccess` limits from its
+  snapshot, so the Usage page, thread details and mobile no longer ask for access the user
+  already refused. Instances that were never asked still show the prompt.
+- Source: `apps/server/src/provider/ProviderInstanceRegistry.ts` (`withLivePresentation`).
+
 ## Upstream integration, 2026-12-06 (d8e049f9ed)
 
 - Merged 3226 upstream commits. Recovery branch: `backup/pre-upstream-20261206`.
