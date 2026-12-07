@@ -1,5 +1,17 @@
 # Fork Changes
 
+## Project rail status ring
+
+- Rail projects show status as a border split between the active states instead of dots:
+  blue for input needed, green for a finished thread not yet opened, purple for work. The
+  pieces travel around the project while an agent works. Monitoring is a still purple piece.
+  Group heads keep their dots, now in the same colors.
+- The rail reads thread visits from the server (`resolveThreadLastVisitedAt`), like the thread
+  rows. Before, it read only the local visit map, and the green mark went missing after upstream
+  moved visits to the server.
+- Source: `apps/web/src/components/sidebar/ProjectRail.tsx` (`StatusRing`),
+  `projectRail.logic.ts` (`projectRailRingKinds`, `projectRailStatuses`), `projectRail.css`.
+
 ## No usage access prompt after the user turns it off
 
 - A provider instance with `usageAccess: "denied"` drops `needsUsageAccess` limits from its

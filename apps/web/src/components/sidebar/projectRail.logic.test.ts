@@ -3,7 +3,11 @@ import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
-import { projectRailStatuses } from "./projectRail.logic";
+import {
+  EMPTY_PROJECT_RAIL_STATUS,
+  projectRailRingKinds,
+  projectRailStatuses,
+} from "./projectRail.logic";
 
 function thread(input: {
   id: string;
@@ -94,6 +98,19 @@ it("keeps all three project signals and clears only completions that were read",
   ).toBe(false);
 });
 
+it("reads completions against the server visit, like the thread rows", () => {
+  const completed = {
+    ...thread({ id: "server-visit", projectId: "synced" }),
+    latestRun: { completedAt: "2026-09-27T12:00:00.000Z" },
+  } as EnvironmentThreadShell;
+  const visited = (lastVisitedAt: string | null) =>
+    projectRailStatuses([{ ...completed, lastVisitedAt } as EnvironmentThreadShell], {}).get(
+      "local:synced",
+    )?.completed;
+  expect(visited("2026-09-27T11:00:00.000Z")).toBe(true);
+  expect(visited("2026-09-27T13:00:00.000Z")).toBe(false);
+});
+
 it("keeps a background command visible until its roster clears, alongside pending input", () => {
   const base = thread({ id: "background", projectId: "background", hasPendingUserInput: true });
   const running = {
@@ -129,4 +146,18 @@ it("distinguishes foreground activity from background monitoring while retaining
   expect(
     projectRailStatuses([{ ...idle, pendingBackgroundTasks: [] }], {}).get("local:watch"),
   ).toMatchObject({ running: false, monitoring: false });
+});
+
+describe("projectRailRingKinds", () => {
+  it("splits the ring between input, done and work, with monitoring only when idle", () => {
+    const ring = (status: Partial<typeof EMPTY_PROJECT_RAIL_STATUS>) =>
+      projectRailRingKinds({ ...EMPTY_PROJECT_RAIL_STATUS, ...status });
+    expect(ring({})).toEqual([]);
+    expect(ring({ input: true, completed: true, running: true, monitoring: true })).toEqual([
+      "input",
+      "completed",
+      "running",
+    ]);
+    expect(ring({ completed: true, monitoring: true })).toEqual(["completed", "monitoring"]);
+  });
 });

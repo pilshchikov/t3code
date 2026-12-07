@@ -95,6 +95,45 @@
   }
 }
 
+[data-rail="ring"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+[data-rail="ring"] rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 4px;
+  fill: none;
+  stroke-width: 2px;
+  stroke-dashoffset: var(--o);
+}
+[data-rail="ring"] [data-kind="input"] {
+  stroke: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+}
+[data-rail="ring"] [data-kind="completed"] {
+  stroke: var(--success);
+}
+[data-rail="ring"] [data-kind="running"],
+[data-rail="ring"] [data-kind="monitoring"] {
+  stroke: var(--color-agent-input);
+}
+[data-rail="ring"][data-moving] rect {
+  animation: prail-ring 10s linear infinite;
+}
+@keyframes prail-ring {
+  from {
+    stroke-dashoffset: var(--o);
+  }
+  to {
+    stroke-dashoffset: calc(var(--o) - 100);
+  }
+}
+
 [data-dragging] {
   outline: 2px dashed var(--sidebar-border);
   outline-offset: -2px;

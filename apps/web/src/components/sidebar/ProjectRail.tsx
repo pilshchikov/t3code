@@ -43,6 +43,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   combineProjectRailStatuses,
   EMPTY_PROJECT_RAIL_STATUS,
+  projectRailRingKinds,
   projectRailStatuses,
   projectRailStatusLabel,
   railGroupStatusSummary,
@@ -149,16 +150,38 @@ function StatusDots({
         <span
           data-rail="dot"
           data-pulse={status.running || undefined}
-          className="size-1.5 rounded-full bg-primary"
+          className="size-1.5 rounded-full bg-agent-input"
         />
       ) : null}
       {status.completed ? (
         <span data-rail="dot" className="size-1.5 rounded-full bg-success" />
       ) : null}
-      {status.input ? (
-        <span data-rail="dot" className="size-1.5 rounded-full bg-agent-input" />
-      ) : null}
+      {status.input ? <span data-rail="dot" className="size-1.5 rounded-full bg-blue-500" /> : null}
     </span>
+  );
+}
+
+function StatusRing({ status }: { status: ProjectRailStatus }) {
+  const kinds = projectRailRingKinds(status);
+  if (kinds.length === 0) return null;
+  const share = 100 / kinds.length;
+  const length = kinds.length === 1 ? 100 : share - 3;
+  return (
+    <svg aria-hidden="true" data-rail="ring" data-moving={status.running || undefined}>
+      {kinds.map((kind, index) => (
+        <rect
+          key={kind}
+          pathLength={100}
+          data-kind={kind}
+          style={
+            {
+              strokeDasharray: `${length} ${100 - length}`,
+              "--o": -index * share,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </svg>
   );
 }
 
@@ -239,14 +262,8 @@ function RailProjectItem({
       <span className={ICON_BOX_CLASS}>
         <ProjectFavicon project={project} className="size-full" />
       </span>
-      {named ? (
-        <>
-          <span className="min-w-0 flex-1 truncate">{project.displayName}</span>
-          <StatusDots status={status} row />
-        </>
-      ) : (
-        <StatusDots status={status} className="absolute end-0.5 top-1/2 -translate-y-1/2" />
-      )}
+      {named ? <span className="min-w-0 flex-1 truncate">{project.displayName}</span> : null}
+      <StatusRing status={status} />
     </button>
   );
   if (named) return button;

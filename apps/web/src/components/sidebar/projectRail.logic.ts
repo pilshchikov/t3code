@@ -7,6 +7,8 @@ import {
   resolveThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
+
 export interface ProjectRailStatus {
   running: boolean;
   monitoring: boolean;
@@ -36,8 +38,10 @@ export function projectRailStatuses(
       threadStatus === "approval" || threadStatus === "input" || threadStatus === "request";
     status.completed ||= hasUnseenCompletion({
       ...thread,
-      lastVisitedAt:
+      lastVisitedAt: resolveThreadLastVisitedAt(
+        thread.lastVisitedAt,
         lastVisitedByThread[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
+      ),
     });
     projects.set(key, status);
   }
@@ -50,6 +54,17 @@ export const EMPTY_PROJECT_RAIL_STATUS: ProjectRailStatus = {
   completed: false,
   input: false,
 };
+
+export type ProjectRailRingKind = "input" | "completed" | "running" | "monitoring";
+
+export function projectRailRingKinds(status: ProjectRailStatus): ProjectRailRingKind[] {
+  const kinds: ProjectRailRingKind[] = [];
+  if (status.input) kinds.push("input");
+  if (status.completed) kinds.push("completed");
+  if (status.running) kinds.push("running");
+  else if (status.monitoring) kinds.push("monitoring");
+  return kinds;
+}
 
 export function combineProjectRailStatuses(
   statuses: Iterable<ProjectRailStatus | undefined>,
