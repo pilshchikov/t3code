@@ -156,7 +156,7 @@ function StatusDots({
       {status.completed ? (
         <span data-rail="dot" className="size-1.5 rounded-full bg-success" />
       ) : null}
-      {status.input ? <span data-rail="dot" className="size-1.5 rounded-full bg-blue-500" /> : null}
+      {status.input ? <span data-rail="dot" className="size-1.5 rounded-full bg-primary" /> : null}
     </span>
   );
 }
@@ -164,10 +164,11 @@ function StatusDots({
 function StatusRing({ status }: { status: ProjectRailStatus }) {
   const kinds = projectRailRingKinds(status);
   if (kinds.length === 0) return null;
+  const moving = status.running || status.monitoring;
   const share = 100 / kinds.length;
-  const length = kinds.length === 1 ? 100 : share - 3;
+  const length = kinds.length > 1 ? share - 3 : moving ? 88 : 100;
   return (
-    <svg aria-hidden="true" data-rail="ring" data-moving={status.running || undefined}>
+    <svg aria-hidden="true" data-rail="ring" data-moving={moving || undefined}>
       {kinds.map((kind, index) => (
         <rect
           key={kind}

@@ -28,6 +28,7 @@ function thread(input: {
     runtime: input.sessionStatus ? { status: input.sessionStatus } : null,
     latestRun: null,
     pendingBackgroundTasks: [],
+    lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: input.id },
   } as unknown as EnvironmentThreadShell;
 }
 
@@ -109,6 +110,21 @@ it("reads completions against the server visit, like the thread rows", () => {
     )?.completed;
   expect(visited("2026-09-27T11:00:00.000Z")).toBe(true);
   expect(visited("2026-09-27T13:00:00.000Z")).toBe(false);
+
+  const unseen = { ...completed, lastVisitedAt: "2026-09-27T11:00:00.000Z" };
+  const doneFor = (patch: Partial<EnvironmentThreadShell>) =>
+    projectRailStatuses([{ ...unseen, ...patch } as EnvironmentThreadShell], {}).get("local:synced")
+      ?.completed;
+  expect(
+    doneFor({
+      lineage: {
+        parentThreadId: ThreadId.make("p"),
+        relationshipToParent: "subagent",
+        rootThreadId: ThreadId.make("p"),
+      },
+    }),
+  ).toBe(false);
+  expect(doneFor({ settledOverride: "settled" })).toBe(false);
 });
 
 it("keeps a background command visible until its roster clears, alongside pending input", () => {

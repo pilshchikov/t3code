@@ -113,7 +113,7 @@
   stroke-dashoffset: var(--o);
 }
 [data-rail="ring"] [data-kind="input"] {
-  stroke: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+  stroke: var(--primary);
 }
 [data-rail="ring"] [data-kind="completed"] {
   stroke: var(--success);

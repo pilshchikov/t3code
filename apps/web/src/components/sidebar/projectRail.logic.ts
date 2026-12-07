@@ -1,6 +1,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
+import { isListedThreadLineage } from "@t3tools/contracts";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 
 import {
   hasUnseenCompletion,
@@ -19,6 +21,7 @@ export interface ProjectRailStatus {
 export function projectRailStatuses(
   threads: ReadonlyArray<EnvironmentThreadShell>,
   lastVisitedByThread: Readonly<Record<string, string>>,
+  now = new Date().toISOString(),
 ): ReadonlyMap<string, ProjectRailStatus> {
   const projects = new Map<string, ProjectRailStatus>();
   for (const thread of threads) {
@@ -36,13 +39,19 @@ export function projectRailStatuses(
       threadStatus !== "working" && (thread.pendingBackgroundTasks?.length ?? 0) > 0;
     status.input ||=
       threadStatus === "approval" || threadStatus === "input" || threadStatus === "request";
-    status.completed ||= hasUnseenCompletion({
-      ...thread,
-      lastVisitedAt: resolveThreadLastVisitedAt(
-        thread.lastVisitedAt,
-        lastVisitedByThread[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
-      ),
-    });
+    // Done counts only threads the list shows: subagent results reach their parent, and
+    // settled or snoozed threads keep completions the user already set aside.
+    status.completed ||=
+      isListedThreadLineage(thread.lineage) &&
+      thread.settledOverride !== "settled" &&
+      !effectiveSnoozed(thread, { now }) &&
+      hasUnseenCompletion({
+        ...thread,
+        lastVisitedAt: resolveThreadLastVisitedAt(
+          thread.lastVisitedAt,
+          lastVisitedByThread[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
+        ),
+      });
     projects.set(key, status);
   }
   return projects;
