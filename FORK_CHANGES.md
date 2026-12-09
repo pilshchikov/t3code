@@ -4,9 +4,9 @@
 
 - Rail projects show status as a border split between the active states instead of dots:
   blue for input needed, green for a finished thread not yet opened, purple for work. The
-  pieces travel around the project while an agent works or monitors background work. A lone
-  purple piece leaves a gap so the motion shows. Group heads keep their dots, now in the same
-  colors.
+  pieces travel around the project while an agent works or monitors background work, one lap
+  in 14 s. A lone purple piece leaves a gap so the motion shows. The blue piece thickens twice
+  every 3 s until the input is given. Group heads keep their dots, now in the same colors.
 - Done counts only threads the thread list shows. Subagents, side chats, workflow steps, and
   settled or snoozed threads do not turn the project green.
 - The rail reads thread visits from the server (`resolveThreadLastVisitedAt`), like the thread

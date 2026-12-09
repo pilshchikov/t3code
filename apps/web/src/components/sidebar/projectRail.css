@@ -110,9 +110,11 @@
   rx: 4px;
   fill: none;
   stroke-width: 2px;
+  stroke-linecap: round;
 }
 [data-rail="ring"] [data-kind="input"] {
   stroke: var(--primary);
+  animation: prail-knock 3s ease-in-out infinite;
 }
 [data-rail="ring"] [data-kind="completed"] {
   stroke: var(--success);
@@ -122,7 +124,31 @@
   stroke: var(--color-agent-input);
 }
 [data-rail="ring"][data-moving] rect {
-  animation: prail-ring 10s linear infinite;
+  animation: prail-ring 14s linear infinite;
+}
+[data-rail="ring"][data-moving] [data-kind="input"] {
+  animation:
+    prail-ring 14s linear infinite,
+    prail-knock 3s ease-in-out infinite;
+}
+@keyframes prail-knock {
+  0%,
+  66% {
+    stroke-width: 2px;
+  }
+  73% {
+    stroke-width: 4px;
+  }
+  80% {
+    stroke-width: 2px;
+  }
+  87% {
+    stroke-width: 4px;
+  }
+  94%,
+  100% {
+    stroke-width: 2px;
+  }
 }
 /* A negative delay places each piece. A calc() over a custom property here left the ring still. */
 @keyframes prail-ring {

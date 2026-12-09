@@ -161,12 +161,15 @@ function StatusDots({
   );
 }
 
+/** Matches the `prail-ring` duration in projectRail.css. */
+const RING_LAP_SECONDS = 14;
+
 function StatusRing({ status }: { status: ProjectRailStatus }) {
   const kinds = projectRailRingKinds(status);
   if (kinds.length === 0) return null;
   const moving = status.running || status.monitoring;
   const share = 100 / kinds.length;
-  const length = kinds.length > 1 ? share - 3 : moving ? 88 : 100;
+  const length = kinds.length > 1 ? share - 6 : moving ? 86 : 100;
   return (
     <svg aria-hidden="true" data-rail="ring" data-moving={moving || undefined}>
       {kinds.map((kind, index) => (
@@ -177,7 +180,7 @@ function StatusRing({ status }: { status: ProjectRailStatus }) {
           style={{
             strokeDasharray: `${length} ${100 - length}`,
             strokeDashoffset: -index * share,
-            animationDelay: `${(-index * share) / 10}s`,
+            animationDelay: `${(-index * share * RING_LAP_SECONDS) / 100}s`,
           }}
         />
       ))}
