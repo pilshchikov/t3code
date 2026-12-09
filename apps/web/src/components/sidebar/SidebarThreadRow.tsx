@@ -1003,6 +1003,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }
       : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
+  // A busy status hides Done, so the row would not show which thread marked its project done.
+  const showsDoneBesideStatus = isUnread && topStatus !== null && topStatus.icon !== "done";
+  const doneLabel = gt({ context: "thread status" })`Done`;
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
     effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
@@ -1550,6 +1553,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : (
       <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
+        {showsDoneBesideStatus ? (
+          <CircleCheckIcon
+            role="img"
+            aria-label={doneLabel}
+            className="size-4 shrink-0 text-success-foreground"
+          />
+        ) : null}
         <TopStatusIcon icon={topStatus.icon} className="size-4" />
         {/* Not a live region: a collapsed sidebar is inert, so
             BackgroundThreadAnnouncer and the open thread's
@@ -1895,6 +1905,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
+                      {showsDoneBesideStatus ? (
+                        <CircleCheckIcon
+                          role="img"
+                          aria-label={doneLabel}
+                          className="size-3 shrink-0 text-success-foreground"
+                        />
+                      ) : null}
                       <TopStatusIcon icon={topStatus.icon} className="size-3" />
                       {topStatus.label}
                     </span>

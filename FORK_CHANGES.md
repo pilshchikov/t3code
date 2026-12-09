@@ -12,6 +12,9 @@
 - The rail reads thread visits from the server (`resolveThreadLastVisitedAt`), like the thread
   rows. Before, it read only the local visit map, and the green mark went missing after upstream
   moved visits to the server.
+- A thread row with a finished reply not yet opened shows a green check beside a busy status
+  such as Monitoring, so the thread behind a green project is findable
+  (`SidebarThreadRow.tsx`, `showsDoneBesideStatus`).
 - Source: `apps/web/src/components/sidebar/ProjectRail.tsx` (`StatusRing`),
   `projectRail.logic.ts` (`projectRailRingKinds`, `projectRailStatuses`), `projectRail.css`.
 
