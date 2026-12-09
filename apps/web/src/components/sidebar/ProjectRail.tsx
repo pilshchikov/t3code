@@ -174,12 +174,11 @@ function StatusRing({ status }: { status: ProjectRailStatus }) {
           key={kind}
           pathLength={100}
           data-kind={kind}
-          style={
-            {
-              strokeDasharray: `${length} ${100 - length}`,
-              "--o": -index * share,
-            } as CSSProperties
-          }
+          style={{
+            strokeDasharray: `${length} ${100 - length}`,
+            strokeDashoffset: -index * share,
+            animationDelay: `${(-index * share) / 10}s`,
+          }}
         />
       ))}
     </svg>

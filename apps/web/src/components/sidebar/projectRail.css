@@ -110,7 +110,6 @@
   rx: 4px;
   fill: none;
   stroke-width: 2px;
-  stroke-dashoffset: var(--o);
 }
 [data-rail="ring"] [data-kind="input"] {
   stroke: var(--primary);
@@ -125,12 +124,13 @@
 [data-rail="ring"][data-moving] rect {
   animation: prail-ring 10s linear infinite;
 }
+/* A negative delay places each piece. A calc() over a custom property here left the ring still. */
 @keyframes prail-ring {
   from {
-    stroke-dashoffset: var(--o);
+    stroke-dashoffset: 0;
   }
   to {
-    stroke-dashoffset: calc(var(--o) - 100);
+    stroke-dashoffset: -100px;
   }
 }
 
