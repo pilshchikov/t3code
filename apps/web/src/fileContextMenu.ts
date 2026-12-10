@@ -188,7 +188,11 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
 
     const result = await openInEditor({
       environmentId,
-      input: { ...editorLaunchInput(absolutePath, editor), ...(reveal ? { reveal: true } : {}) },
+      input: {
+        ...editorLaunchInput(absolutePath, editor),
+        position: {},
+        ...(reveal ? { reveal: true } : {}),
+      },
     });
     if (result._tag !== "Failure") return;
     toastManager.add({

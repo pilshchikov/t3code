@@ -1,4 +1,6 @@
 import { useGT } from "gt-react-native";
+import { Chip } from "../../components/ui/Chip";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { Pressable, ScrollView } from "react-native";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
@@ -15,9 +17,12 @@ export function ThreadListFilters(props: {
   readonly selectedProjectKey: string | null;
   readonly onOpen: (mode: ProjectNavigationMode) => void;
   readonly onReset: () => void;
+  readonly selectionActive?: boolean;
+  readonly onToggleSelectionMode?: () => void;
   readonly gutter: number;
 }) {
   const gt = useGT();
+  const { themeAppearance } = useAppearancePreferences();
   const environment = props.environments.find(
     (item) => item.environmentId === props.selectedEnvironmentId,
   );
@@ -78,6 +83,17 @@ export function ThreadListFilters(props: {
             tintColorClassName="accent-foreground-muted"
           />
         </Pressable>
+      ) : null}
+      {props.onToggleSelectionMode ? (
+        <Chip
+          label={gt({ context: "verb, enters multi-select mode for threads" })`Select`}
+          accessibilityLabel={props.selectionActive ? gt`Cancel selection` : gt`Select threads`}
+          icon="checkmark.circle"
+          selected={props.selectionActive}
+          glass
+          colorScheme={themeAppearance}
+          onPress={props.onToggleSelectionMode}
+        />
       ) : null}
     </ScrollView>
   );

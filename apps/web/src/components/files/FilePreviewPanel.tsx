@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
+import { useRightPanelStore } from "~/rightPanelStore";
 import type {
   ProjectFolderSettings,
   ProjectTrackedFolder,
@@ -1824,8 +1825,11 @@ function FilePreviewPanelContent({
     : null;
   const relativePath = sibling?.absolutePath ?? resolvedPath;
   const onPendingChange = useCallback(
-    (path: string, pending: boolean) => onWorkspacePendingChange(path, pending, activeCwd),
-    [onWorkspacePendingChange, activeCwd],
+    (path: string, pending: boolean) => {
+      if (pending) useRightPanelStore.getState().keepFile(threadRef, path, activeCwd);
+      onWorkspacePendingChange(path, pending, activeCwd);
+    },
+    [onWorkspacePendingChange, activeCwd, threadRef],
   );
   const roots = useMemo(
     () =>

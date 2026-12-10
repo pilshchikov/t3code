@@ -1,5 +1,43 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-10 (e65a054f6a)
+
+- Merged 841 upstream commits. Recovery branch: `backup/pre-upstream-20261210`. No new
+  migrations.
+- Upstream thread groups run inside the fork sidebar: group headings, pin, settle, wake, snooze,
+  rename, ungroup, new thread in a group, and drag into a group. Unpinning stays direct, with no
+  confirmation. Active drops that cannot write server order keys still use the fork's local
+  manual order (`Sidebar.tsx`). Upstream's `SidebarProjectScopeMenu.tsx` is deleted because
+  multi-project scope stays off. `resolveProjectFolderDot` is exported again from
+  `threadListV2.ts` for collapsed group dots.
+- Preview tabs work with multi-root file tabs: `openFile(ref, path, line?, workspaceRoot?,
+  tabMode?)` keeps `workspaceRoot` fourth, and `keepFile` finds a preview tab with or without a
+  root (`rightPanelStore.ts`). Upstream's new file tree is not ported, so files opened from the
+  fork tree open as kept tabs.
+- Usage limits keep the fork strips and bars without pace markers or refill hatch. Upstream's
+  "show used" setting applies to them (`UsageLimitsPooled.tsx`, `UsageLimits.tsx`, mobile usage).
+  The shared account sort stays the fork's.
+- Mobile gets upstream's thread multi-select. The fork header has no select menu on iOS, so a
+  long press starts it there, and Android adds "Select threads" to the fork filter menu.
+- Still left out: upstream's `IdleCompactionService`, resume compaction, compact-idle-threads docs,
+  DiffPanel restructure, trace exporter wiring.
+- `RemoteDelegation.ts`: upstream's link check before a scoped thread wait skips relay peers,
+  which have no link and would otherwise retry forever.
+- `t3_queue` keeps the fork's service and input, with upstream's nullable `beforeRunId`, next to
+  upstream's new `t3_thread_group`.
+- The pull request linking instructions take upstream's wording plus the fork's
+  `list_thread_pull_requests` line, and `agentContextBudget.json` holds the measured sizes.
+- `restoreCheckpoint` (`GitVcsDriver.ts`) recreates a nested workspace before upstream's
+  case-insensitive second pass. On macOS the first restore could remove the folder and git then
+  failed with exit 128.
+- `t3_thread_force_stop` and `t3_thread_group` reuse the interrupt and organize work log wording
+  (`t3McpToolPresentation.ts`).
+- Validation: every package typechecks, `vp check` (0 errors), i18n catalogs regenerated and
+  checked. Tests for the 575 test files the merge touched pass, except the three tests that need a
+  headless Chromium that is not installed here. Fork-side expectations were updated in
+  `threadInbox.test.ts` (idle reads Ready), `linkOrigin.test.ts` (project `groupKey` is not a
+  thread group) and `t3ProjectFile.test.ts` (fork project file fields).
+
 ## Project rail status ring
 
 - Rail projects show status as a border split between the active states instead of dots:

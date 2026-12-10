@@ -129,6 +129,7 @@ export function useOpenInPreferredEditor(
 
   return async (
     targetPath: string,
+    options?: { readonly exactPath?: boolean },
   ): Promise<
     AtomCommandResult<
       EditorId,
@@ -194,7 +195,7 @@ export function useOpenInPreferredEditor(
           editor,
           projectRoot,
         ),
-        ...(uri ? { position: { line, column } } : {}),
+        ...(uri ? { position: { line, column } } : options?.exactPath ? { position: {} } : {}),
       },
     });
     return mapAtomCommandResult(result, () => editor);

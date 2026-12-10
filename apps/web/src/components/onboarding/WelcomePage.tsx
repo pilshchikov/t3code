@@ -1067,7 +1067,7 @@ function ProjectsSection({
                 ? gt`${plural(
                     { count: selected.length },
                     {
-                      one: part`Import ${{ count: selected.length }} project and their threads`,
+                      one: part`Import ${{ count: selected.length }} project and its threads`,
                       other: part`Import ${{ count: selected.length }} projects and their threads`,
                     },
                   )}`
@@ -1126,7 +1126,7 @@ function ProjectsSection({
                 variant="ghost"
                 size="xs"
                 disabled={selected.length === 0}
-                onClick={() => setSelectedKeys(new Set())}
+                onClick={() => setSelectedKeys(new Set(), { optedOut: true })}
               >
                 <T>Select none</T>
               </Button>

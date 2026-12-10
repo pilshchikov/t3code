@@ -263,7 +263,6 @@ function ChatMarkdownImageContent(props: ChatMarkdownImageProps) {
           data-markdown-copy={props.copyMarkdown}
           decoding="async"
           loading="lazy"
-          draggable={false}
           className={cn(
             CHAT_MARKDOWN_IMAGE_SIZE_CLASS_NAME,
             props.className,
