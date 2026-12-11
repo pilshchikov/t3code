@@ -1,5 +1,15 @@
 # Fork Changes
 
+## GPT-6.3 Astra, 2026-12-11
+
+- GPT-6.3 Astra (`gpt-6.3-astra`) is the first current Codex model, with a New badge from its
+  2026-12-11 release (`apps/server/src/provider/model-manifest.json`). The minimum Codex CLI is
+  0.177.0: `codex debug models` lists the model on 0.177.1, and a catalog fetched by 0.174.0 did
+  not. 0.177.0 shipped the same day, but the exact first version that offers it is unconfirmed.
+- Upstream has not added it yet (checked `upstream/main` at `726c83dd12`). The manifest's
+  `updatedAt` moves to 2026-12-11 so an older hosted or cached upstream manifest cannot replace it
+  when provider version checks are turned on.
+
 ## Upstream integration, 2026-12-10 (e65a054f6a)
 
 - Merged 841 upstream commits. Recovery branch: `backup/pre-upstream-20261210`. No new
