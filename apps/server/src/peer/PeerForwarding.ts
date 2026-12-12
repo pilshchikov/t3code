@@ -25,7 +25,7 @@ import type * as Tool from "effect/ai/Tool";
 import { runtimeModeRank } from "../mcp/delegatedTaskModes.ts";
 import { assertNotLinked } from "../mcp/linkOrigin.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
-import { readCaller, unavailable } from "../mcp/threadAccess.ts";
+import { readCaller, unavailable, validateThreadWaitTimeoutMs } from "../mcp/threadAccess.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as PeerLinks from "./PeerLinks.ts";
 import * as PeerMcpClient from "./PeerMcpClient.ts";
@@ -37,8 +37,8 @@ import * as Peers from "../peers/Peers.ts";
  * forwarded wait goes out in pieces no longer than this.
  */
 export const FORWARDED_WAIT_CHUNK_MS = 45_000;
-const DEFAULT_WAIT_TIMEOUT_MS = 10 * 60 * 1_000;
-const MAX_WAIT_TIMEOUT_MS = 60 * 60 * 1_000;
+const FORWARDED_DEFAULT_WAIT_TIMEOUT_MS = 10 * 60 * 1_000;
+const FORWARDED_MAX_WAIT_TIMEOUT_MS = 60 * 60 * 1_000;
 const isRelayTool = Schema.is(PeerOrchestrationToolName);
 const isMcpFailureCode = Schema.is(OrchestratorMcpFailure.fields.code);
 
@@ -93,11 +93,11 @@ export class PeerForwarding extends Context.Service<
   }
 >()("t3/peer/PeerForwarding") {}
 
-/** What an agent hears when it names another machine while the beta is off here. */
+/** What an agent hears when it names another machine while a managed policy turns links off. */
 export const linkedEnvironmentsOff = new OrchestratorMcpFailure({
   code: "capability_denied",
   message:
-    "Linked environments is off on this machine, so no tool can act on another machine. Leave out environmentId to work here; the user can turn it on in Settings → Labs.",
+    "Linked environments is turned off on this machine by its organization's policy, so no tool can act on another machine. Leave out environmentId to work here.",
 });
 
 const isRuntimeMode = Schema.is(RuntimeMode);
@@ -276,6 +276,7 @@ const make = Effect.gen(function* () {
     return yield* Schema.decodeUnknownEffect(success as Schema.Decoder<A>)(reply.result).pipe(
       Effect.mapError(
         () =>
+          // oxlint-disable-next-line t3code/require-error-cause -- MCP wire error with no cause field; the version hint is the useful detail
           new OrchestratorMcpFailure({
             code: "orchestration_error",
             message:
@@ -321,8 +322,8 @@ const make = Effect.gen(function* () {
     "PeerForwarding.waitForThread",
   )(function* (scope, environmentId, input, route) {
     let remaining = Math.min(
-      MAX_WAIT_TIMEOUT_MS,
-      Math.max(1, input.timeoutMs ?? DEFAULT_WAIT_TIMEOUT_MS),
+      FORWARDED_MAX_WAIT_TIMEOUT_MS,
+      Math.max(1, input.timeoutMs ?? FORWARDED_DEFAULT_WAIT_TIMEOUT_MS),
     );
     let runId = input.runId;
     while (true) {
@@ -340,6 +341,7 @@ const make = Effect.gen(function* () {
           ...(input.untilDelegatedWorkSettled === undefined
             ? {}
             : { untilDelegatedWorkSettled: input.untilDelegatedWorkSettled }),
+          ...(input.untilOutput === undefined ? {} : { untilOutput: input.untilOutput }),
         },
         route,
       );
@@ -350,11 +352,10 @@ const make = Effect.gen(function* () {
     }
   });
 
-  // While the beta is off, agents start nothing over links. Tasks already running there keep
-  // following through readThread, waitForThread and interruptThread, so they still finish.
-  const requireEnabled = links.enabled.pipe(
-    Effect.flatMap((enabled) => (enabled ? Effect.void : Effect.fail(linkedEnvironmentsOff))),
-  );
+  // While a policy turns links off, agents start nothing over them. Tasks already running there
+  // keep following through readThread, waitForThread and interruptThread, so they still finish.
+  const requireEnabled =
+    links.disabled === undefined ? Effect.void : Effect.fail(linkedEnvironmentsOff);
 
   // Older peers page some cursorless reads forward; ask for the newest page, as a read here gets.
   const newestPage = (toolName: string, params: unknown) => {
@@ -383,11 +384,15 @@ const make = Effect.gen(function* () {
       Tool.Success<typeof tool>,
       OrchestratorMcpFailure
     > = tool.name === "t3_thread_wait"
-      ? (waitForThread(
-          scope,
-          environmentId,
-          params as OrchestratorMcpThreadWaitInput,
-          route,
+      ? (validateThreadWaitTimeoutMs((params as OrchestratorMcpThreadWaitInput).timeoutMs).pipe(
+          Effect.flatMap((timeoutMs) =>
+            waitForThread(
+              scope,
+              environmentId,
+              { ...(params as OrchestratorMcpThreadWaitInput), timeoutMs },
+              route,
+            ),
+          ),
         ) as Effect.Effect<Tool.Success<typeof tool>, OrchestratorMcpFailure>)
       : newest === undefined
         ? forwardTool(params)

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- streams, gzip and hashes for peer file transfer.
 /** Relayed file paths must remain inside registered workspace roots or thread worktrees. */
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";

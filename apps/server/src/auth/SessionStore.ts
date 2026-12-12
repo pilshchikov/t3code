@@ -880,8 +880,8 @@ const make = Effect.gen(function* () {
           scopes: row.value.scopes,
         } satisfies VerifiedSession;
       }
-      const [encodedPayload, signature] = token.split(".");
-      if (!encodedPayload || !signature) {
+      const [encodedPayload, signature, extra] = token.split(".");
+      if (!encodedPayload || !signature || extra !== undefined) {
         return yield* new MalformedSessionTokenError({});
       }
 
@@ -984,8 +984,8 @@ const make = Effect.gen(function* () {
 
   const renew: SessionStore["Service"]["renew"] = Effect.fn("SessionStore.renew")(
     function* (token, input) {
-      const [encodedPayload, signature] = token.split(".");
-      if (!encodedPayload || !signature) {
+      const [encodedPayload, signature, extra] = token.split(".");
+      if (!encodedPayload || !signature || extra !== undefined) {
         return yield* new MalformedSessionTokenError({});
       }
       if (!(yield* signer.verify(encodedPayload, signature))) {
@@ -1103,8 +1103,8 @@ const make = Effect.gen(function* () {
   const verifyWebSocketToken: SessionStore["Service"]["verifyWebSocketToken"] = Effect.fn(
     "SessionStore.verifyWebSocketToken",
   )(function* (token) {
-    const [encodedPayload, signature] = token.split(".");
-    if (!encodedPayload || !signature) {
+    const [encodedPayload, signature, extra] = token.split(".");
+    if (!encodedPayload || !signature || extra !== undefined) {
       return yield* new MalformedWebSocketTokenError({});
     }
 

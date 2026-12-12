@@ -35,7 +35,7 @@ import { projectEnvironment } from "~/state/projects";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useProjectPathSearch } from "~/state/queries";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
-
+import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { NativeProjectFileTree } from "./NativeProjectFileTree";
 import { useProjectDirectoryListings, useProjectEntriesQuery } from "./projectFilesQueryState";
@@ -218,6 +218,7 @@ export default function FileBrowserPanel({
     searchInputRef.current?.focus();
     searchInputRef.current?.select();
   }, []);
+  const view = useOwnerWindow();
   const onPanelAction = useEffectEvent((action: PreviewAction) => {
     // Hidden panel tabs stay mounted; only the visible Files tab answers.
     if (action === "find" && searchInputRef.current?.getClientRects().length) focusSearch();
@@ -225,10 +226,15 @@ export default function FileBrowserPanel({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the panel find command, which fires while focus is anywhere in the right panel
   useEffect(() => {
     if (!answersPanelFind) return;
-    return subscribePreviewAction(onPanelAction);
-  }, [answersPanelFind]);
+    return subscribePreviewAction(onPanelAction, view);
+  }, [answersPanelFind, view]);
   const search = useProjectPathSearch(
-    { environmentId, cwd: hostFolder ? null : cwd, query: deferredQuery, kind: "file" },
+    {
+      environmentId,
+      cwd: hostFolder ? null : cwd,
+      query: deferredQuery.trim().slice(0, 256),
+      kind: "file",
+    },
     200,
     undefined,
     messages,

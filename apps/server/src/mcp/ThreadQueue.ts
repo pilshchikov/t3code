@@ -22,6 +22,26 @@ import {
   dispatchFailure,
 } from "./threadAccess.ts";
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const MARK = /^\p{M}/u;
+
+// Keep whole grapheme clusters within the code point limit so a flag or joined emoji is never cut.
+export function cutQueuedText(text: string, limit: number) {
+  const starts: number[] = [];
+  let count = 0;
+  for (const { index, segment } of graphemes.segment(text)) {
+    count += Array.from(segment).length;
+    if (count > limit) {
+      // Segmenter splits some dependent vowel signs (Myanmar ါ) off their letter; drop the letter too.
+      let end = index;
+      while (end > 0 && MARK.test(text.slice(end, end + 2))) end = starts.pop() ?? 0;
+      return { text: text.slice(0, end), truncated: true };
+    }
+    starts.push(index);
+  }
+  return { text, truncated: false };
+}
+
 const failure = (code: OrchestratorMcpFailure["code"], message: string) =>
   new OrchestratorMcpFailure({ code, message });
 export class ThreadQueue extends Context.Service<
@@ -77,12 +97,10 @@ const make = Effect.gen(function* () {
           const run = projection.runs.find((run) => run.id === runId && run.status === "queued");
           const message = messages.find((message) => message.id === run?.userMessageId);
           if (!run || !message) return undefined;
-          const chars = Array.from(message.text);
           return {
             queuedRunId: run.id,
             messageId: message.id,
-            text: chars.slice(0, limit).join(""),
-            truncated: chars.length > limit,
+            ...cutQueuedText(message.text, limit),
           };
         };
         if (input.action === "list") {

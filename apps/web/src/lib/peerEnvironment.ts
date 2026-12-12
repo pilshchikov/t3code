@@ -10,6 +10,37 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
+const readSyncedProjects = Effect.fnUntraced(function* (
+  environmentId: PeerEnvironmentReadInput["environmentId"],
+) {
+  // Lazy: shell state uses the connection runtime that owns this relay.
+  const [{ environmentShell }, { appAtomRegistry }, { waitForAtomValue }] = yield* Effect.promise(
+    () =>
+      Promise.all([
+        import("../state/shell"),
+        import("../rpc/atomRegistry"),
+        import("../state/waitForAtomValue"),
+      ]),
+  );
+  const atom = environmentShell.stateValueAtom(environmentId);
+  const live = yield* Effect.promise(() =>
+    waitForAtomValue({
+      registry: appAtomRegistry,
+      atom,
+      predicate: (state) => state.status === "live" && Option.isSome(state.snapshot),
+      timeoutMs: 10000,
+    }),
+  );
+  const state = appAtomRegistry.get(atom);
+  if (!live || state.status !== "live" || Option.isNone(state.snapshot))
+    return yield* new OrchestratorMcpFailure({
+      code: "orchestration_error",
+      message:
+        "The app has not synchronized this environment's projects yet. Keep both environments connected and try again, or pass includeProjects:false to inspect its models.",
+    });
+  return state.snapshot.value.projects;
+});
+
 export const readPeerEnvironment = Effect.fn("web.peerEnvironment.read")(function* (
   input: PeerEnvironmentReadInput,
 ) {
@@ -37,35 +68,6 @@ export const readPeerEnvironment = Effect.fn("web.peerEnvironment.read")(functio
       message: "The connected server reported a different environment identity.",
     });
   const projects =
-    input.includeProjects === false
-      ? []
-      : yield* Effect.gen(function* () {
-          // Lazy: shell state uses the connection runtime that owns this relay.
-          const [{ environmentShell }, { appAtomRegistry }, { waitForAtomValue }] =
-            yield* Effect.promise(() =>
-              Promise.all([
-                import("../state/shell"),
-                import("../rpc/atomRegistry"),
-                import("../state/waitForAtomValue"),
-              ]),
-            );
-          const atom = environmentShell.stateValueAtom(input.environmentId);
-          const live = yield* Effect.promise(() =>
-            waitForAtomValue({
-              registry: appAtomRegistry,
-              atom,
-              predicate: (state) => state.status === "live" && Option.isSome(state.snapshot),
-              timeoutMs: 10000,
-            }),
-          );
-          const state = appAtomRegistry.get(atom);
-          if (!live || state.status !== "live" || Option.isNone(state.snapshot))
-            return yield* new OrchestratorMcpFailure({
-              code: "orchestration_error",
-              message:
-                "The app has not synchronized this environment's projects yet. Keep both environments connected and try again, or pass includeProjects:false to inspect its models.",
-            });
-          return state.snapshot.value.projects;
-        });
+    input.includeProjects === false ? [] : yield* readSyncedProjects(input.environmentId);
   return peerEnvironmentSnapshot(config, projects, input, DateTime.formatIso(yield* DateTime.now));
 });

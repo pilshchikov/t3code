@@ -98,6 +98,7 @@ import {
   useProjectRailVisible,
 } from "./projectRailVisibility";
 import { useSidebarProjectGroups } from "./useSidebarProjectGroups";
+import { textDirection } from "~/textDirection";
 
 const ITEM_CLASS =
   // The focus ring is inset: an offset ring would sit on the neighbouring
@@ -340,7 +341,9 @@ function RailGroupBlock({
     >
       <ChevronDownIcon aria-hidden data-rail="chev" className="size-3.5" />
       <span data-rail="sw" />
-      <span data-rail="nm">{name}</span>
+      <span data-rail="nm" dir={textDirection(name)}>
+        {name}
+      </span>
       <span data-rail="stack" aria-hidden="true">
         {members.slice(0, 3).map((project) => (
           <span key={project.projectKey}>

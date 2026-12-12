@@ -41,7 +41,11 @@ export function ThreadListFilters(props: {
         onPress={() => props.onOpen("environments")}
         className="min-h-11 flex-row items-center gap-2 rounded-xl border border-border bg-input px-3"
       >
-        <SymbolView name="desktopcomputer" size={15} tintColorClassName="accent-foreground-muted" />
+        <SymbolView
+          name={environment?.icon ?? "desktopcomputer"}
+          size={15}
+          tintColorClassName="accent-foreground-muted"
+        />
         <AppText className="text-sm" numberOfLines={1}>
           {environment?.label ?? gt`All environments`}
         </AppText>

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- hashes and path joins for peer records.
 /** Requests to other environments are relayed by a client connected to both. */
 import * as NodeCrypto from "node:crypto";
 import * as NodePath from "node:path";

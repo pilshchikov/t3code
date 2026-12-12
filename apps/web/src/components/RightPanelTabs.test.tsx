@@ -3,6 +3,7 @@ import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { describe, expect, it } from "vite-plus/test";
 
 import { renderStaticMarkup } from "../../test/staticMarkup";
+import { OwnerWindowContext } from "../lib/ownerWindow";
 
 import { RightPanelTabs, surfaceShortcutActionForKey } from "./RightPanelTabs";
 
@@ -84,57 +85,60 @@ function renderTabs(
   previewRuntimeTabId: ((tabId: string) => string) | null = (tabId) => `runtime:${tabId}`,
   showTabs = true,
 ) {
+  // Node has no `window`. Effects that read the owner window never run in a static render.
   return renderStaticMarkup(
-    <RightPanelTabs
-      gitHistoryAvailable={false}
-      onAddGitHistory={() => {}}
-      mode="inline"
-      showTabs={showTabs}
-      keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
-      getShortcutContext={() => ({
-        terminalFocus: false,
-        terminalOpen: false,
-        previewFocus: false,
-        previewOpen: false,
-        isWeb: true,
-        isDesktop: false,
-      })}
-      surfaces={second ? [previewSurface, secondSurface] : [previewSurface]}
-      environmentId={null}
-      activeSurfaceId={previewSurface.id}
-      pendingSurfaceIds={new Set()}
-      previewSessions={sessions}
-      desktopByTabId={{
-        "tab-1": overlay(first, audio),
-        ...(second ? { "tab-2": overlay(second) } : {}),
-      }}
-      {...(previewRuntimeTabId ? { previewRuntimeTabId } : {})}
-      terminalLabelsById={new Map()}
-      onActivate={() => undefined}
-      onCloseSurface={() => undefined}
-      onCloseSelectedSurfaces={() => undefined}
-      onCloseOtherSurfaces={() => undefined}
-      onCloseSurfacesToRight={() => undefined}
-      onCloseAllSurfaces={() => undefined}
-      onCopyFilePath={() => undefined}
-      onAddBrowser={() => undefined}
-      onAddBrowserInProfile={() => undefined}
-      onAddTerminal={() => undefined}
-      onAddPullRequest={() => undefined}
-      onAddPullRequests={() => undefined}
-      onAddDiff={() => undefined}
-      onAddFiles={() => undefined}
-      onAddDevice={() => undefined}
-      browserAvailable
-      terminalAvailable={false}
-      diffAvailable={false}
-      filesAvailable={false}
-      pullRequestAvailable={false}
-      pullRequestsAvailable={false}
-      deviceAvailable={false}
-    >
-      <div>content</div>
-    </RightPanelTabs>,
+    <OwnerWindowContext value={{} as Window}>
+      <RightPanelTabs
+        gitHistoryAvailable={false}
+        onAddGitHistory={() => {}}
+        mode="inline"
+        showTabs={showTabs}
+        keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+        getShortcutContext={() => ({
+          terminalFocus: false,
+          terminalOpen: false,
+          previewFocus: false,
+          previewOpen: false,
+          isWeb: true,
+          isDesktop: false,
+        })}
+        surfaces={second ? [previewSurface, secondSurface] : [previewSurface]}
+        environmentId={null}
+        activeSurfaceId={previewSurface.id}
+        pendingSurfaceIds={new Set()}
+        previewSessions={sessions}
+        desktopByTabId={{
+          "tab-1": overlay(first, audio),
+          ...(second ? { "tab-2": overlay(second) } : {}),
+        }}
+        {...(previewRuntimeTabId ? { previewRuntimeTabId } : {})}
+        terminalLabelsById={new Map()}
+        onActivate={() => undefined}
+        onCloseSurface={() => undefined}
+        onCloseSelectedSurfaces={() => undefined}
+        onCloseOtherSurfaces={() => undefined}
+        onCloseSurfacesToRight={() => undefined}
+        onCloseAllSurfaces={() => undefined}
+        onCopyFilePath={() => undefined}
+        onAddBrowser={() => undefined}
+        onAddBrowserInProfile={() => undefined}
+        onAddTerminal={() => undefined}
+        onAddPullRequest={() => undefined}
+        onAddPullRequests={() => undefined}
+        onAddDiff={() => undefined}
+        onAddFiles={() => undefined}
+        onAddDevice={() => undefined}
+        browserAvailable
+        terminalAvailable={false}
+        diffAvailable={false}
+        filesAvailable={false}
+        pullRequestAvailable={false}
+        pullRequestsAvailable={false}
+        deviceAvailable={false}
+      >
+        <div>content</div>
+      </RightPanelTabs>
+    </OwnerWindowContext>,
   );
 }
 

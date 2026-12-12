@@ -1,5 +1,5 @@
 import * as NodePlatformCrypto from "@effect/platform-node/NodeCrypto";
-// @effect-diagnostics nodeBuiltinImport:off - Temporary Node HTTP servers exercise actual WebSocket upgrades.
+// oxlint-disable effecttsgo/node-builtin-import -- Temporary Node HTTP servers exercise actual WebSocket upgrades.
 import * as NodeHttp from "node:http";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";

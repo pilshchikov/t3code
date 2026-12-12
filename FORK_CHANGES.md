@@ -2,13 +2,42 @@
 
 ## GPT-6.3 Astra, 2026-12-11
 
-- GPT-6.3 Astra (`gpt-6.3-astra`) is the first current Codex model, with a New badge from its
-  2026-12-11 release (`apps/server/src/provider/model-manifest.json`). The minimum Codex CLI is
-  0.177.0: `codex debug models` lists the model on 0.177.1, and a catalog fetched by 0.174.0 did
-  not. 0.177.0 shipped the same day, but the exact first version that offers it is unconfirmed.
-- Upstream has not added it yet (checked `upstream/main` at `726c83dd12`). The manifest's
-  `updatedAt` moves to 2026-12-11 so an older hosted or cached upstream manifest cannot replace it
-  when provider version checks are turned on.
+- Upstream now ships GPT-6.3 Astra (`gpt-6.3-astra`) as the Codex default, with minimum Codex CLI
+  0.177.3 (upstream #53832 and #54108). The fork takes upstream's entry and adds a New badge from
+  its 2026-12-11 release (`apps/server/src/provider/model-manifest.json`). The minimum version only
+  decides when the app prompts for a Codex update because the CLI's own catalog lacks the model.
+  Codex 0.177.1 already lists and runs it.
+
+## Upstream integration, 2026-12-12 (00506e68f1)
+
+- Merged 926 upstream commits. Recovery branch: `backup/pre-upstream-20261212`.
+- Upstream migrations 134 and 135 run as fork ids 144 (`RefreshLinkLabelSearchText`) and 145
+  (`ScheduledTaskGateScript`). Fork ids 1 to 143 keep their numbers, and upstream's migration 134
+  test uses the fork ids.
+- The sidebar thread menu is upstream's trimmed menu plus the fork's Move to and Colour items
+  (`threadActionMenu.logic.ts`). Unpinning stays direct. Upstream's drop-a-thread-on-a-project-folder
+  is not ported because the fork sidebar has no project folders. Right-to-left project names keep
+  their opening words in the project picker and the project rail.
+- Files and Diff keep the fork's panels, with upstream's quote-selected-lines toolbar, images that
+  stay loaded while an agent runs commands, pop-out wiring and right-to-left commit subjects.
+- Linked environments are always on upstream. The peer environment snapshot still sends
+  `linkedEnvironmentsEnabled: true` so older peers decode it.
+- Forwarded `t3_thread_wait` calls get upstream's 45 s cap per call. Remote delegation still waits
+  up to 60 min through the chunked loop (`PeerForwarding.ts`).
+- Queued messages are cut at whole graphemes on the fork's queue path too (`ThreadQueue.ts`).
+- Upstream's `BackgroundCompactionService` is kept. `IdleCompactionService` stays removed.
+- Workspace and project memory instructions are injected only when the thread's project is found,
+  since upstream removed `configureMcp` (`ProviderSessionManager.ts`).
+- Upstream bans mocks in new tests. The fork's 25 existing mock-based test files are added to
+  `oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`. Old `@effect-diagnostics` suppressions
+  use upstream's oxlint form.
+- Upstream deleted mock tests the fork had extended. Lost fork coverage: `ThreadQueue.manage`
+  promote-to-steer and idempotent retries, startup repair of stale worker questions, and dismissing
+  a delegated worker's message-mode question at turn end.
+- Validation, on the Mac mini: `vp run check` 0 errors, i18n check passes, and the conflicted,
+  fork-sensitive and failing test files pass. Still failing, and failing the same way at upstream
+  on the mini: the AssetAccess deep-folder test (path too long) and the ClaudeAgentSdkQueryRunner
+  detached-job test (timeout).
 
 ## Upstream integration, 2026-12-10 (e65a054f6a)
 

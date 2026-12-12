@@ -310,6 +310,7 @@ const make = Effect.gen(function* () {
     Effect.tapError((error) =>
       Effect.logWarning("Peer response watch could not progress", { tag: error._tag }),
     ),
+    // oxlint-disable-next-line t3code/no-unbounded-retry -- background watch must come back after a peer outage; interrupted with the service scope
     Effect.retry(Schedule.spaced("30 seconds")),
   );
 
@@ -371,6 +372,7 @@ const make = Effect.gen(function* () {
           Effect.tapError((error) =>
             Effect.logWarning("Peer response watches could not start", { tag: error._tag }),
           ),
+          // oxlint-disable-next-line t3code/no-unbounded-retry -- background watch must come back after a peer outage; interrupted with the service scope
           Effect.retry(Schedule.spaced("30 seconds")),
         ),
       );

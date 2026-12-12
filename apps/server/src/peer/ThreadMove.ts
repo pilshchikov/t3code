@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- plain path joins for move archives.
 import * as NodePath from "node:path";
 
 import {

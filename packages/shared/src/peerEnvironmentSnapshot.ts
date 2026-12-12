@@ -63,7 +63,7 @@ export function peerEnvironmentSnapshot(
       defaultRuntimeMode: settings.defaultRuntimeMode,
       defaultThreadEnvMode: settings.defaultThreadEnvMode,
       newWorktreesStartFromOrigin: settings.newWorktreesStartFromOrigin,
-      linkedEnvironmentsEnabled: settings.linkedEnvironmentsEnabled,
+      linkedEnvironmentsEnabled: true,
     },
     projects: selected.slice(cursor, cursor + limit).map((project) => {
       const effective = resolveProjectSettings(settings, project.id, project).settings;

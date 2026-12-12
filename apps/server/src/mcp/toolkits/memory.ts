@@ -60,6 +60,7 @@ export const MemoryToolkit = Toolkit.make(listTool, readTool, saveTool);
 const project = Effect.gen(function* () {
   const scope = yield* requireMcpCapability("memory").pipe(
     Effect.flatMap((scope) => requireThreadScope(scope, "project memory")),
+    // oxlint-disable-next-line t3code/require-error-cause -- MCP wire error with no cause field; the agent only needs the denial
     Effect.mapError(() => new ProjectMemoryError({ message: "Project memory access denied." })),
   );
   return yield* Memory.projectForThread(scope.thread.threadId);

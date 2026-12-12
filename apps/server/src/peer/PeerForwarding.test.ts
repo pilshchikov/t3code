@@ -331,7 +331,7 @@ const makeLaptop = Effect.gen(function* () {
       ),
     ),
     Layer.provide(NodeServices.layer),
-    Layer.provide(PeerForwarding.layer),
+    Layer.provideMerge(PeerForwarding.layer),
     Layer.provide(Layer.succeedContext(linking)),
     Layer.provide(NodeCrypto.layer),
     Layer.provideMerge(
@@ -421,7 +421,13 @@ const makeLaptop = Effect.gen(function* () {
       }),
       Effect.provideService(McpSchema.McpServerClient, mcpClient),
     );
-  return { links: Context.get(linking, PeerLinks.PeerLinks), call, callAsClient };
+  return {
+    links: Context.get(linking, PeerLinks.PeerLinks),
+    forwarding: Context.get(here, PeerForwarding.PeerForwarding),
+    scopeOf,
+    call,
+    callAsClient,
+  };
 });
 
 const failureOf = (result: McpSchema.CallToolResult) => {
@@ -505,72 +511,72 @@ it.effect("an agent here works on a linked environment's threads within its own 
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
-it.effect("a policy lock stops existing links from reading threads or probing peers", () =>
-  Effect.scoped(
-    Effect.gen(function* () {
-      const seen = yield* Ref.make<Seen>(nothingSeen);
-      const linkSession = yield* Ref.make("");
-      const b = yield* serveBox(seen, linkSession);
-      const linking = yield* Layer.build(layerLinkingEnvironment(laptop));
-      yield* linkTo(Context.get(linking, PeerLinks.PeerLinks), b);
-      yield* Ref.set(linkSession, (yield* b.linkedSessions)[0]!.sessionId);
+it.effect(
+  "a policy turning links off stops existing ones from reading threads or probing peers",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const seen = yield* Ref.make<Seen>(nothingSeen);
+        const linkSession = yield* Ref.make("");
+        const b = yield* serveBox(seen, linkSession);
+        const linking = yield* Layer.build(layerLinkingEnvironment(laptop));
+        yield* linkTo(Context.get(linking, PeerLinks.PeerLinks), b);
+        yield* Ref.set(linkSession, (yield* b.linkedSessions)[0]!.sessionId);
 
-      const readThread = Effect.gen(function* () {
-        const forwarding = yield* PeerForwarding.PeerForwarding;
-        return yield* forwarding.readThread(
-          {
-            environmentId: laptop.environmentId,
-            requestNamespace: "client:test",
-            thread: undefined,
-            client: { sessionId: "test", label: "Test", access: "full-access" },
-            capabilities: new Set(["orchestration"]),
-            issuedAt: 1,
-          },
-          box.environmentId,
-          { threadId: boxThread },
+        const readThread = Effect.gen(function* () {
+          const forwarding = yield* PeerForwarding.PeerForwarding;
+          return yield* forwarding.readThread(
+            {
+              environmentId: laptop.environmentId,
+              requestNamespace: "client:test",
+              thread: undefined,
+              client: { sessionId: "test", label: "Test", access: "full-access" },
+              capabilities: new Set(["orchestration"]),
+              issuedAt: 1,
+            },
+            box.environmentId,
+            { threadId: boxThread },
+          );
+        }).pipe(
+          Effect.provide(
+            PeerForwarding.layer.pipe(
+              Layer.provide(Layer.mock(ThreadManagement.ThreadManagementService)({})),
+            ),
+          ),
         );
-      }).pipe(
-        Effect.provide(
-          PeerForwarding.layer.pipe(
-            Layer.provide(Layer.mock(ThreadManagement.ThreadManagementService)({})),
-          ),
-        ),
-      );
-      yield* Context.get(linking, ServerSettings.ServerSettingsService).updateSettings({
-        linkedEnvironmentsEnabled: false,
-      });
-      yield* readThread.pipe(Effect.provideContext(linking));
+        yield* readThread.pipe(Effect.provideContext(linking));
 
-      const policy = {
-        organization: "Example Corp",
-        lockedSettings: ["linkedEnvironmentsEnabled"],
-      };
-      const locked = yield* Layer.build(
-        layerLinkingEnvironment(
-          laptop,
-          Layer.succeed(
-            ServerSecretStore.ServerSecretStore,
-            Context.get(linking, ServerSecretStore.ServerSecretStore),
+        const policy = {
+          organization: "Example Corp",
+          lockedSettings: [],
+          limits: { linkedEnvironments: false },
+        };
+        const locked = yield* Layer.build(
+          layerLinkingEnvironment(
+            laptop,
+            Layer.succeed(
+              ServerSecretStore.ServerSecretStore,
+              Context.get(linking, ServerSecretStore.ServerSecretStore),
+            ),
+            Layer.succeed(SqlClient.SqlClient, Context.get(linking, SqlClient.SqlClient)),
+            ServerSettings.layerTest({}, policy),
           ),
-          Layer.succeed(SqlClient.SqlClient, Context.get(linking, SqlClient.SqlClient)),
-          ServerSettings.layerTest({ linkedEnvironmentsEnabled: false }, policy),
-        ),
-      );
-      yield* Ref.set(b.probes, 0);
-      yield* Ref.set(b.bearers, []);
-      const read = yield* readThread.pipe(Effect.provideContext(locked), Effect.result);
-      const links = yield* Context.get(locked, PeerLinks.PeerLinks).list;
-      const message = managedPolicyDeniedMessage(policy.organization, "linked environments");
-      expect.soft(read).toMatchObject({ _tag: "Failure", failure: { message } });
-      expect
-        .soft(links)
-        .toMatchObject([
-          { environmentId: box.environmentId, status: "unreachable", lastError: message },
-        ]);
-      expect.soft(yield* Ref.get(b.probes)).toBe(0);
-      expect(yield* Ref.get(b.bearers)).toHaveLength(0);
-    }),
-  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+        );
+        yield* Ref.set(b.probes, 0);
+        yield* Ref.set(b.bearers, []);
+        const read = yield* readThread.pipe(Effect.provideContext(locked), Effect.result);
+        const links = yield* Context.get(locked, PeerLinks.PeerLinks).list;
+        const message = managedPolicyDeniedMessage(policy.organization, "linked environments");
+        expect.soft(read).toMatchObject({ _tag: "Failure", failure: { message } });
+        expect
+          .soft(links)
+          .toMatchObject([
+            { environmentId: box.environmentId, status: "unreachable", lastError: message },
+          ]);
+        expect.soft(yield* Ref.get(b.probes)).toBe(0);
+        expect(yield* Ref.get(b.bearers)).toHaveLength(0);
+      }),
+    ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
 it.effect("keeps a forwarded wait short and its retries scoped to the caller", () =>
@@ -583,17 +589,21 @@ it.effect("keeps a forwarded wait short and its retries scoped to the caller", (
       yield* linkTo(a.links, b, "auto");
       yield* Ref.set(linkSession, (yield* b.linkedSessions)[0]!.sessionId);
 
-      const waited = yield* a.call("thread:laptop-full", "t3_thread_wait", {
+      const overCap = yield* a.call("thread:laptop-full", "t3_thread_wait", {
         environmentId: box.environmentId,
         threadId: boxThread,
         timeoutMs: 600_000,
       });
-      expect(waited.structuredContent).toEqual({
-        threadId: boxThread,
-        runId: boxRun,
-        status: "completed",
-        timedOut: false,
-      });
+      expect(failureOf(overCap)).toMatchObject({ code: "invalid_request" });
+      expect(failureOf(overCap)?.message).toContain("45000");
+      expect((yield* Ref.get(seen)).waits).toEqual([]);
+
+      const chunked = yield* a.forwarding.waitForThread(
+        a.scopeOf("thread:laptop-full"),
+        box.environmentId,
+        { threadId: boxThread, timeoutMs: 3 * PeerForwarding.FORWARDED_WAIT_CHUNK_MS },
+      );
+      expect(chunked).toMatchObject({ runId: boxRun, status: "completed", timedOut: false });
       // Three pieces of at most 45 s each, the later ones pinned to the run
       // the first one found.
       expect(
@@ -602,6 +612,21 @@ it.effect("keeps a forwarded wait short and its retries scoped to the caller", (
         [PeerForwarding.FORWARDED_WAIT_CHUNK_MS, undefined],
         [PeerForwarding.FORWARDED_WAIT_CHUNK_MS, boxRun],
         [PeerForwarding.FORWARDED_WAIT_CHUNK_MS, boxRun],
+      ]);
+
+      const waited = yield* a.call("thread:laptop-full", "t3_thread_wait", {
+        environmentId: box.environmentId,
+        threadId: boxThread,
+        timeoutMs: 45_000,
+      });
+      expect(waited.structuredContent).toEqual({
+        threadId: boxThread,
+        runId: boxRun,
+        status: "completed",
+        timedOut: false,
+      });
+      expect((yield* Ref.get(seen)).waits.slice(3).map(({ timeoutMs }) => timeoutMs)).toEqual([
+        45_000,
       ]);
 
       const send = (caller: string, clientRequestId: string) =>

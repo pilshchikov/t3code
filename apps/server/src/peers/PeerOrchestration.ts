@@ -60,6 +60,7 @@ const make = Effect.gen(function* () {
         Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
         Effect.mapError(
           () =>
+            // oxlint-disable-next-line t3code/require-error-cause -- MCP wire error with no cause field
             new OrchestratorMcpFailure({
               code: "invalid_request",
               message: "The relay call did not match the destination tool schema.",
