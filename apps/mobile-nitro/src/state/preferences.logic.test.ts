@@ -43,6 +43,12 @@ describe("decodePreferences", () => {
     });
   });
 
+  it("ignores keys of removed settings", () => {
+    expect(
+      decodePreferences(JSON.stringify({ theme: "dark", connectionTracesEnabled: false })),
+    ).toEqual({ ...DEFAULT_PREFERENCES, theme: "dark" });
+  });
+
   it("round-trips what it writes", () => {
     const preferences = {
       language: "de",
@@ -117,7 +123,6 @@ describe("decodePreferences", () => {
         keep: [],
       },
       threadRowLayoutSetAt: "2026-11-30T10:00:00.000Z",
-      connectionTracesEnabled: false,
       threadListWorkingShelfExpanded: true,
       threadListCollapsedProjectFolders: ["repo:github.com/t3/code"],
       threadListToggledGroups: ["group-1", "settled:group-2"],

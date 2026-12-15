@@ -313,9 +313,6 @@ function slashItems(input: {
         continue;
       }
       if (command.name === "compact" && !input.local.hasCompactableConversation) continue;
-      if (!input.hasThread && input.provider.driver === "codex" && command.name === "feedback") {
-        continue;
-      }
       items.push({
         id: `pcmd:${command.name}`,
         type: "provider-slash-command",

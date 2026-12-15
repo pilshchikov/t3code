@@ -265,7 +265,7 @@ describe("remote environment authorization", () => {
     }),
   );
 
-  it.effect("keeps analytics account and device identities out of the connection URL", () =>
+  it.effect("keeps the account identity out of the connection URL", () =>
     Effect.gen(function* () {
       const fetch = recordedFetch(
         Response.json({ ticket: "ws-ticket", expiresAt: "2026-05-01T12:05:00.000Z" }),
@@ -285,16 +285,12 @@ describe("remote environment authorization", () => {
               clerkToken: Effect.succeed("clerk-token"),
             }),
           ),
-          Effect.provideService(ClientCapabilities.AnalyticsDevice, {
-            id: Effect.succeedSome("device-1"),
-          }),
         ),
       );
 
       expect(url.searchParams.get("clientOwner")).toBeNull();
       expect(url.searchParams.get("clientDevice")).toBeNull();
       expect(url.toString()).not.toContain("user_connect");
-      expect(url.toString()).not.toContain("device-1");
     }),
   );
 

@@ -58,8 +58,6 @@ import * as PullRequestService from "../../../pullRequest/PullRequestService.ts"
 import * as IssueService from "../../../issue/IssueService.ts";
 import * as ThreadIssueService from "../../../orchestration-v2/ThreadIssueService.ts";
 import { MilestoneHub } from "../../../milestones/MilestoneHub.ts";
-import { FeedbackStore } from "../../../feedback/FeedbackStore.ts";
-import { AnalyticsService } from "../../../telemetry/AnalyticsService.ts";
 import { TaskFolders } from "../../../workspace/TaskFolders.ts";
 import { Workflows } from "../../../workflows/Workflows.ts";
 import { HandoffImport } from "../../../peer/handoff/HandoffImport.ts";
@@ -78,9 +76,7 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(ThreadImportService)({}),
   Layer.mock(ThreadViewers)({ isViewed: () => false, previewTheme: () => undefined }),
   Layer.mock(WorkspaceFolders)({}),
-  Layer.mock(FeedbackStore)({}),
   Layer.mock(MilestoneHub)({}),
-  Layer.mock(AnalyticsService)({}),
   Layer.mock(TaskFolders)({}),
   Layer.mock(Workflows)({}),
   Layer.mock(AssetSigner.AssetSigner)({}),

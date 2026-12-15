@@ -29,12 +29,8 @@ const UNMANAGEABLE_KEYS: ReadonlySet<string> = new Set([
   "projectScriptOverrides",
 ]);
 
-/**
- * Startup resolves OTLP endpoints from the settings file and desktop bootstrap input before the policy
- * loads, and the user's OTLP environment variables outrank them, so a managed value would look
- * enforced without being.
- */
-const ENVIRONMENT_OVERRIDDEN_KEYS: ReadonlySet<string> = new Set(["observability"]);
+/** Removed settings; policies written for older versions may still name them, so they are skipped. */
+const RETIRED_KEYS: ReadonlySet<string> = new Set(["agentFeedback", "observability"]);
 
 /** Legacy settings the server derives from another on every write; manage that one instead. */
 const DERIVED_FROM: ReadonlyMap<string, string> = new Map([
@@ -266,12 +262,7 @@ export function listManageableSettings() {
       : [[path, value]];
   };
   return Object.entries(ServerSettings.fields)
-    .filter(
-      ([key]) =>
-        !UNMANAGEABLE_KEYS.has(key) &&
-        !ENVIRONMENT_OVERRIDDEN_KEYS.has(key) &&
-        !DERIVED_FROM.has(key),
-    )
+    .filter(([key]) => !UNMANAGEABLE_KEYS.has(key) && !DERIVED_FROM.has(key))
     .flatMap(([key, field]) => leaves(key, getPath(builtIn, [key]), field.ast))
     .toSorted(([left], [right]) => left.localeCompare(right));
 }
@@ -291,14 +282,9 @@ export function makeManagedSettings(
     if (head === undefined || segments.some((segment) => segment.length === 0)) {
       return { _tag: "Invalid", reason: `"${path}" is not a settings path` };
     }
+    if (RETIRED_KEYS.has(head)) continue;
     if (!(head in ServerSettings.fields) || UNMANAGEABLE_KEYS.has(head)) {
       return { _tag: "Invalid", reason: `"${path}" is not a setting this version can manage` };
-    }
-    if (ENVIRONMENT_OVERRIDDEN_KEYS.has(head)) {
-      return {
-        _tag: "Invalid",
-        reason: `"${path}" is resolved at startup from each user's environment, settings file and desktop bootstrap input, which a policy cannot override`,
-      };
     }
     const source = DERIVED_FROM.get(head);
     if (source !== undefined) {

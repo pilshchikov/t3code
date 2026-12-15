@@ -567,7 +567,6 @@ describe("model capability profiles", () => {
             localTracingEnabled: false,
             otlpTracesEnabled: false,
             otlpMetricsEnabled: false,
-            otlpLogsEnabled: false,
           },
           sparseSettings: {},
           modelCapabilityProfiles: rawProfiles,
@@ -635,13 +634,7 @@ describe("SERVER_SETTINGS_DEFAULTS_DIGEST", () => {
     >;
     const digestInput = {
       defaults: encodedDefaults,
-      nested: [
-        "agentFeedback",
-        "cloudSpeechCredentials",
-        "observability",
-        "sourceControlWritingStyle",
-        "storageCleanup",
-      ],
+      nested: ["cloudSpeechCredentials", "sourceControlWritingStyle", "storageCleanup"],
       legacy: [
         "projectAgentBrowserAccessOverrides",
         "projectAutoPullOverrides",
@@ -687,10 +680,6 @@ describe("sparse ServerSettings wire encoding", () => {
         ...DEFAULT_SERVER_SETTINGS.storageCleanup,
         worktreeOnMerge: true,
         logsAfterDays: 14,
-      },
-      observability: {
-        ...DEFAULT_SERVER_SETTINGS.observability,
-        otlpTracesUrl: "https://collector.example.test/v1/traces",
       },
       cloudSpeechCredentials: {
         ...DEFAULT_SERVER_SETTINGS.cloudSpeechCredentials,
@@ -751,9 +740,6 @@ describe("sparse ServerSettings wire encoding", () => {
     expect(sparseCustom).not.toHaveProperty("projectAgentBrowserAccessOverrides");
     expect(sparseCustom).not.toHaveProperty("projectScriptOverrides");
     expect(sparseCustom.storageCleanup).toEqual({ worktreeOnMerge: true, logsAfterDays: 14 });
-    expect(sparseCustom.observability).toEqual({
-      otlpTracesUrl: "https://collector.example.test/v1/traces",
-    });
 
     const roundTripped = decodeSparseServerSettings(JSON.parse(JSON.stringify(sparseCustom)));
     expect(roundTripped).toEqual(customSettings);
@@ -865,7 +851,6 @@ describe("sparse ServerSettings wire encoding", () => {
         localTracingEnabled: false,
         otlpTracesEnabled: false,
         otlpMetricsEnabled: false,
-        otlpLogsEnabled: false,
       },
       sparseSettings: { defaultAutoPull: true },
     });
@@ -900,7 +885,6 @@ describe("sparse ServerSettings wire encoding", () => {
         localTracingEnabled: false,
         otlpTracesEnabled: false,
         otlpMetricsEnabled: false,
-        otlpLogsEnabled: false,
       },
     };
 

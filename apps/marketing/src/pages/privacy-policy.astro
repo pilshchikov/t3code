@@ -21,8 +21,8 @@ const sections = [
   description="How T3 Tools, Inc. handles information when you use T3 Code, app.t3.codes, and t3.codes."
   heading="T3 Code Privacy Policy"
   lede="This Privacy Policy describes how T3 Tools, Inc. collects, uses, and shares personal information when you use the T3 Code desktop, mobile, and hosted web applications, visit the t3.codes marketing site, or use the optional T3 Connect service."
-  effectiveDate="2026-11-27"
-  lastUpdated="2026-11-27"
+  effectiveDate="2026-12-15"
+  lastUpdated="2026-12-15"
   sections={sections}
 >
   <section id="introduction">
@@ -61,6 +61,11 @@ const sections = [
           <p>
             When you use T3 Code, we may collect the following categories of personal information:
           </p>
+          <p>
+            T3 Code does not send product usage data, analytics, telemetry, crash reports,
+            diagnostic traces, or agent feedback reports to us. Logs, traces, and crash records it
+            keeps for troubleshooting stay on your devices.
+          </p>
           <ul>
             <li>
               <strong>Account information.</strong> If you create or sign in to a T3 account, we
@@ -82,23 +87,6 @@ const sections = [
               headline.
             </li>
             <li>
-              <strong>Product usage data.</strong> By default, T3 Code sends us pseudonymous product
-              usage data, such as which provider and model a turn used, whether it succeeded, and
-              your app version and operating system. Events are linked to a hashed random install
-              ID, hashed random IDs of the devices that connect to it, and, when you are signed in to
-              T3 Connect, a hashed account ID. We use this data to improve the product. You can turn
-              this off at any time; see “Product Usage Data” under Your Choices below.
-            </li>
-            <li>
-              <strong>Agent feedback reports.</strong> If you turn on Agent feedback in Settings,
-              coding agents can send us reports about problems with T3 Code. A report you approve
-              contains what the agent expected, what happened, any workaround, an outline of the
-              turn without its text, and, only if you choose to include it, up to 16 KB of the
-              conversation. In Automatic mode, reports sent without your review contain only the
-              kind of problem and the tool or command name. File paths, usernames, hostnames, git
-              remotes, and secret-like strings are removed before a report is saved.
-            </li>
-            <li>
               <strong>Held webhooks.</strong> If you turn on holding webhooks while your environment
               is offline, T3 Connect stores incoming webhook requests to your scheduled tasks,
               including their headers and body, for up to 24 hours so they can be delivered when
@@ -108,15 +96,6 @@ const sections = [
               <strong>T3 Chat account linking.</strong> If you link a T3 Chat account to your T3
               account, we send your T3 account user ID and its primary email address to T3 Chat to
               verify the link and apply your T3 Chat plan to T3 Connect.
-            </li>
-            <li>
-              <strong>Mobile crash reports and diagnostics.</strong> By default, the mobile app
-              sends crash and error reports, which contain the error message, stack trace, app
-              version, and device model and operating-system version, along with startup timings,
-              under a random ID for the install. It also sends connection traces when it connects
-              through T3 Connect, which contain step timings, error types, an app-session ID, and
-              the app version. These never include your threads, prompts, or code. You can turn
-              each off; see “Product Usage Data” under Your Choices below.
             </li>
             <li>
               <strong>Information you provide to us.</strong> We collect information that you choose
@@ -130,7 +109,7 @@ const sections = [
             providers may automatically log online identifiers and internet-activity information,
             including your Internet Protocol (IP) address, device and operating-system type, browser
             or app type and version, pages viewed, access times, request timestamps, connection
-            events, latency, error details, and diagnostic traces. The amount of information we
+            events, latency, and error details. The amount of information we
             collect depends on the Services you use and your device and browser settings.
           </p>
           <p>
@@ -197,11 +176,7 @@ const sections = [
             <li>To provide customer service and respond to support requests and feedback;</li>
             <li>To communicate with you about the Services and your relationship with us;</li>
             <li>To monitor reliability, prevent abuse, and investigate security incidents;</li>
-            <li>To comply with applicable law and enforce the terms governing the Services; and</li>
-            <li>
-              To analyze and improve T3 Code using product usage data and aggregated,
-              de-identified, or other anonymous operational information.
-            </li>
+            <li>To comply with applicable law and enforce the terms governing the Services.</li>
           </ul>
 
           <h3>Training of AI Models</h3>
@@ -288,21 +263,6 @@ const sections = [
               >.
             </li>
             <li>
-              <strong>PostHog</strong> <em>(PostHog, Inc.)</em>.<br />
-              We use PostHog to receive and analyze product usage data.<br />
-              You can view PostHog's privacy policy here:{" "}<a href="https://posthog.com/privacy"
-                >https://posthog.com/privacy</a
-              >.
-            </li>
-            <li>
-              <strong>Axiom</strong> <em>(Axiom, Inc.)</em>.<br />
-              We use Axiom for operational diagnostics that help us maintain and troubleshoot the
-              Services.<br />
-              You can view Axiom's privacy policy here:{" "}<a
-                href="https://axiom.co/docs/legal/privacy">https://axiom.co/docs/legal/privacy</a
-              >.
-            </li>
-            <li>
               <strong>Expo</strong> <em>(650 Industries, Inc.)</em>.<br />
               We use Expo for application updates and related mobile-app services.<br />
               You can view Expo's privacy policy here:{" "}<a href="https://expo.dev/privacy"
@@ -384,23 +344,10 @@ const sections = [
             local-network, and notification permissions in your device settings.
           </p>
 
-          <h3>Product Usage Data</h3>
+          <h3>Optional Features</h3>
           <p>
-            To stop sending product usage data and T3 Connect diagnostic traces from the desktop app
-            or server, set the environment variable{" "}<code>T3CODE_TELEMETRY_ENABLED=false</code
-            >{" "}or{" "}<code>DO_NOT_TRACK=1</code>{" "}where T3 Code runs, for example in your
-            shell profile, and restart T3 Code. Administrators can also turn this off with a
-            managed policy.
-          </p>
-          <p>
-            In the mobile app, turn off <strong>Send crash reports</strong> and
-            {" "}<strong>Send connection traces</strong>{" "}under
-            {" "}<strong>Settings → About T3 Code → Diagnostics</strong>.
-          </p>
-          <p>
-            Agent feedback is off unless you turn it on, and you can turn it off again under
-            {" "}<strong>Settings → Labs → Agent feedback</strong>. Holding webhooks while offline is
-            off unless you turn it on under <strong>Settings → Sharing &amp; access</strong>.
+            Holding webhooks while offline is off unless you turn it on under
+            {" "}<strong>Settings → Sharing &amp; access</strong>.
           </p>
 
           <h3>Cookies and Local Data</h3>
@@ -417,8 +364,7 @@ const sections = [
             We retain account, environment-link, device-registration, notification, and security
             information while your account or the relevant feature is active and for as long as
             reasonably necessary to provide the Services, protect them from abuse, comply with law,
-            and resolve disputes. Operational diagnostic traces are configured to expire after 30
-            days. Some records may remain longer in backups or where retention is required for
+            and resolve disputes. Some records may remain longer in backups or where retention is required for
             security, fraud prevention, or legal compliance.
           </p>
           <p>
@@ -448,8 +394,7 @@ const sections = [
             administrative, technical, and organizational safeguards designed to protect personal
             information from unauthorized access, use, or disclosure. These safeguards include
             encrypted network transport, scoped and proof-bound access tokens for supported
-            connection flows, protected credential storage, and redaction of authorization headers
-            from relay diagnostics.
+            connection flows, and protected credential storage.
           </p>
           <p>
             No method of transmission over the Internet or method of electronic storage is completely
@@ -486,9 +431,8 @@ const sections = [
           <p class="section-number">09</p>
           <h2>Do Not Track</h2>
           <p>
-            We currently do not respond to browser “Do Not Track” signals. The T3 Code desktop app
-            and server honor the <code>DO_NOT_TRACK=1</code> environment variable, which turns off
-            product usage data and T3 Connect diagnostic traces. T3 Code does not use
+            We currently do not respond to browser “Do Not Track” signals. T3 Code apps do not
+            track usage, so there is nothing for such a signal to turn off. T3 Code does not use
             personal information for cross-context behavioral or targeted advertising.
           </p>
         </section>

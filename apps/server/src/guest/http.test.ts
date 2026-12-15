@@ -45,7 +45,6 @@ import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
 import * as GuestShareService from "./GuestShareService.ts";
 import * as GuestHttp from "./http.ts";
 
@@ -68,11 +67,7 @@ const adapter = {
 const makeLayerGuest = () => {
   const layerDatabase = SqlitePersistence.layerMemory;
   const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-guest-http-" });
-  const layerPolicy = ManagedPolicy.layerTest({
-    schemaVersion: 1,
-    organization: "Test",
-    limits: { telemetry: false },
-  });
+  const layerPolicy = ManagedPolicy.layerTest();
   const layerOrchestration = Layer.mergeAll(
     layerDatabase,
     ProjectionStore.layer.pipe(Layer.provide(layerDatabase)),
@@ -109,16 +104,11 @@ const makeLayerGuest = () => {
     Layer.provide(layerPolicy),
     Layer.provide(FetchHttpClient.layer),
   );
-  const layerAnalytics = AnalyticsService.layer.pipe(
-    Layer.provide(layerPolicy),
-    Layer.provide(FetchHttpClient.layer),
-  );
   return GuestShareService.layer.pipe(
     Layer.provideMerge(CommandOutputHub.layer.pipe(Layer.provideMerge(layerOrchestration))),
     Layer.provide(ProviderRegistry.layerEmpty),
     Layer.provideMerge(ServerSettings.layerTest({ guestSharingEnabled: true })),
     Layer.provide(layerConnect),
-    Layer.provide(layerAnalytics),
     Layer.provide(ServerSecretStore.layer),
     Layer.provide(DocumentText.layer),
     Layer.provideMerge(layerConfig),

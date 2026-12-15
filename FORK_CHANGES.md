@@ -1,5 +1,34 @@
 # Fork Changes
 
+## No telemetry, analytics or metrics, 2026-12-15
+
+The owner forbids any collection of metrics, telemetry, analytics, traces, crash reports or feedback
+reports. The fork used to keep these as disabled no-ops; they are now deleted outright. Every upstream
+merge must delete anything new of this kind again (upstream keeps touching `ws.ts`, `server.ts`,
+`McpHttpServer.ts`, the provider adapters and the relay worker).
+
+- Deleted: server product analytics (`apps/server/src/telemetry/`), OTLP trace/metric/log export and
+  endpoint checks, Effect metrics (`observability/Metrics.ts`, `RunMetrics.ts`,
+  `ProcessGroupMetrics.ts`), browser trace upload (web exporter and server proxy route), relay
+  tracing (shared, server, client-runtime, web, desktop IPC, mobile, mobile-nitro), the
+  `expo-observe` crash SDK and mobile source map uploads, the agent feedback feature (`t3_feedback`,
+  `apps/server/src/feedback/`, settings, cards, instructions), Codex `/feedback` log upload, the
+  telemetry settings UI and notices, the telemetry docs, relay mobile telemetry ingestion and Axiom
+  datasets, task-cache telemetry, the managed-policy Telemetry template.
+- Compatibility: the server still sends `otlpTracesEnabled`, `otlpMetricsEnabled` and
+  `relayTracingAllowed` as constant `false` (optional in contracts) so older clients decode. Saved
+  settings and policy files with `observability`, `agentFeedback` or `limits.telemetry` still load
+  and the keys are ignored. Persisted `feedback_request` turn items still decode and are hidden.
+  Migrations 108 and 121 stay. `hashTelemetryId` is now `hashRoutingId` (relay push routing), and
+  the release channel is `T3CODE_RELEASE_CHANNEL` / `__T3CODE_RELEASE_CHANNEL__`.
+- Kept, local only: the on-disk trace files and Trace Diagnostics, `t3 trace`, the CPU/memory
+  resource monitor (terminals, keep-awake and the update flow depend on it), local mobile crash-log
+  files.
+- The task cache endpoint in `.task-cache.json` only sends with maintainer credentials, which these
+  machines do not have; its telemetry upload is deleted.
+- Validation on the Mac mini: `vp run check` 0 errors, `vp run i18n:check` passes, focused server,
+  contracts, client-runtime, web, mobile, relay and task-cache tests pass.
+
 ## Upstream integration, 2026-12-15 (f2a767efb4)
 
 - Merged 1153 upstream commits. Recovery branch: `backup/pre-upstream-20261215`.
@@ -266,7 +295,6 @@
   thread actions, terminal cycling keys, HTML preview width, layout command approvals, workflow
   pools and HTTP quota sources are in. Upstream's pooled "next refill" line is not, since the
   strips replaced the pooled cards.
-- `docs/user/telemetry.md` keeps the fork's text plus upstream's mobile notification section.
 - Mobile thread rows: the fork's "Thread color" and "Copy thread ID" long-press entries stay, but
   "Copy thread ID" is added only in triage-only rows, since upstream's row menu now has it
   (`apps/mobile/src/features/threads/thread-list-v2-items.tsx`).

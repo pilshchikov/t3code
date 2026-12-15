@@ -670,11 +670,6 @@ it.layer(
             description: "Set a goal Codex keeps working toward until it is done",
             input: { hint: "Objective, or pause, resume, clear" },
           },
-          {
-            name: "feedback",
-            description: "Send this thread and Codex logs to OpenAI",
-            input: { hint: "Describe the issue (optional)" },
-          },
         ]);
       }),
     );
@@ -773,7 +768,7 @@ it.layer(
         assert.strictEqual(status.status, "error");
         assert.deepStrictEqual(
           status.slashCommands.map((command) => command.name),
-          ["compact", "goal", "feedback"],
+          ["compact", "goal"],
         );
       }),
     );
@@ -784,7 +779,7 @@ it.layer(
 
         assert.deepStrictEqual(
           status.slashCommands.map((command) => command.name),
-          ["compact", "goal", "feedback"],
+          ["compact", "goal"],
         );
       }),
     );

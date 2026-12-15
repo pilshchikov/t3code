@@ -7,7 +7,6 @@ import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Metric from "effect/Metric";
 import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
@@ -16,7 +15,6 @@ import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 
 import * as ServerConfig from "../config.ts";
-import * as Metrics from "./Metrics.ts";
 
 // Lag is measured against this timer, so a stall can be undercounted by up to LAG_TIMER_MS.
 const LAG_TIMER_MS = 1000;
@@ -52,9 +50,6 @@ export interface EventLoopReadings {
     | "involuntaryContextSwitches"
   >;
   readonly rssBytes: number;
-  readonly heapUsedBytes: number;
-  /** Wall time the readings cover. */
-  readonly elapsedMs: number;
   /** One-minute load average, undefined on Windows. */
   readonly loadAverage: number | undefined;
   readonly cpuCount: number;
@@ -91,7 +86,6 @@ const makeNodeSampler = Effect.gen(function* () {
   );
   let elu = NodePerfHooks.performance.eventLoopUtilization();
   let usage = process.resourceUsage();
-  let sampledAt = NodePerfHooks.performance.now();
 
   return Effect.sync(() => {
     const nextElu = NodePerfHooks.performance.eventLoopUtilization();
@@ -112,15 +106,12 @@ const makeNodeSampler = Effect.gen(function* () {
           nextUsage.involuntaryContextSwitches - usage.involuntaryContextSwitches,
       },
       rssBytes: memory.rss,
-      heapUsedBytes: memory.heapUsed,
-      elapsedMs: nextSampledAt - sampledAt,
       // Windows has no load average and reports 0, which a running process never sees elsewhere.
       loadAverage: NodeOS.loadavg()[0] || undefined,
       cpuCount: NodeOS.availableParallelism(),
     };
     elu = nextElu;
     usage = nextUsage;
-    sampledAt = nextSampledAt;
     return readings;
   });
 });
@@ -130,18 +121,6 @@ const stallMs = ({ delayMaxMs, activeMs }: EventLoopReadings) => {
   if (delayMaxMs <= STALL_THRESHOLD_MS || activeMs < delayMaxMs) return undefined;
   return delayMaxMs;
 };
-
-// Untraced: it runs inside every 30-second tick, which already has the monitor's own span.
-const recordGauges = Effect.fnUntraced(function* (readings: EventLoopReadings) {
-  const cpuMs = (readings.usage.userCPUTime + readings.usage.systemCPUTime) / 1000;
-  yield* Metric.update(Metrics.serverResidentBytes, readings.rssBytes);
-  yield* Metric.update(Metrics.serverHeapUsedBytes, readings.heapUsedBytes);
-  yield* Metric.update(Metrics.serverEventLoopUtilization, readings.utilization);
-  yield* Metric.update(Metrics.serverEventLoopDelayMax, readings.delayMaxMs);
-  if (readings.elapsedMs > 0) {
-    yield* Metric.update(Metrics.serverCpuUtilization, cpuMs / readings.elapsedMs);
-  }
-});
 
 const encodeStallLine = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -187,7 +166,6 @@ const layerWith = (
       );
       const tick = Effect.gen(function* () {
         const readings = yield* sample;
-        yield* recordGauges(readings);
         const delayMaxMs = stallMs(readings);
         if (delayMaxMs === undefined) return;
         const { utilization, usage, rssBytes, loadAverage, cpuCount } = readings;

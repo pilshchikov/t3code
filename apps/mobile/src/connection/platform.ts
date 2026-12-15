@@ -123,10 +123,6 @@ const layerCapabilities = Layer.effectContext(
           bearerToken: Effect.succeedNone,
         }),
       ),
-      // Fork policy: analytics never read the relay device identity.
-      Context.add(ClientCapabilities.AnalyticsDevice, {
-        id: Effect.succeedNone,
-      }),
       Context.add(
         ClientCapabilities.RelayDeviceIdentity,
         ClientCapabilities.RelayDeviceIdentity.of({

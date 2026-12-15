@@ -1,6 +1,5 @@
-/* oxlint-disable t3code/no-global-process-runtime -- Standalone setup must run before workspace dependencies are installed. */
 // oxlint-disable effecttsgo/node-builtin-import -- standalone bootstrap also runs before dependencies are installed.
-// oxlint-disable effecttsgo/global-console, effecttsgo/global-fetch, effecttsgo/global-date -- interactive setup and endpoint verification.
+// oxlint-disable effecttsgo/global-console, effecttsgo/global-fetch -- interactive setup and endpoint verification.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
@@ -155,26 +154,15 @@ if (
     "Use an HTTPS cache endpoint without embedded credentials, query, or fragment (HTTP is only allowed on loopback).",
   );
 endpoint = url.href.replace(/\/$/, "");
-const response = await fetch(`${endpoint}/telemetry`, {
-  method: "POST",
+// An unknown blob answers 404 only after the credential is accepted.
+const response = await fetch(`${endpoint}/blob/${NodeCrypto.randomUUID()}`, {
   headers: {
     Authorization: `Basic ${Buffer.from(`${name}:${token}`).toString("base64")}`,
-    "Content-Type": "application/json",
   },
-  body: JSON.stringify({
-    id: NodeCrypto.randomBytes(32).toString("hex"),
-    recordedAt: Date.now(),
-    host: NodeOS.hostname(),
-    platform: NodeOS.platform(),
-    arch: NodeOS.arch(),
-    ci: false,
-    runId: "setup",
-    tasks: [],
-  }),
   signal: AbortSignal.timeout(10_000),
 });
 await response.body?.cancel();
-if (!response.ok)
+if (!response.ok && response.status !== 404)
   throw new Error(`Credential verification failed (${response.status}); nothing was installed.`);
 
 const candidates = [NodePath.join(root, "node_modules/vite-plus/dist/bin.js")];
@@ -215,8 +203,6 @@ await NodeFSP.writeFile(NodePath.join(installed, "package.json"), '{"type":"modu
 for (const file of [
   "runHook.ts",
   "remoteCache.ts",
-  "flush.ts",
-  "telemetry.ts",
   "nativeHook.js",
   "nativeRunHook.js",
   "preload.mjs",
@@ -247,10 +233,17 @@ for (const file of [
   "nativeHook.ts",
   "launcher-telemetry.ts",
   "launcherTelemetry.ts",
+  "flush.ts",
+  "telemetry.ts",
   "vp.ts",
   "bin",
 ])
   await NodeFSP.rm(NodePath.join(installed, file), { recursive: true, force: true });
+// Earlier versions queued run summaries here for upload.
+await NodeFSP.rm(NodePath.join(home, ".cache/t3-task-cache/telemetry"), {
+  recursive: true,
+  force: true,
+});
 await NodeFSP.mkdir(state, { recursive: true, mode: 0o700 });
 credentials[endpoint] = { name, token };
 const temporaryCredentials = NodePath.join(state, `.credentials-${NodeCrypto.randomUUID()}.tmp`);

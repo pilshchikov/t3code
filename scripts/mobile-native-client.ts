@@ -12,7 +12,6 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-import * as Random from "effect/Random";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Argument, Command, Flag } from "effect/cli";
@@ -171,9 +170,6 @@ const roots = Effect.gen(function* () {
   const repo = yield* path.fromFileUrl(new URL("../", import.meta.url));
   return { repo, app: path.join(repo, (yield* ClientApp).directory) };
 });
-/** The savings dashboard groups by task, so each app's clients report under their own name. */
-const telemetryTask = (app: ClientApp, platform: NativePlatform, abi: string | null) =>
-  `native-client:${app.name === "expo" ? "" : `${app.name}-`}${abi ? `android-${abi}` : platform}`;
 const clientKey = (app: ClientApp, platform: NativePlatform, abi: string | null, hash: string) =>
   `${platform}/${app.variant}${abi ? `-${abi}` : ""}/${hash}`;
 const collect = <E>(stream: Stream.Stream<Uint8Array, E>) =>
@@ -501,7 +497,6 @@ const decodeEasBuilds = Schema.decodeUnknownEffect(
 
 interface RemoteCache {
   readonly url: string;
-  readonly telemetry: string;
   readonly name: string;
   readonly token: string;
 }
@@ -524,7 +519,6 @@ const remoteCache = Effect.fn("nativeClient.remoteCache")(
     const base = endpoint.replace(/\/$/, "");
     return {
       url: `${base}/native-clients`,
-      telemetry: `${base}/telemetry`,
       ...login,
     } satisfies RemoteCache;
   },
@@ -1255,55 +1249,6 @@ const install = Effect.fn("nativeClient.install")(function* (
     yield* command("adb", ["-s", device, "reverse", "tcp:8081", "tcp:8081"]).pipe(Effect.ignore);
 });
 
-const reportTelemetry = Effect.fn("nativeClient.reportTelemetry")(
-  function* (
-    home: string,
-    task: string,
-    source: "local" | "remote" | "executed" | "failed",
-    savedMs: number,
-  ) {
-    const remote = yield* remoteCache(home);
-    if (!remote) return;
-    const environment = yield* HostProcess.Environment;
-    const recordedAt = yield* Clock.currentTimeMillis;
-    // Same machine label as Vite task reports (infra/task-cache/src/telemetry.ts).
-    const fs = yield* FileSystem.FileSystem;
-    const machine = yield* fs.readFileString(`${home}/.agents/MACHINE`).pipe(
-      Effect.map((value) => value.trim()),
-      Effect.orElseSucceed(() => ""),
-    );
-    const host =
-      environment.T3_TASK_CACHE_HOST ||
-      machine ||
-      (environment.GITHUB_ACTIONS === "true"
-        ? `${environment.RUNNER_ENVIRONMENT || "github"}/${environment.RUNNER_OS}/${environment.RUNNER_ARCH}`
-        : yield* HostProcess.Hostname);
-    const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
-    yield* client.execute(
-      authorized(remote, HttpClientRequest.post(remote.telemetry)).pipe(
-        HttpClientRequest.bodyJsonUnsafe({
-          id: yield* digest(`${host}:${task}:${recordedAt}:${yield* Random.nextInt}`),
-          recordedAt,
-          host,
-          platform: yield* HostProcess.Platform,
-          arch: yield* HostProcess.Architecture,
-          ci: environment.CI === "true" || environment.CI === "1",
-          runId: environment.GITHUB_RUN_ID ?? "",
-          tasks: [
-            {
-              package: (yield* ClientApp).packageName,
-              task,
-              source,
-              savedMs: Math.round(savedMs),
-            },
-          ],
-        }),
-      ),
-    );
-  },
-  (effect) => effect.pipe(Effect.timeout("5 seconds"), Effect.ignore),
-);
-
 /**
  * Install into an agent-device session the caller already opened (a device pool, a cloud
  * provider, or a local device). A cache miss resolves like a local device (Blacksmith, then a
@@ -1336,7 +1281,6 @@ const installIntoSession = Effect.fn("nativeClient.installIntoSession")(function
   const deviceAbi = platform === "android" ? abi : null;
   const current = yield* fingerprint(platform);
   const app = yield* ClientApp;
-  const task = telemetryTask(app, platform, deviceAbi);
   const bundleId = app.bundleId[platform];
   const key = clientKey(app, platform, deviceAbi, current);
   const source = yield* sharedSource(home, key);
@@ -1360,9 +1304,7 @@ const installIntoSession = Effect.fn("nativeClient.installIntoSession")(function
     : Effect.succeed(false);
   const fetched = yield* downloadOnDevice;
   const installLocal = Effect.gen(function* () {
-    const local = yield* resolveArtifact(home, platform, deviceAbi, current).pipe(
-      Effect.tapError(() => reportTelemetry(home, task, "failed", 0)),
-    );
+    const local = yield* resolveArtifact(home, platform, deviceAbi, current);
     // A build just shared the client, so the device can fetch it now too.
     if (local.source === "build" && (yield* downloadOnDevice)) return local;
     yield* Console.error(`Installing into agent-device session ${session}...`);
@@ -1399,12 +1341,6 @@ const installIntoSession = Effect.fn("nativeClient.installIntoSession")(function
       agentDeviceEnvironment,
     );
   }
-  yield* reportTelemetry(
-    home,
-    task,
-    artifact.source === "build" ? "executed" : artifact.source,
-    artifact.buildMs,
-  );
   const seconds = Math.round(((yield* Clock.currentTimeMillis) - started) / 1000);
   yield* Console.error(
     `Installed into session ${session} in ${seconds}s (${artifact.source}).${metro ? "" : " Open it with Metro: --metro http://<this-machine>:8081."}`,
@@ -1544,8 +1480,6 @@ const main = Command.make(
         return yield* new NativeClientError({ message: `Unsupported Android ABI ${value}.` });
       return value;
     });
-    let task = telemetryTask(app, platform, null);
-    let savedMs = 0;
     const operations = {
       fingerprint: fingerprint(platform),
       installedBinary: installedBinary(platform, device),
@@ -1559,9 +1493,7 @@ const main = Command.make(
       ),
       install: Effect.fn(function* (fingerprint: string) {
         const deviceAbi = yield* abi;
-        task = telemetryTask(app, platform, deviceAbi);
         const artifact = yield* resolveArtifact(home, platform, deviceAbi, fingerprint);
-        savedMs = artifact.buildMs;
         yield* Console.error(`Installing on ${target.label}...`);
         yield* install(platform, device, artifact.file);
         return artifact.source;
@@ -1597,15 +1529,7 @@ const main = Command.make(
     const log = path.join(logs, `${stamp}-${platform}.log`);
     const result = yield* ensureClient(operations).pipe(
       Effect.provideService(BuildLog, environment.T3_NATIVE_CLIENT_VERBOSE === "1" ? null : log),
-      Effect.tapError(() => reportTelemetry(home, task, "failed", 0)),
     );
-    if (result.installed && result.source)
-      yield* reportTelemetry(
-        home,
-        task,
-        result.source === "build" ? "executed" : result.source,
-        result.source === "build" ? 0 : savedMs,
-      );
     const seconds = Math.round(((yield* Clock.currentTimeMillis) - started) / 1000);
     yield* Console.error(
       result.installed

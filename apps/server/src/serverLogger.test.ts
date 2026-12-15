@@ -8,8 +8,6 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Tracer from "effect/Tracer";
-import * as HttpClient from "effect/http/HttpClient";
-import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as TestConsole from "effect/testing/TestConsole";
 
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
@@ -27,19 +25,6 @@ import {
   maybeOpenBrowser,
   openStartupBrowser,
 } from "./serverRuntimeStartup.ts";
-
-const layerCollector = (bodies: Array<string>) =>
-  Layer.succeed(
-    HttpClient.HttpClient,
-    HttpClient.make((request) =>
-      Effect.sync(() => {
-        bodies.push(
-          request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "",
-        );
-        return HttpClientResponse.fromWeb(request, new Response(null, { status: 200 }));
-      }),
-    ),
-  );
 
 const layerConfig = (overrides: Partial<ServerConfig.ServerConfig["Service"]>) =>
   Layer.effect(
@@ -80,14 +65,13 @@ const layerExternalLauncher = (
 
 /**
  * Runs `program` inside a span so the tracer logger has somewhere to attach an
- * event, then reports both what the collector received and what landed on the span.
+ * event, then reports what landed on the spans.
  */
 const logInSpanThrough = (
   overrides: Partial<ServerConfig.ServerConfig["Service"]>,
   program: Effect.Effect<void>,
 ) =>
   Effect.gen(function* () {
-    const bodies: Array<string> = [];
     const spans: Array<Tracer.NativeSpan> = [];
     const layerTracer = Layer.succeed(
       Tracer.Tracer,
@@ -102,16 +86,10 @@ const logInSpanThrough = (
     yield* program.pipe(
       Effect.withSpan("server-logger-test"),
       Effect.provide(
-        Layer.mergeAll(
-          ServerLogger.layer.pipe(
-            Layer.provide(layerConfig(overrides)),
-            Layer.provide(layerCollector(bodies)),
-          ),
-          layerTracer,
-        ),
+        Layer.mergeAll(ServerLogger.layer.pipe(Layer.provide(layerConfig(overrides))), layerTracer),
       ),
     );
-    return { bodies, spans };
+    return { spans };
   });
 
 const printedLines = Effect.map(TestConsole.logLines, (lines) =>
@@ -119,24 +97,6 @@ const printedLines = Effect.map(TestConsole.logLines, (lines) =>
 );
 
 describe("ServerLoggerLive", () => {
-  it.effect("exports logged request failures without their connection tickets", () =>
-    Effect.gen(function* () {
-      const { bodies } = yield* logInSpanThrough(
-        { otlpLogsUrl: "https://collector.example.com/v1/logs" },
-        Effect.logError(
-          Cause.die(
-            new Error("RequestParseError (GET /ws?wsTicket=ticket-secret&dpop=proof-secret)"),
-          ),
-        ),
-      );
-
-      const body = bodies.join("\n");
-      assert.include(body, "wsTicket=<redacted>&dpop=<redacted>");
-      assert.notInclude(body, "ticket-secret");
-      assert.notInclude(body, "proof-secret");
-    }),
-  );
-
   describe("startup pairing URL", () => {
     const pairingToken = "PAIRTOKEN7Q4K9";
     const pairingUrl = `http://localhost:3773/pair#token=${pairingToken}`;
@@ -144,16 +104,15 @@ describe("ServerLoggerLive", () => {
       Effect.andThen(logBrowserAutoOpenUnavailable),
     );
 
-    it.effect("prints the full URL but keeps its token out of exported log records", () =>
+    it.effect("prints the full URL but keeps its token out of traces", () =>
       Effect.gen(function* () {
-        const { bodies } = yield* logInSpanThrough(
-          { otlpLogsUrl: "https://collector.example.com/v1/logs" },
-          announce,
-        );
+        const { spans } = yield* logInSpanThrough({}, announce);
 
-        const body = bodies.join("\n");
-        assert.include(body, "Authentication required");
-        assert.notInclude(body, pairingToken);
+        const recorded = JSON.stringify(
+          spans.map((span) => span.events.map(([name, , attributes]) => [name, attributes])),
+        );
+        assert.include(recorded, "Authentication required");
+        assert.notInclude(recorded, pairingToken);
         const printed = yield* printedLines;
         assert.isTrue(printed.some((line) => line.trim() === `pairingUrl: ${pairingUrl}`));
       }).pipe(Effect.provide(TestConsole.layer)),

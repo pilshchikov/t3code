@@ -487,13 +487,6 @@ export function isSecretRequestActivityGroup(entry: ThreadFeedActivityGroup): bo
   );
 }
 
-export function isFeedbackRequestActivityGroup(entry: ThreadFeedActivityGroup): boolean {
-  return (
-    entry.activities.length === 1 &&
-    entry.activities[0]?.projectedItem.item.type === "feedback_request"
-  );
-}
-
 export function isHandoffRequestActivityGroup(entry: ThreadFeedActivityGroup): boolean {
   return (
     entry.activities.length === 1 &&
@@ -549,7 +542,6 @@ function itemIsProminent(item: OrchestrationV2TurnItem): boolean {
     item.type === "system_notice" ||
     item.type === "proposed_plan" ||
     item.type === "secret_request" ||
-    item.type === "feedback_request" ||
     item.type === "handoff_request" ||
     item.type === "link_request"
   );
@@ -756,8 +748,9 @@ function itemSummary(
       return resolve(msg("Thread created"));
     case "secret_request":
       return item.label;
+    // Legacy agent feedback cards are skipped before rows are built.
     case "feedback_request":
-      return resolve(msg("Feedback for the T3 team"));
+      return "";
     case "handoff_request":
       return resolve(msg("Move this thread"));
     case "link_request":
@@ -837,13 +830,12 @@ function itemPreview(item: OrchestrationV2TurnItem, resolve: M): string | null {
     case "secret_request":
     case "link_request":
       return item.reason || null;
-    case "feedback_request":
-      return item.preview.subject;
     case "handoff_request":
       return item.acceptedLabel ?? item.label ?? null;
     case "subagent":
       return item.result ?? item.progress ?? item.prompt;
     case "dynamic_tool":
+    case "feedback_request":
       return null;
     case "notification":
       return item.detail ?? null;
@@ -3297,6 +3289,7 @@ export function buildThreadFeed(
     const item = row.item;
     if (turnItemIsWorkspacePreparation(item) && !item.deferredWork && !row.workAnchorId) continue;
     if (item.type === "todo_list" || item.type === "checkpoint") continue;
+    if (item.type === "feedback_request") continue;
     if (turnItemIsWithdrawnReply(item)) continue;
     if (
       item.type === "user_message" &&

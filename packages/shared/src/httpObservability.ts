@@ -12,7 +12,7 @@ export const layer = Layer.mergeAll(
   Layer.effect(
     UrlParams.CurrentRedactedNames,
     // Socket tickets and proofs, pairing tokens, and OAuth codes travel in query strings, as do
-    // the tokens and keys of signed mirror and collector URLs.
+    // the tokens and keys of signed mirror URLs.
     Effect.map(UrlParams.CurrentRedactedNames, (names) => [
       ...names,
       "wsTicket",

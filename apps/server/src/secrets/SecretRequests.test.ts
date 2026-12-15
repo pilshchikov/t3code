@@ -29,7 +29,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Metric from "effect/Metric";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
@@ -529,7 +528,7 @@ it.effect("declining stores nothing, and a request is answered once", () =>
   ),
 );
 
-it.effect("traces and counts a saved answer without ever recording the value", () =>
+it.effect("traces a saved answer without ever recording the value", () =>
   Effect.gen(function* () {
     const spans: Array<Tracer.NativeSpan> = [];
     const tracer = Tracer.make({
@@ -539,17 +538,6 @@ it.effect("traces and counts a saved answer without ever recording the value", (
         return span;
       },
     });
-    const counted = Metric.snapshot.pipe(
-      Effect.map((snapshots) => {
-        const found = snapshots.find(
-          (snapshot) =>
-            snapshot.id === "t3_secret_refs_consumed_total" &&
-            snapshot.attributes?.result === "used",
-        );
-        return found?.type === "Counter" ? Number(found.state.count) : 0;
-      }),
-    );
-    const before = yield* counted;
     yield* withService(({ service }) =>
       Effect.gen(function* () {
         yield* service.answer({
@@ -561,7 +549,6 @@ it.effect("traces and counts a saved answer without ever recording the value", (
         yield* service.consume({ ref, projectId });
       }),
     ).pipe(Effect.withTracer(tracer));
-    assert.equal((yield* counted) - before, 1);
     const recorded = spans.flatMap((span) => [
       span.name,
       ...Array.from(span.attributes.values(), String),

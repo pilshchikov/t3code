@@ -2180,13 +2180,6 @@
   "f1717c61ed32a017": "The page could not be loaded.",
   "c6b699978e3dfc11": "Couldn't load the legal documents",
   "0b069aa27d11360d": "Try Again",
-  "ca49803f0ea85df9": "Connection diagnostics",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    ["product"],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Send connection traces",
   "16f7045d6e848fd9": "Startup crashes",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "No startup crashes",
@@ -2400,20 +2393,11 @@
   "8a8ff278f0e01f14": "Refresh cloud environments",
   "27c4ea0622dd8d08": "No environments connected yet.",
   "20fb17df3ae85930": "Tap + to add one.",
-  "30744965b7824336": "Off",
-  "a0027242afc82925": "Agents send no feedback to the T3 team.",
-  "67b629d0f2dcabdb": "When I ask",
-  "0c642bfe7530bfda": "When you ask, you see a short report and send it if you approve.",
-  "7649181bd2173f19": "Automatic",
-  "1c3550ca6f3e631a": "Agents also report T3 Code problems they hit on their own.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Fast worktree checkout",
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "bfe8496c33b2169d": "Background compaction",
-  "6bcab932555ed08c": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
-  "115808deb6cce3ae": "Beta: Agent feedback",
-  "0679c5c182b11ff5": ["Beta: Agent feedback · ", ["label"]],
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "Tab order",
   "2d1af586539c9b77": "Hidden",
@@ -2956,7 +2940,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnostics",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "legal",
   "fcb54082db0cc3b1": "privacy",
   "d6707b91ee1c9dbe": "terms",
@@ -3437,15 +3420,6 @@
   "334d39ccc4da3883": "Enter values securely",
   "60bdf5a1798475b3": "Enter securely",
   "11635de46626cc0f": "Decline",
-  "40a7e6fe2f6fce24": "Feedback for the T3 team",
-  "04c01f2b2fd9f85e": "Send this report to the T3 team?",
-  "b8cf226928423636": "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
-  "840a2c62208b6191": "Include the conversation",
-  "3edaf4f782a485b3": "Only someone who can run agents on this machine can send or decline it.",
-  "3c1b66a2c683daa3": "Send",
-  "931fd6b251190295": "Don't send",
-  "acb2dde56f6e0bf1": "Hide",
-  "ed0e83be5c4c238b": "Show",
   "76039f6be23b0a56": "Quote",
   "fea1957480779ef6": "Quote message",
   "2b9c5e85ef930e1e": "Comment",
@@ -3490,7 +3464,6 @@
   "f7ac5250636f5042": "Mentions",
   "1dababaacd5f2de7": "Pull requests are unavailable for this project.",
   "0da821c9ea7d44c7": "No matching pull requests.",
-  "134dda79db45a126": "Copy ID",
   "3511278d5dd9baa7": "ahead of pace",
   "0917c826a5fdee5a": "on pace",
   "6cd96f5df77bdddd": "under pace",
@@ -4560,73 +4533,6 @@
     " on the server."
   ],
   "a279312cbf1d834e": "Waiting in the original thread",
-  "ba8d5d38bac36bdf": "Sent",
-  "d9fb5f81e4193e31": "Not sent",
-  "f41c35d5ff8f3efe": "Closed without sending",
-  "d71f604a01deec35": "Bug",
-  "000365af57580164": "Confusing",
-  "a76918a50ac00025": "Missing capability",
-  "394b8854a9fa8262": "Wrong docs",
-  "1ba73c78066f8f9d": "Other",
-  "9dcc6e2b130570c0": "Kind",
-  "54fd6e1ac343fa04": "About",
-  "4f7ce0311aa2eebb": "Expected",
-  "1e2bc318e2c6a87e": "Happened",
-  "5c8950f0d328c8dd": "Did instead",
-  "e8dda92caec01b81": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["speaker"], " · ", ["count"], " character"],
-        "other": [["speaker"], " · ", ["count"], " characters"]
-      }
-    ]
-  ],
-  "aafff7419638bdb2": "You",
-  "0138afc38349e6f1": ["Turn ", ["turn"], " · ", ["what"]],
-  "002e57c78faf6dad": [
-    "Outline of ",
-    [
-      "turns",
-      "plural",
-      {
-        "one": [["turns"], " recent turn"],
-        "other": [["turns"], " recent turns"]
-      }
-    ],
-    ", ",
-    [
-      "textTurns",
-      "plural",
-      {
-        "=0": "no message text",
-        "one": "message text of the last turn",
-        "other": ["message text of the last ", ["textTurns"], " turns"]
-      }
-    ],
-    [
-      "truncated",
-      "select",
-      {
-        "other": "",
-        "yes": ", shortened to fit"
-      }
-    ]
-  ],
-  "3f8711cdeceda043": [
-    "Adds the text of your messages and the agent's replies in the last ",
-    [
-      "textTurns",
-      "plural",
-      {
-        "one": "turn",
-        "other": [["textTurns"], " turns"]
-      }
-    ],
-    "."
-  ],
-  "064af21492c230de": "Could not send your answer. Try again.",
   "efae3b7c2acd13c8": "Preview cancelled.",
   "3e707505cd7d6d4c": "Streaming file previews are unavailable in this runtime.",
   "f2fb5b61a63f3149": "Accepted",
@@ -7955,12 +7861,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Goal set",
-  "50a7302620702fd1": "Sending feedback to OpenAI...",
-  "56b08973f1be2a25": "Feedback sent to OpenAI",
-  "46192a8d0101dc1d": ["Thread ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Could not send feedback to OpenAI",
-  "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1m",
   "99176868269d7231": "More",
   "9d8419ae066f8832": "Reorder",
@@ -10849,8 +10749,6 @@
   "13e193600720c760": "Side chat not started",
   "41eefa9664feb838": "Ask a side question",
   "a2d531704cf91055": ["Type the question after ", ["command"], ", then send it."],
-  "52149553c01146a9": ["Start a ", ["provider"], " thread first"],
-  "bae08e8a0a01c39a": "Send a message before you submit feedback.",
   "b5b36c15ab6a86c1": "Failed to save the queued message.",
   "dda9fdfd76d93cca": ["Running for ", ["elapsed"], "s"],
   "1e9683e8ced34c3f": "Navigate up",
@@ -10933,7 +10831,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
   "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
   "380ac33a4ff9f22e": "Loading environments",
   "5db99c0d6e154509": "Connections on this device are managed in Settings.",
@@ -11090,16 +10987,8 @@
   },
   "464403aea87c6189": "Crash log unavailable",
   "7464b878a45eda77": "Startup crash records are only kept in store and TestFlight builds.",
-  "b769ecfb64585798": "Crash reports",
-  "dc7bb245682702c3": "Send crash reports",
-  "e98d7b1583b5057c": [
-    "When the app connects to a computer through ",
-    ["product"],
-    ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
   "93eb8ae0bf209025": "Reading crash log…",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
-  "58df920ec2681250": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "1dd993097b000338": "Could not display diff",
   "9f5803fbf9c4c9f2": "Try loading the diff view again.",
   "6303d25312581389": "Retry diff",
@@ -12048,7 +11937,6 @@
   "c8c52fccfab3ed12": "Inactive days",
   "bd1801b4c1402c9f": "Auto-settle defaults differ",
   "a39859173ceced06": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
-  "3a260203f2c67208": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "dd96626316161779": ["Download ", ["model"], "?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -12191,7 +12079,6 @@
   "4381c94345c4140e": "No matching commands.",
   "3a850760ba5ca0fb": "No results.",
   "eb14f029220a1981": "Dismiss error",
-  "faa445c38ffaeb3f": "Dismiss feedback notice",
   "916d94493a523a44": "Cancel editing queued message",
   "b2ec7dff2dde1179": "Editing queued message",
   "3cf5edff32d8b019": "Dismiss usage limits",
@@ -12212,10 +12099,6 @@
   ],
   "cd33167e7c49cac0": "This action needs a saved thread.",
   "bd011a70a5d3a000": "Could not pull",
-  "4e0710d19dfc2e7e": "Send this report to the T3 team?",
-  "bddfc683c21e1362": "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
-  "bf19826f81484328": "Include the conversation",
-  "ddb7e6f8ce99e657": "Only someone who can run agents on this machine can send or decline it.",
   "47d48991411b7be7": "Keep the current session",
   "c3b53d05717c10dd": "Source control",
   "f857fb59247dda45": "Move this thread to another machine?",

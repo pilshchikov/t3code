@@ -1,6 +1,5 @@
 import { PRIMARY_LOCAL_ENVIRONMENT_ID } from "@t3tools/contracts";
 import { makeLocalFileTracer, makeTraceSink } from "@t3tools/shared/observability";
-import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -348,22 +347,6 @@ export const makeRotatingLogFileWriter = Effect.fn("makeRotatingLogFileWriter")(
   } satisfies RotatingLogFileWriter;
 });
 
-/**
- * External telemetry export is disabled in this fork. Local trace resource
- * attributes and configuration warnings remain available for diagnosis.
- */
-const resolveOtlpEndpoints = Effect.gen(function* () {
-  const otel = yield* OtelEnvironment.load;
-  // Fork policy: persisted settings and environment variables cannot enable export.
-  return {
-    traces: undefined,
-    metrics: undefined,
-    logs: undefined,
-    warnings: otel.warnings,
-    resourceAttributes: otel.resourceAttributes,
-  };
-});
-
 const writeDevelopmentConsoleOutput = (
   streamName: "stdout" | "stderr",
   chunk: Uint8Array,
@@ -582,10 +565,9 @@ const layerBackendOutputLogFactory = Layer.effect(
   }),
 );
 
-const layerTelemetry = Layer.unwrap(
+const layerLocalTracing = Layer.unwrap(
   Effect.gen(function* () {
     const environment = yield* DesktopEnvironment.DesktopEnvironment;
-    const endpoints = yield* resolveOtlpEndpoints;
     const layerLogger = Logger.layer([Logger.consolePretty(), Logger.tracerLogger], {
       mergeWithExisting: false,
     });
@@ -613,21 +595,13 @@ const layerTelemetry = Layer.unwrap(
       }),
     );
 
-    // Logged once the loggers above are installed, so the warnings use them.
-    const layerOtelWarnings = Layer.effectDiscard(
-      Effect.forEach(endpoints.warnings, (warning) => Effect.logWarning(warning)),
-    );
-
-    return layerOtelWarnings.pipe(
-      Layer.provideMerge(Layer.mergeAll(layerLogger, layerTracer)),
-      Layer.provide(OtelEnvironment.layerResourceAttributes(endpoints.resourceAttributes)),
-    );
+    return Layer.mergeAll(layerLogger, layerTracer);
   }),
 );
 
 export const layer = Layer.mergeAll(
   layerBackendOutputLogFactory,
-  layerTelemetry,
+  layerLocalTracing,
   Layer.succeed(References.MinimumLogLevel, "Info"),
   Layer.succeed(Tracer.MinimumTraceLevel, "Info"),
   Layer.succeed(References.TracerTimingEnabled, true),

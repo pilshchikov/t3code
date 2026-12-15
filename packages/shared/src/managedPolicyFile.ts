@@ -105,6 +105,9 @@ const WINDOWS_POLICY_SUBKEY = "SOFTWARE\\Policies\\T3Tools\\T3Code";
 export const WINDOWS_POLICY_KEY = `HKLM\\${WINDOWS_POLICY_SUBKEY}`;
 
 /** Each value a Group Policy control writes, and where it lands in the document. */
+/** Values still read so older Group Policy objects load, though no setting uses them. */
+export const RETIRED_WINDOWS_POLICY_VALUES: ReadonlySet<string> = new Set(["Telemetry"]);
+
 export const WINDOWS_POLICY_VALUES = {
   Organization: { type: "string", path: ["organization"] },
   SupportUrl: { type: "string", path: ["supportUrl"] },
