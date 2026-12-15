@@ -14163,26 +14163,6 @@
   "025dcc42eb22e58a": "Ouvrir les fils à votre dernier message",
   "3b2d9ef9d4799c03": "Ouverture des fils",
   "a4b4399b75cd2179": "Affiche votre dernier message en haut avec la réponse en dessous, au lieu d’aller directement à la fin.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " rapport de retour T3 rédigé"],
-        "other": [["count"], " rapports de retour T3 rédigés"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentative de rédaction de ", ["count"], " rapport de retour T3"],
-        "other": ["Tentative de rédaction de ", ["count"], " rapports de retour T3"]
-      }
-    ]
-  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
