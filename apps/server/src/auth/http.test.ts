@@ -91,15 +91,9 @@ const postJson = (path: string, body: unknown, headers?: Readonly<Record<string,
 it.effect("sets the selected browser session cookies through the HTTP route", () =>
   Effect.gen(function* () {
     const random = yield* SecureRandom.SecureRandom;
-    const unusedSecretStore = ServerSecretStore.ServerSecretStore.of({
-      get: () => Effect.succeedNone,
-      set: () => Effect.void,
-      create: () => Effect.void,
-      getOrCreateRandom: () => Effect.die("Not used by these routes."),
-      remove: () => Effect.void,
-    });
+    const secretStore = yield* ServerSecretStore.ServerSecretStore;
     const requestContext = Context.make(SecureRandom.SecureRandom, random).pipe(
-      Context.add(ServerSecretStore.ServerSecretStore, unusedSecretStore),
+      Context.add(ServerSecretStore.ServerSecretStore, secretStore),
     );
     return yield* Effect.acquireUseRelease(
       Effect.sync(
@@ -195,7 +189,14 @@ it.effect("sets the selected browser session cookies through the HTTP route", ()
       ([environmentA, environmentB]) =>
         Effect.promise(() => Promise.all([environmentA.dispose(), environmentB.dispose()])),
     );
-  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  }).pipe(
+    Effect.provide(
+      ServerSecretStore.layer.pipe(
+        Layer.provide(layerConfig),
+        Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+      ),
+    ),
+  ),
 );
 
 it.effect(
@@ -203,18 +204,8 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const cryptoContext = yield* Layer.build(NodeCrypto.layer);
-      const unusedSecretStore = ServerSecretStore.ServerSecretStore.of({
-        get: () => Effect.succeedNone,
-        set: () => Effect.void,
-        create: () => Effect.void,
-        getOrCreateRandom: () => Effect.die("Not used by these routes."),
-        remove: () => Effect.void,
-      });
-      const context = Context.add(
-        cryptoContext,
-        ServerSecretStore.ServerSecretStore,
-        unusedSecretStore,
-      );
+      const secretStore = yield* ServerSecretStore.ServerSecretStore;
+      const context = Context.add(cryptoContext, ServerSecretStore.ServerSecretStore, secretStore);
       return yield* Effect.acquireUseRelease(
         Effect.sync(() => HttpRouter.toWebHandler(layerRoutes, { disableLogger: true })),
         ({ handler }) =>
@@ -301,7 +292,14 @@ it.effect(
           }),
         ({ dispose }) => Effect.promise(() => dispose()),
       );
-    }).pipe(Effect.provide(NodeServices.layer)),
+    }).pipe(
+      Effect.provide(
+        ServerSecretStore.layer.pipe(
+          Layer.provide(layerConfig),
+          Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        ),
+      ),
+    ),
 );
 
 it.effect("exports only verified T3 Connect requests", () =>
@@ -383,13 +381,14 @@ it.effect("exports only verified T3 Connect requests", () =>
 it.live("checks token-endpoint DPoP proofs without writing replay state", () =>
   Effect.gen(function* () {
     const random = yield* SecureRandom.SecureRandom;
+    const baseSecretStore = yield* ServerSecretStore.ServerSecretStore;
     const written: Array<string> = [];
     const recordingSecretStore = ServerSecretStore.ServerSecretStore.of({
-      get: () => Effect.succeedNone,
-      set: () => Effect.void,
-      create: (name) => Effect.sync(() => void written.push(name)),
-      getOrCreateRandom: () => Effect.die("Not used by these routes."),
-      remove: () => Effect.void,
+      ...baseSecretStore,
+      create: (name, value) =>
+        Effect.sync(() => void written.push(name)).pipe(
+          Effect.andThen(baseSecretStore.create(name, value)),
+        ),
     });
     const requestContext = Context.make(SecureRandom.SecureRandom, random).pipe(
       Context.add(ServerSecretStore.ServerSecretStore, recordingSecretStore),
@@ -436,7 +435,14 @@ it.live("checks token-endpoint DPoP proofs without writing replay state", () =>
         }),
       (environment) => Effect.promise(() => environment.dispose()),
     );
-  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  }).pipe(
+    Effect.provide(
+      ServerSecretStore.layer.pipe(
+        Layer.provide(layerConfig),
+        Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+      ),
+    ),
+  ),
 );
 
 it.effect("reports expired and revoked sessions on 401 without revealing unverified tokens", () =>

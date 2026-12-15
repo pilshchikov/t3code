@@ -5,6 +5,7 @@ import {
   fileBreadcrumbChildren,
   fileBreadcrumbs,
   firstFileInDirectory,
+  joinHostPath,
   parentDirectoryPath,
   workspaceDocumentDirectory,
 } from "./filePath";
@@ -111,4 +112,11 @@ it("anchors host Markdown links to the actual host directory", () => {
   expect(workspaceDocumentDirectory("C:\\repo\\current", "D:\\reports\\plan.md")).toBe(
     "D:\\reports",
   );
+});
+
+describe("joinHostPath", () => {
+  it("joins a slash-spelled Windows drive root with one separator", () => {
+    expect(joinHostPath("C:/", "src/index.ts")).toBe("C:\\src\\index.ts");
+    expect(joinHostPath("/home/a\\b", "c.ts")).toBe("/home/a\\b/c.ts");
+  });
 });

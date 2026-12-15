@@ -148,6 +148,20 @@ describe("V2 preview upgrade", () => {
         [143, "StripStoredToolOutputImageBytes"],
         [144, "RefreshLinkLabelSearchText"],
         [145, "ScheduledTaskGateScript"],
+        [146, "DropUnusedNodeAndTurnItemIndexes"],
+        [147, "EffectClaimIndex"],
+        [148, "ActiveShellIndexDelegatedFrom"],
+        [149, "TurnItemFoldPlanningIndexes"],
+        [150, "LimitRecoveryWakeIndex"],
+        [151, "PendingHandoffIndex"],
+        [152, "ThreadWorktreeLookupIndex"],
+        [153, "IssueThreadIndex"],
+        [154, "ScheduledTaskSendMode"],
+        [155, "SubagentResultTransferIndex"],
+        [156, "EffectOutboxPruneIndex"],
+        [157, "WorkflowStepThreadIndex"],
+        [158, "HomeWidgets"],
+        [159, "HomeWidgetInlineWorkOutput"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);

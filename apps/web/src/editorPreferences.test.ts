@@ -24,6 +24,10 @@ vi.mock("./hooks/useSettings", () => ({
     select(state.settings),
   updateClientSettings: vi.fn(),
 }));
+vi.mock("gt-react", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react")>();
+  return { ...gt, useMessages: () => gt.mSource };
+});
 vi.mock("react", () => ({ useCallback: (callback: unknown) => callback }));
 vi.mock("./state/shell", () => ({ shellEnvironment: { openInEditor: "openInEditor" } }));
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.run }));

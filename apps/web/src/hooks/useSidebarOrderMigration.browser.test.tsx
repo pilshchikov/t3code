@@ -20,7 +20,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn(),
 }));
 vi.mock("../state/entities", () => ({
-  useThreadShells: () => fixture.threads,
+  readThreadShells: () => fixture.threads,
   useServerConfigs: () =>
     new Map([
       ["env", { environment: { capabilities: { threadActiveReorder: fixture.supported } } }],

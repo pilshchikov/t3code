@@ -1,5 +1,39 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-15 (f2a767efb4)
+
+- Merged 1153 upstream commits. Recovery branch: `backup/pre-upstream-20261215`.
+- Upstream migrations 136 to 149 run as fork ids 146 to 159 under upstream's file names. Upstream's
+  new history checks (`checkMigrationHistory`, `checkMigrations`, `BUILD_MIGRATION_HEAD`) replace the
+  fork's skip guards. An upstream V2 preview database is still renumbered by name into fork ids, then
+  checked again. `LONG_MIGRATION_IDS` is translated to fork ids by name. Source:
+  `apps/server/src/persistence/Migrations.ts`, `reconcileV2PreviewMigration.test.ts`.
+- Upstream's collapsed-group status replaces the fork's project-folder dot. The fork's Waiting vs
+  Monitoring labels and the green done check now live in upstream's extracted status helpers
+  (`SidebarThreadRow.tsx`). Upstream's folders, folder drag targets and boring-sidebar settings stay out.
+- The project rail now uses upstream's `apps/web/src/hooks/useSidebarProjectGroups.ts` with a
+  `sortOrder` override; the fork copy is deleted. Fork code that read `useThreadShells` uses
+  `readThreadShells()` or a parent-chain atom instead.
+- Upstream's `PROJECT_ICON_CATEGORIES` replaces the fork's 98-icon popular grid; every fork icon is in
+  a category.
+- Pull requests panel: fork's repository-grouped overview plus upstream's saved linked-PR sort.
+- `ClientSettingsPatch` is a type upstream, so the fork's patch-boundary tests now check
+  `ClientSettingsSchema`. Upstream removed cross-environment shared settings sync, so idle-compaction
+  keys are no longer pushed to other environments.
+- In-app context menu stays on every platform (upstream's native menu for Windows and Linux dropped).
+  Upstream's slow-request toast is gone, so the fork's relay exclusion (`rpc/requestLatencyState.ts`)
+  is deleted with it.
+- Provider orchestration instructions: the routing section is split in two so each Codex entry stays
+  under 4,000 bytes.
+- Agent context budget re-measured: 13254 / 15037 / 87008 bytes.
+- Lost test coverage (upstream deleted the mock harnesses): `ClaudeAdapterV2.test.ts` fork cases
+  (custom subagent model settings, worker effort never inferred, idle-compaction resume variants),
+  `ProjectSettingsUpgrade.integration.test.ts` (workspace roots into tracked folders), mock-based
+  settlement worker tests, six `ClaudeCapabilitiesProbe` spy tests, `sharedSettings.test.ts`.
+- Validation on the Mac mini: `vp run check` 0 errors, `vp run i18n:check` passes, focused server,
+  web, contracts, client-runtime and mobile tests pass. The Claude detached-job timeout test fails the
+  same way on the pre-merge checkout.
+
 ## GPT-6.3 Astra, 2026-12-11
 
 - Upstream now ships GPT-6.3 Astra (`gpt-6.3-astra`) as the Codex default, with minimum Codex CLI
@@ -535,9 +569,6 @@
 - Teach all provider adapters to discover remote projects/models, pass destination IDs, send
   inputs and retrieve binary output files/folders with `t3_peer_copy`. Keep chunked, checksum-verified
   copies and project/worktree path guards. Do not treat a remote result path as a local download.
-- Keep the app's relay calls (`peerOrchestration.call`, `peerThreads.request`) out of the slow-request
-  warning. They are agent calls, and a relayed `t3_thread_wait` holds a request for up to 50 s by
-  design. Source: web `rpc/requestLatencyState.ts`.
 - Source: contracts `peers.ts`, `rpc.ts`, `orchestrationV2.ts`; server `peer/{PeerForwarding,RemoteDelegation}.ts`,
   `peers/PeerOrchestration.ts`, WebSocket/auth wiring; web `peerRelayHost.ts` and `rpc/peerOrchestration.ts`;
   shared provider orchestration instructions and `docs/user/remote-access.md`.
@@ -3432,7 +3463,7 @@ fork-specific behavior so future upstream syncs are easier to review.
   Lucide icon.
 - Sources: `apps/web/src/components/sidebar/ProjectRail.tsx`,
   `apps/web/src/components/sidebar/projectRail.logic.ts`,
-  `apps/web/src/components/sidebar/useSidebarProjectGroups.ts`,
+  `apps/web/src/hooks/useSidebarProjectGroups.ts` (`sortOrder` override),
   `apps/web/src/components/sidebar/projectRailVisibility.ts`,
   `apps/web/src/components/sidebar/SidebarThreadHeader.tsx`,
   `apps/web/src/components/AppSidebarLayout.tsx`, `apps/web/src/projectIconOptions.ts`.

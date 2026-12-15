@@ -80,7 +80,7 @@ import { useWorkspaceMutationRefresh } from "../hooks/useWorkspaceMutationRefres
 import {
   useProject,
   useThreadCheckpointSummaries,
-  useQuietThreadShell,
+  useThreadWorkspace,
   useQuietThreadVisibleTurnItems,
   useQuietThreadProjection,
 } from "../state/entities";
@@ -276,7 +276,19 @@ export default function DiffPanel({
   const [codeView, setCodeView] = useState<AnnotatableCodeViewHandle | null>(null);
 
   const activeThreadId = threadRef?.threadId ?? null;
-  const activeThread = useQuietThreadShell(threadRef);
+  const serverThreadWorkspace = useThreadWorkspace(threadRef);
+  const activeEnvironmentId = threadRef?.environmentId ?? null;
+  const activeThread = useMemo(
+    () =>
+      activeEnvironmentId !== null && serverThreadWorkspace !== null
+        ? {
+            environmentId: activeEnvironmentId,
+            projectId: serverThreadWorkspace.projectId,
+            worktreePath: serverThreadWorkspace.worktreePath,
+          }
+        : null,
+    [activeEnvironmentId, serverThreadWorkspace],
+  );
   const fileAccess = useFilesystemReadAccess(activeThread?.environmentId ?? null, messages);
   const { canReadFiles } = fileAccess;
   const activeProjectId = activeThread?.projectId ?? null;
@@ -1565,7 +1577,7 @@ export default function DiffPanel({
                               </span>
                             </TooltipTrigger>
                             <TooltipPopup side="right" className="max-w-80">
-                              {commit.subject}
+                              <div dir={textDirection(commit.subject)}>{commit.subject}</div>
                             </TooltipPopup>
                           </Tooltip>
                           {commitUrl ? (

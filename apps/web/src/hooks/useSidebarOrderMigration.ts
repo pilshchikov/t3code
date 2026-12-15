@@ -11,10 +11,10 @@ import {
 } from "../sidebarThreadOrderStore";
 import {
   readThreadShell,
+  readThreadShells,
   useAllEnvironmentShellsBootstrapped,
   useAllEnvironmentProjectSnapshotsReady,
   useServerConfigs,
-  useThreadShells,
 } from "../state/entities";
 import type { useThreadActions } from "./useThreadActions";
 import { toastManager } from "../components/ui/toast";
@@ -22,7 +22,6 @@ import { toastManager } from "../components/ui/toast";
 export function useSidebarOrderMigration(
   reorderActiveThread: ReturnType<typeof useThreadActions>["reorderActiveThread"],
 ) {
-  const threads = useThreadShells();
   const configs = useServerConfigs();
   const ready = useAllEnvironmentShellsBootstrapped();
   const liveSnapshotsReady = useAllEnvironmentProjectSnapshotsReady();
@@ -33,6 +32,8 @@ export function useSidebarOrderMigration(
     const store = useSidebarThreadOrderStore.getState();
     if (store.migrating) return;
     if (store.order.length === 0 && store.pendingMigration.length === 0) return;
+    // Read once the shells are bootstrapped; live ticks must not re-run the migration.
+    const threads = readThreadShells();
     const now = new Date().toISOString();
     const eligible = threads.filter(
       (thread) =>
@@ -92,5 +93,5 @@ export function useSidebarOrderMigration(
         store.setMigrating(false);
       }
     })();
-  }, [configs, liveSnapshotsReady, ready, reorderActiveThread, threads]);
+  }, [configs, liveSnapshotsReady, ready, reorderActiveThread]);
 }

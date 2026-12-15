@@ -10,7 +10,6 @@ import {
 } from "./providerInstance.ts";
 import {
   ClientSettingsSchema,
-  ClientSettingsPatch,
   ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
   idleCompactionPatch,
@@ -24,7 +23,6 @@ import {
 } from "./settings.ts";
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
 const encodeClientSettings = Schema.encodeSync(ClientSettingsSchema);
 const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
 const encodeProviderInstanceEnvironment = Schema.encodeSync(ProviderInstanceEnvironment);
@@ -257,10 +255,8 @@ describe("ClientSettings dashboard layout", () => {
     expect(decodeClientSettings({}).dashboardLayout).toBe("board");
     const settings = decodeClientSettings({ dashboardLayout: "projects" });
     expect(encodeClientSettings(settings).dashboardLayout).toBe("projects");
-    expect(decodeClientSettingsPatch({ dashboardLayout: "projects" }).dashboardLayout).toBe(
-      "projects",
-    );
-    expect(() => decodeClientSettingsPatch({ dashboardLayout: "inbox" })).toThrow();
+    expect(settings.dashboardLayout).toBe("projects");
+    expect(() => decodeClientSettings({ dashboardLayout: "inbox" })).toThrow();
   });
 });
 
@@ -268,8 +264,6 @@ describe("ClientSettings notifications", () => {
   it("requires opt-in when existing settings omit notification preferences", () => {
     expect(decodeClientSettings({}).notificationMode).toBe("off");
     expect(decodeClientSettings({}).inAppNotificationsEnabled).toBe(false);
-    expect(decodeClientSettingsPatch({})).not.toHaveProperty("inAppNotificationsEnabled");
-    expect(decodeClientSettingsPatch({})).not.toHaveProperty("notificationMode");
   });
 });
 
@@ -284,8 +278,8 @@ describe("ClientSettings quit confirmation", () => {
     expect(encodeClientSettings(settings).confirmQuit).toBe(mode);
   });
 
-  it("rejects legacy booleans at the patch boundary", () => {
-    expect(() => decodeClientSettingsPatch({ confirmQuit: true })).toThrow();
+  it("rejects values that are neither a mode nor a legacy boolean", () => {
+    expect(() => decodeClientSettings({ confirmQuit: "sometimes" })).toThrow();
   });
 });
 
@@ -298,14 +292,10 @@ describe("ClientSettings browser recording frame rate", () => {
     expect(
       decodeClientSettings({ browserRecordingFrameRate: frameRate }).browserRecordingFrameRate,
     ).toBe(frameRate);
-    expect(
-      decodeClientSettingsPatch({ browserRecordingFrameRate: frameRate }).browserRecordingFrameRate,
-    ).toBe(frameRate);
   });
 
   it.each([24, 59, 120])("rejects an unsupported frame rate: %s", (frameRate) => {
     expect(() => decodeClientSettings({ browserRecordingFrameRate: frameRate })).toThrow();
-    expect(() => decodeClientSettingsPatch({ browserRecordingFrameRate: frameRate })).toThrow();
   });
 });
 
@@ -315,7 +305,7 @@ describe("ClientSettings recording input overlays", () => {
     expect(settings.browserRecordingShowKeyPresses).toBe(false);
     expect(settings.browserRecordingShowMousePresses).toBe(false);
     expect(
-      decodeClientSettingsPatch({
+      decodeClientSettings({
         browserRecordingShowKeyPresses: true,
         browserRecordingShowMousePresses: false,
       }),
@@ -333,12 +323,10 @@ describe("ClientSettings glass opacity", () => {
 
   it.each([39, 101, 72.5])("rejects an invalid glass opacity: %s", (value) => {
     expect(() => decodeClientSettings({ glassOpacity: value })).toThrow();
-    expect(() => decodeClientSettingsPatch({ glassOpacity: value })).toThrow();
   });
 
   it.each([40, 100])("accepts a glass opacity within the supported range: %s", (value) => {
     expect(decodeClientSettings({ glassOpacity: value }).glassOpacity).toBe(value);
-    expect(decodeClientSettingsPatch({ glassOpacity: value }).glassOpacity).toBe(value);
   });
 });
 
@@ -349,12 +337,10 @@ describe("ClientSettings appearance contrast", () => {
 
   it.each([49, 201, 92.5])("rejects an invalid appearance contrast: %s", (value) => {
     expect(() => decodeClientSettings({ appearanceContrast: value })).toThrow();
-    expect(() => decodeClientSettingsPatch({ appearanceContrast: value })).toThrow();
   });
 
   it.each([50, 200])("accepts an appearance contrast in range: %s", (value) => {
     expect(decodeClientSettings({ appearanceContrast: value }).appearanceContrast).toBe(value);
-    expect(decodeClientSettingsPatch({ appearanceContrast: value }).appearanceContrast).toBe(value);
   });
 });
 
@@ -364,13 +350,13 @@ describe("ClientSettings panel animations", () => {
   });
 
   it.each([0, 400])("accepts a panel animation duration: %s", (value) => {
-    expect(decodeClientSettingsPatch({ panelAnimationDurationMs: value })).toEqual({
-      panelAnimationDurationMs: value,
-    });
+    expect(decodeClientSettings({ panelAnimationDurationMs: value }).panelAnimationDurationMs).toBe(
+      value,
+    );
   });
 
   it.each([-1, 401, 150.5])("rejects an invalid panel animation duration: %s", (value) => {
-    expect(() => decodeClientSettingsPatch({ panelAnimationDurationMs: value })).toThrow();
+    expect(() => decodeClientSettings({ panelAnimationDurationMs: value })).toThrow();
   });
 });
 
@@ -380,15 +366,13 @@ describe("ClientSettings environment identification", () => {
 
     for (const mode of ["artwork", "pill", "none"] as const) {
       expect(
-        decodeClientSettingsPatch({ environmentIdentificationMode: mode })
-          .environmentIdentificationMode,
+        decodeClientSettings({ environmentIdentificationMode: mode }).environmentIdentificationMode,
       ).toBe(mode);
     }
   });
 
   it("rejects unsupported presentation modes", () => {
     expect(() => decodeClientSettings({ environmentIdentificationMode: "badge" })).toThrow();
-    expect(() => decodeClientSettingsPatch({ environmentIdentificationMode: "badge" })).toThrow();
   });
 });
 
@@ -407,13 +391,12 @@ describe("ClientSettings sidebar", () => {
     const decoded = decodeClientSettings(stored);
     expect(decoded).not.toHaveProperty("compactSidebarEnabled");
     expect(decoded).not.toHaveProperty("sidebarCompactThreadRows");
-    expect(decodeClientSettingsPatch(stored)).toEqual({});
   });
 
-  it("keeps unpin confirmation opt-in and patchable", () => {
+  it("keeps unpin confirmation opt-in and validated", () => {
     expect(decodeClientSettings({}).confirmThreadUnpin).toBe(false);
-    expect(decodeClientSettingsPatch({ confirmThreadUnpin: true }).confirmThreadUnpin).toBe(true);
-    expect(() => decodeClientSettingsPatch({ confirmThreadUnpin: "yes" })).toThrow();
+    expect(decodeClientSettings({ confirmThreadUnpin: true }).confirmThreadUnpin).toBe(true);
+    expect(() => decodeClientSettings({ confirmThreadUnpin: "yes" })).toThrow();
   });
 });
 
@@ -422,9 +405,8 @@ describe("ClientSettings send shortcut", () => {
     expect(decodeClientSettings({}).sendShortcut).toBe("enter");
     for (const sendShortcut of ["enter", "mod-enter-multiline", "mod-enter"]) {
       expect(decodeClientSettings({ sendShortcut }).sendShortcut).toBe(sendShortcut);
-      expect(decodeClientSettingsPatch({ sendShortcut }).sendShortcut).toBe(sendShortcut);
     }
-    expect(() => decodeClientSettingsPatch({ sendShortcut: "invalid" })).toThrow();
+    expect(() => decodeClientSettings({ sendShortcut: "invalid" })).toThrow();
   });
 });
 
@@ -433,11 +415,8 @@ describe("ClientSettings follow-up behavior", () => {
     expect(decodeClientSettings({}).followUpBehavior).toBe("steer");
     for (const followUpBehavior of ["queue", "steer"]) {
       expect(decodeClientSettings({ followUpBehavior }).followUpBehavior).toBe(followUpBehavior);
-      expect(decodeClientSettingsPatch({ followUpBehavior }).followUpBehavior).toBe(
-        followUpBehavior,
-      );
     }
-    expect(() => decodeClientSettingsPatch({ followUpBehavior: "invalid" })).toThrow();
+    expect(() => decodeClientSettings({ followUpBehavior: "invalid" })).toThrow();
   });
 });
 
@@ -474,7 +453,7 @@ describe("ClientSettings pull request merge methods", () => {
   it("defaults to no project overrides and accepts supported methods", () => {
     expect(decodeClientSettings({}).pullRequestMergeMethodOverrides).toEqual({});
     expect(
-      decodeClientSettingsPatch({
+      decodeClientSettings({
         pullRequestMergeMethodOverrides: { project: "squash" },
       }).pullRequestMergeMethodOverrides,
     ).toEqual({ project: "squash" });
@@ -482,7 +461,7 @@ describe("ClientSettings pull request merge methods", () => {
 
   it("rejects unsupported project merge methods", () => {
     expect(() =>
-      decodeClientSettingsPatch({
+      decodeClientSettings({
         pullRequestMergeMethodOverrides: { project: "octopus" },
       }),
     ).toThrow();

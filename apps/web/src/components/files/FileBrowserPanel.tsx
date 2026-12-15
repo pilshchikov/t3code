@@ -1,5 +1,4 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { joinHostPath } from "./filePath";
 import { isMarkdownPreviewFile } from "./filePreviewMode";
@@ -537,7 +536,7 @@ export default function FileBrowserPanel({
           toastManager.add({
             type: "error",
             title: gt`Failed to copy mention`,
-            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
+            description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
           });
         }
         return;
@@ -549,7 +548,7 @@ export default function FileBrowserPanel({
           toastManager.add({
             type: "error",
             title: gt`Failed to copy absolute path`,
-            description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
+            description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
           });
         }
         return;

@@ -13,8 +13,12 @@ import {
 import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { useEffect, useMemo, useState } from "react";
-import { environmentThreadDetails, threadEnvironment } from "../../state/threads";
-import { useThreadProjection, useThreadShells } from "../../state/entities";
+import {
+  environmentThreadDetails,
+  environmentThreadShells,
+  threadEnvironment,
+} from "../../state/threads";
+import { useThreadProjection } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { buildThreadRouteParams } from "../../threadRoutes";
@@ -37,6 +41,31 @@ const selectedSourcesAtom = Atom.family((key: string) => {
   ).pipe(Atom.setIdleTTL(0));
 });
 
+// Native child views use their parent conversation so sibling names and task IDs resolve.
+const communicationRootAtom = Atom.family((key: string) => {
+  const [environmentId, threadId] = JSON.parse(key) as readonly [string, string];
+  const target = scopeThreadRef(EnvironmentId.make(environmentId), ThreadId.make(threadId));
+  return Atom.make((get): ScopedThreadRef => {
+    let root = target;
+    const seen = new Set<string>();
+    for (let depth = 0; depth < 16; depth++) {
+      const rootKey = communicationThreadKey(root);
+      if (seen.has(rootKey)) break;
+      seen.add(rootKey);
+      const lineage = get(environmentThreadShells.threadShellAtom(root))?.source.lineage;
+      if (lineage?.relationshipToParent !== "subagent" || lineage.parentThreadId === null) break;
+      root = scopeThreadRef(root.environmentId, lineage.parentThreadId);
+    }
+    return root;
+  }).pipe(
+    Atom.withEquality(
+      (a: ScopedThreadRef, b: ScopedThreadRef) =>
+        a.environmentId === b.environmentId && a.threadId === b.threadId,
+    ),
+    Atom.setIdleTTL(0),
+  );
+});
+
 /** Always visible for saved threads. Detail streams mount only while the dialog is open. */
 export function AgentCommunicationControl(props: ScopedThreadRef) {
   return (
@@ -55,24 +84,9 @@ function ConnectedCommunication({
   target: ScopedThreadRef;
   onClose: () => void;
 }) {
-  const shells = useThreadShells();
-  // Native child views use their parent conversation so sibling names and task IDs resolve.
-  let root = target;
-  const seen = new Set<string>();
-  for (let depth = 0; depth < 16; depth++) {
-    const key = communicationThreadKey(root);
-    if (seen.has(key)) break;
-    seen.add(key);
-    const shell = shells.find(
-      (s) => s.environmentId === root.environmentId && s.id === root.threadId,
-    );
-    if (
-      shell?.source.lineage.relationshipToParent !== "subagent" ||
-      shell.source.lineage.parentThreadId === null
-    )
-      break;
-    root = scopeThreadRef(root.environmentId, shell.source.lineage.parentThreadId);
-  }
+  const root = useAtomValue(
+    communicationRootAtom(JSON.stringify([target.environmentId, target.threadId])),
+  );
   const rootThread = useThreadProjection(root);
   const { environments } = useEnvironments();
   const labels = useMemo(

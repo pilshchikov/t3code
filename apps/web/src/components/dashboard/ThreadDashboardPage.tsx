@@ -30,7 +30,7 @@ import { isElectron } from "../../env";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { RelativeTime } from "../RelativeTime";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
-import { useSidebarProjectGroups } from "../sidebar/useSidebarProjectGroups";
+import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import { SidebarInset, useSidebar } from "../ui/sidebar";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
@@ -82,7 +82,7 @@ function Status({ status }: { status: DashboardStatus }) {
 export function ThreadDashboardPage() {
   const threads = useQuietThreadShells();
   const hiddenThreadKeys = useHiddenThreadKeys();
-  const { projectGroups } = useSidebarProjectGroups();
+  const projectGroups = useSidebarProjectGroups();
   const { environments } = useEnvironments();
   const providers = useEnvironmentProviders();
   const localVisits = useUiStateStore((state) => state.threadLastVisitedAtById);

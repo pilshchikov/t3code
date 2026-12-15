@@ -1,9 +1,15 @@
 {
+  "a412efdadf33bfca": "此模型支持音频。你可以在语音设置中开启原始音频。",
+  "86e2b95d33827ca8": "语音设置",
+  "fb3692e31c480e22": "录音",
+  "e5b62c3f63ffccc9": "当模型支持音频时，直接附加录音，无需转写。",
+  "50b334d6f70f8d11": "原始音频",
   "58340a699c9ec941": "侧聊",
   "80b5e637e4e2b99b": "评论必须锚定到差异中的某一行。",
   "ee478f4526b4ca8f": "会话",
   "e059497cb4d3306a": [["machine"], " 上的会话"],
   "921d084f1108785b": "机器",
+  "d168aa43f84324d6": "检查项目和基准分支",
   "246f4ced8ab2303e": "获取基准分支",
   "3086508951da85a5": "检出文件",
   "fcf990eb937638a9": "初始化子模块",
@@ -33,10 +39,12 @@
   "dd55ffa14363ed2b": [["organization"], " 的策略不允许导入浏览器 Cookie。"],
   "dd955cc248d3f3c2": [["organization"], " 的策略不允许在其他设备上打开此机器的本地服务器。"],
   "dd51c3de69b95eeb": [["organization"], " 的策略不允许使用项目的工作树布局命令。"],
-  "7f077a6f7a5a8548": [
+  "b13dfb8a465528df": [
     "当智能体使用 ",
     ["providers"],
-    " 工作时准备上下文。在 Codex 测试中，暂停时间从 7–8 秒缩短至约 20 毫秒。Codex 需要远程压缩 v2，更改从下一轮生效。"
+    " 工作时准备上下文。对于 ",
+    ["openCode"],
+    "，更改将在 T3 Code 下次启动服务器时生效。在 Codex 测试中，暂停时间从 7–8 秒缩短至约 20 毫秒。Codex 需要远程压缩 v2，更改从下一轮生效。"
   ],
   "5d32a2f2dc3fa825": "使用默认值",
   "9166fb07e13f1ba7": "在你回来后",
@@ -180,6 +188,12 @@
   "883d489d2c10e9c0": ["已接受，移至 ", ["machine"]],
   "9438f05ee269d191": "已拒绝",
   "d507ee6caf81d7fd": "已关闭",
+  "127f416f5b8ac336": "macOS 可能会将本地智能体及其工具占用的内存计入 T3 Code 的内存总量。",
+  "0720c6a62e83b5b4": [
+    "本地智能体及其工具约占用 ",
+    ["usage"],
+    " 内存。macOS 可能会将其计入 T3 Code 的内存总量。"
+  ],
   "cd1f04ec5213bc69": ["以“", ["reason"], "”关闭了此 issue"],
   "37e7b53aa3d58048": "关闭了此 issue",
   "1dde5015333c008e": "重新打开了此 issue",
@@ -389,6 +403,8 @@
     " 需要 body、headers 或 query 下的路径，以及一个值。"
   ],
   "56bee13ecd65205d": "安全存储，绝不会展示给智能体",
+  "ae5217891f33d8de": "智能体可访问 24 小时",
+  "e2e8254c030c566c": "对智能体隐藏",
   "8e204ff0a93b163a": "不会出现在聊天中，而是存放在一个私密文件里，此智能体的命令可在 24 小时内读取",
   "a378af4be3c2c500": "不会出现在聊天中，而是存放在私密文件里，此智能体的命令可在 24 小时内读取",
   "a5d0450a81e31cfa": "粘贴凭据",
@@ -1453,46 +1469,6 @@
       }
     ]
   ],
-  "f95de56d43ec8e6d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Checked usage history ", ["count"], " time"],
-        "other": ["Checked usage history ", ["count"], " times"]
-      }
-    ]
-  ],
-  "6a444f80d7f86517": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to check usage history ", ["count"], " time"],
-        "other": ["Tried to check usage history ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e36eddac81e5f9e1": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Checked account usage limits ", ["count"], " time"],
-        "other": ["Checked account usage limits ", ["count"], " times"]
-      }
-    ]
-  ],
-  "d35f04218e4de9aa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to check account usage limits ", ["count"], " time"],
-        "other": ["Tried to check account usage limits ", ["count"], " times"]
-      }
-    ]
-  ],
   "a6d75673728ca8b7": [
     [
       "count",
@@ -2339,12 +2315,8 @@
   "01f591cca48d38b4": "将编辑器升级到新 API",
   "10205cfa484b5416": "找出在分屏视图中调整窗口大小时侧边栏跳动的原因",
   "df4fdf30955a7955": "正在缓存过期前压缩…",
-  "f5b51a1854c7fe18": "Compacting after being idle…",
-  "2f0dc1e419fd966a": "Compacting after the idle timeout…",
   "01072a167f10eb08": "正在压缩…",
   "cd7b04b6cf312a8e": "已在缓存过期前自动压缩",
-  "c964a69aa3abbb0a": "Context compacted after being idle",
-  "080d8cbd743296f2": "Context automatically compacted after the idle timeout",
   "b4dc01021faf4127": "将此环境关联到 T3 Connect，获取公网 URL。",
   "c197c95f5ed66584": "只有本机可以访问此地址。关联 T3 Connect 可获取公网 URL。",
   "656bc2938fa43ab7": "只要能连接此环境的地址（例如通过 Tailscale 或你自己的代理）即可使用。关联 T3 Connect 可获取公网 URL。",
@@ -2938,7 +2910,6 @@
   "73697a9ce78c8797": "来源环境未连接。",
   "a4737907fab5726a": "无项目会话的文件夹尚未同步到此设备。请重试。",
   "6a34c0d17c259cc9": "无项目",
-  "5297d714dc7156c5": "Unnamed group",
   "c4b7304c1507325a": [
     [
       "count",
@@ -3025,6 +2996,8 @@
     "。"
   ],
   "bea831d808c58a30": "服务器更新失败：",
+  "806f44c2bf6a1aa6": "T3 Code 工具",
+  "4794fd5ae2302a97": ["始终允许 ", ["count"], " 项"],
   "7d58eea9b7b3617b": "无法同步环境数据。",
   "1f18ce565b54190e": [
     [
@@ -3064,6 +3037,7 @@
       }
     ]
   ],
+  "cb0cedce492117a7": "已缓存",
   "37c2334897cd002b": ["阶段 ", ["number"]],
   "9549028c19657d3b": "工作流",
   "8d8b53f61fcb4f53": [
@@ -3142,6 +3116,9 @@
   "d6e16bc660376879": ["运行中 · ", ["label"]],
   "82aeb2358dc16045": ["正在等待 ", ["groups"]],
   "1bd9dfcadea4c554": ["正在运行 ", ["groups"]],
+  "4b4347a583a51a97": "需要你",
+  "2b33fbdee40824e8": "需要你",
+  "94d9357656f20c22": ["等待你操作 · ", ["tasks"]],
   "d0a56145cb89b208": "正在等待子智能体",
   "b20c254fc4f4c948": "正在运行子智能体",
   "70e182db5b885c48": "正在等待命令",
@@ -3200,6 +3177,7 @@
     ]
   ],
   "a413c99814db28ad": "推送钩子审批",
+  "c28f422543af48ca": "在此项目中始终允许",
   "a27e1df3756e7612": "运行此仓库的推送钩子？",
   "cd0fd292769f4198": "钩子文件",
   "86fd5e56fce46f08": "已配置的钩子",
@@ -5193,9 +5171,6 @@
   "5986a583df122852": "查看访问权限",
   "bff56e91e88129a9": "查看配对链接和已授权的客户端。",
   "95379b7aea5e3958": "管理访问权限",
-  "db753c4875963c90": "Issue and revoke credentials, and edit permissions for authorized clients.",
-  "cae14d286ef50196": "View relay and shared environments",
-  "bf07ba36f0a40215": "View this host’s shared environments and managed relay connectivity.",
   "c4753af3e09f2b90": "管理中继",
   "33b60e0f1fb5dd0a": "更新中继偏好设置或解除 T3 Connect 关联。",
   "131302c65dab486f": "配置中继（管理员）",
@@ -5862,20 +5837,12 @@
   "f438670e424867a6": "复制路径失败",
   "715bb3406a22f84d": "每个仓库从各自的默认分支开始",
   "5b971ee9c0fee782": ["仓库中有 ", ["branch"], " 时从该分支开始"],
-  "58e5d1c3ca17e1b0": [["path"], " · Change directory color"],
   "094778b30d68d027": "每个模型都会在各自的工作树中启动。",
   "a1ebe663f55465b5": "运行于",
   "3ee53199085cd423": ["运行上下文：", ["context"]],
   "e7fa4b36cd271dda": "自动分配",
-  "5d14150e83dca664": "Failed to update project directories",
-  "c00717323a431322": ["Directory controls for ", ["directory"]],
-  "c214d5e76a80a554": "Expand project context",
-  "27defb792f5b844d": "Collapse project context",
   "0835c108d19201de": "运行于",
   "b969a1b480d68ad4": "工作区",
-  "3b3163e5d2193990": "Primary",
-  "b2ee17e812facb2b": "Expand project context",
-  "191b78c88370e990": "Collapse project context",
   "7c2184e604649f63": "停止当前轮次后才能切换工作树。",
   "780bf019846f3721": "复制分支名称时剪贴板 API 不可用。",
   "3dad39d8368e9841": "无法将分支名称复制到剪贴板。",
@@ -5908,7 +5875,6 @@
       }
     ]
   ],
-  "cbcb5e57abfc3316": "Primary checkout is pinned while this thread has active work",
   "cfda2965d282afc2": ["分支：", ["branch"]],
   "56e37d3423dd9ed7": [
     "创建新引用“",
@@ -6087,13 +6053,8 @@
   "65c0e1f3e7dcdb5e": ["克隆 ", ["source"], " ", ["hint"]],
   "7de91e99c8908488": "请打开“设置 -> 版本控制与 issue”配置此提供方。",
   "98192642bb3e48bc": "来源",
-  "10b1f89245ea7233": ["Sources for ", ["project"]],
   "caa7eab3d2b45bf3": [["environment"], " 未连接。"],
   "8f9283941fb0dbdb": "所选环境未连接。",
-  "668866057d45e79c": "Add as",
-  "71e1e856906c2694": "A project of its own",
-  "20f177256c7d5cdf": "Git repositories with the same remote still share one project",
-  "c63fca6d63f0947b": "Part of an existing project",
   "5fc39e81d8249875": "环境",
   "a20baba0c6f9c47f": "连接环境",
   "5480cdeb9795f7a1": "没有可添加项目的已连接环境",
@@ -6118,7 +6079,6 @@
   "5e80a98bcdfca4b7": "打开 WSL 文件夹",
   "62b66356b58cb841": "打开 PR",
   "6e63446be265174c": "打开 issue",
-  "2a0d922f648c73b8": "Open dashboard",
   "c239ef746faef305": "在其他应用中使用 T3 Code（MCP）",
   "c4a57796810f295b": "打开工作流",
   "cb786d50180baabf": "打开用量",
@@ -6129,6 +6089,7 @@
   "518bcedca1107e81": "置顶项目",
   "48ac658eee08010e": "项目设置",
   "7bb1f03cc97c271a": "添加项目失败",
+  "49bebc42afdc9546": "文件夹名称末尾有空白字符，项目路径无法保留这些字符。请重命名文件夹后重新选择。",
   "26e917e1e9996511": "仅 Windows 支持 Windows 风格路径。",
   "2f2d2f8df1924538": "相对路径需要先有活动项目。",
   "d147f1131d17866e": "无法取消归档项目",
@@ -6331,7 +6292,6 @@
   "796b2a85a59aadcf": ["打开提交 ", ["sha"]],
   "faf75f6f50358378": "正在检查文件访问权限…",
   "dc729a93802e996c": "此连接无法读取本地差异。",
-  "b0120f22f92c7714": ["Showing latest ", ["count"], " commits"],
   "01359bf5088f7f59": ["仓库：", ["name"]],
   "6cfcdaa99562f1c4": ["比较 ", ["head"], " 与 ", ["base"]],
   "8b9b279bf2affa77": ["更改比较目标。当前为 ", ["base"]],
@@ -6365,7 +6325,6 @@
   "58087f17fa326f0f": "显示文件树",
   "6655640e377adfe6": "此预览超出大小限制。显示的更改不完整。总计包含所有更改。",
   "c935146ed628e321": "此预览超出大小限制。显示的更改不完整。",
-  "a2529d4d92f1d2ab": "Resize changed files tree",
   "89a9b0978998f956": "内容为空。",
   "86baff2955934c9e": "此选择没有净更改。",
   "0c034466ee848dbd": "此选择没有可用的补丁。",
@@ -6415,16 +6374,6 @@
   "b787aa9ced655c64": "笔记本电脑",
   "1dee05196915a0c0": "迷你电脑",
   "e72aa4c8d6e56a06": "工作站",
-  "b843654caa207983": ["Color for ", ["directory"]],
-  "c82e056f17b97cd2": ["Edit agent guidance for ", ["directory"]],
-  "5513668190304056": "Edit agent guidance",
-  "e3d144938b752945": "Add agent guidance",
-  "3504ad54352be2a9": "Example: Commit directly to main after each completed change. Do not create a branch.",
-  "9b7474802d8cdd72": [["count"], " / 8,000 characters"],
-  "5a24c422b313997e": "Directory color",
-  "d38b206c9bd20f9e": "Agent guidance",
-  "e7f1202c208645b8": "Private instructions sent with every agent turn for this directory. They are not shown in the chat transcript.",
-  "459c19b9b2ed4288": "Save guidance",
   "02f954df6654aca8": "正在拉取最新更改…",
   "d200c02e56cb9211": "正在启动版本控制操作…",
   "ee305820609daa52": [
@@ -7083,14 +7032,12 @@
   "bd64f274f3a7c225": "浏览器预览仅在 T3 Code 桌面应用中可用。",
   "0391227db64b87f9": "终端面板仅在项目会话中可用。",
   "102c7f0fb471514a": "打开项目后才能使用文件面板。",
-  "469023ed39360c6e": "Git history is only available for Git project threads.",
   "f50dec606ae09c8d": "差异仅在 Git 仓库的服务器会话中可用。",
   "8bd90cda18ebade3": "此会话的分支尚无 pull request。",
   "a6eca6c52b605d23": "此会话没有已关联项。",
   "7c0ef22b4d86d3b2": "设备仅在会话中可用。",
   "55c60f20f43cc38d": "仅桌面应用可用。",
   "867cd06c54968cc5": "打开项目后可用。",
-  "74d81d64edf45bc3": "Available for Git project threads.",
   "087a6522627d7159": "仅适用于 Git 仓库。",
   "73b40c54f292b3df": "此分支尚无 pull request。",
   "e5fd2e5bc474f6f6": "没有可用的已关联项。",
@@ -7102,13 +7049,10 @@
   "e656320ba55dca04": "终端",
   "e80ac53c256085a3": "文件",
   "40fbe6a49d8e0c2b": "差异",
-  "5e8b1cfd4425c98b": "Git History",
-  "83bb5aafe0f50002": "Browse commits and changed files.",
   "3b14d39c5094189f": "已关联项",
   "1764defd1d3b1deb": "设备",
   "c3117cc485d775d5": "查看 iOS 模拟器或 Android 模拟器。",
   "e00d3a5841d2ccdc": "在会话继续运行的同时追问一个旁支问题。",
-  "d7acbbe628962688": "Git history",
   "39727ba5f67a4a40": [["label"], " 上的会话"],
   "f95dc5670367329e": "待批准",
   "89d8a5ccb300286d": "待输入",
@@ -7195,7 +7139,6 @@
   "b9a9dfcbe4b1749e": [["serverLabel"], " 未更新"],
   "ec8df24926ead85a": [["serverLabel"], " 更新失败"],
   "29a18fcd5f9d57b0": [["serverLabel"], " 已更新"],
-  "533816bf6f36e21f": ["Reconnected on this app's bundled server ", ["version"], "."],
   "4b827101f8a6eebf": ["桌面应用已重新启动，版本为 ", ["version"], "。"],
   "a3bb3a0a88263cca": ["已重新连接到 t3@", ["version"], "。"],
   "90d7f42565532a9d": "复制更新命令时剪贴板 API 不可用。",
@@ -7245,7 +7188,6 @@
   "81637e5d81ca080e": "正在连接",
   "290697130e4e1406": "正在重新连接",
   "63017a5a1c6eb4e8": "离线",
-  "f657d8e63da15324": "Monitoring",
   "6268469827bc3657": "计划已就绪",
   "1afc6188772d29dd": "无法将会话设为稍后处理",
   "feb74aaaa671c005": "所选时间已过，请选择其他时间。",
@@ -7304,14 +7246,9 @@
   "5e26a7ec14a66804": ["删除会话“", ["title"], "”？"],
   "58be89b53188dea6": "这将永久清除此会话的对话历史。",
   "2713f967f437f01d": "删除会话失败",
-  "43ce76ce529e969b": ["Filter threads by project: ", ["projects"]],
-  "d1f26fc529594bba": ["Filter threads by project group: ", ["group"]],
-  "52df2c66071357de": "按项目筛选会话",
   "985e9f1dac7c604e": "搜索项目",
   "c5411f9b4e5753a8": "搜索项目…",
   "a39800db88f2d5c6": [["project"], " 的项目设置"],
-  "8290e261798b7c97": ["Hover a project and press ", ["shortcut"], " to assign slot 1."],
-  "cf1296512fc109c6": "Resize project list",
   "67869bdb794465ef": "会话搜索结果",
   "234faf7d865dd9e7": "无法搜索会话消息",
   "783b07af89f80cc1": "未找到会话",
@@ -7337,28 +7274,6 @@
   "6392f9e0f61ae70c": "暂无项目",
   "19df05d390e2c3ae": "显示所有项目",
   "84fa7d3765db7e84": "暂无会话",
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个请求"]
-      }
-    ],
-    "等待超过 ",
-    ["thresholdSeconds"],
-    " 秒。"
-  ],
-  "f9bc0acb1ca61d7a": "隐藏请求",
-  "6e31427d97fded16": "显示请求",
-  "c53fad41bd81565b": "部分请求响应较慢",
-  "66a2c5194e53910c": [
-    "开始于 ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -7389,7 +7304,6 @@
   "109d9b2e249f0b3b": "部分会话未能更新",
   "44ef83b3044fe629": "未能更新会话分组",
   "69b4919df47f81df": "请检查连接并重试。",
-  "e383e5fef833243b": "重命名分组",
   "016a8894ec3445da": "取消分组",
   "3f6d72fd4277b411": "添加到分组",
   "1d712cbfb1c36bc6": "分组名称",
@@ -7668,7 +7582,6 @@
     ["number"],
     "，状态待定"
   ],
-  "722d917bac0829fc": [["count"], " PRs"],
   "07c842b71b071d03": [["tooltipLead"], "：", ["title"]],
   "81a0a9e28d128393": "终端进程正在运行",
   "156e2b42b0b5133e": [
@@ -7698,8 +7611,28 @@
     },
     " 项"
   ],
-  "56f37ff8ca568059": "堆叠",
-  "6831e9a46cbd8939": "链",
+  "4d6f7abb7c73b034": "堆叠",
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          ["count"],
+          " 个 ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
   "3326a14ee3ac5341": "添加到聊天",
   "54346cbaeca965aa": "复制",
   "e210444d674a40d1": "粘贴",
@@ -7865,14 +7798,10 @@
   "6fe02f72ebeedc56": "配置",
   "1a1f6c37865a03ce": "构建",
   "b4126ac8b7bff51c": "调试",
-  "36844d082fe2550d": "Deploy",
-  "e18c90bdcc5752e6": "Frontend",
-  "c48e1266798659d3": "Backend",
   "d24bd290598ff8dc": "此连接无法更改项目操作。",
   "63e94a56d1d6fda2": "此连接无法修改快捷键。",
   "23aec268bfdb8bfa": "名称不能为空。",
   "ac6056a72d92d747": "命令不能为空。",
-  "78780f3de8ec746d": "Working directory must be an absolute path.",
   "5a1e279044183e5f": "无法保存操作。",
   "62f028f671eb6131": "选择图标",
   "beb87ea1e0d728a0": "测试",
@@ -7902,8 +7831,6 @@
     " 清除。快捷键在整个环境中生效。使用相同操作的项目共享其快捷键。"
   ],
   "ac049cf1be6726fc": "命令",
-  "25dd9bfc957e5d4f": "Working directory (optional)",
-  "4de572cf1f81a938": "Use an absolute path. Empty uses the active checkout or worktree.",
   "7de9d2f24736adbc": "预览 URL（可选）",
   "70b6c86afbdf0aad": "运行此操作时，在应用内预览中打开此 URL。",
   "77653142b03d1f67": "创建工作树时自动运行",
@@ -7944,15 +7871,12 @@
   "37217296b2d03faf": "移至项目…",
   "73b1134b02efda15": "在另一台机器上继续…",
   "be9c6f9e4e9bd781": "转换为项目",
-  "eaa7d3add872b564": "Move to",
   "662e3aee2fab6995": "自动标为已搞定",
   "b342eb56e62beedd": "跟随设置",
   "8f769eaef1b7d7e8": "从不",
   "53f81ff92ff07943": "会话 ID",
   "875235e18aff9e7e": "归档会话",
   "22cdd22bba830acc": "删除",
-  "12135ec28f727f69": "Colour",
-  "99b5e9fdefea1529": "No colour",
   "6ac6617c5cc58099": "标题生成失败。",
   "9c3335ce1b33fac4": "重新生成会话标题失败",
   "c08c99c7d9ab54c8": [
@@ -8173,7 +8097,6 @@
   "8df2dbefb38f01e9": "设置未保存",
   "98fbae839ccbf26f": ["无法在 ", ["label"], " 上保存：", ["error"]],
   "b17960a16cc445b4": "保存失败，请重新连接后再保存。",
-  "917a4fde1c0f4874": "请更新旧版服务器后再保存此设置。",
   "80d6f348b2263cd0": "部分环境已保存设置",
   "e75521c17d51ef09": ["已在 ", ["environments"], " 上保存。"],
   "5ddd22b70b76ed3e": "在侧边面板中打开",
@@ -8667,6 +8590,7 @@
   "a296bc3c238859b9": "命令",
   "b6ef047cb7b6c0dd": "监控",
   "c3395b0598ed5d35": "后台任务",
+  "9aea90dd2673afd1": "调整命令输出高度",
   "87d9fff2bd603dde": "命令",
   "014fa4b777e09303": "等待中",
   "d3287679a6193a80": "运行中",
@@ -8726,10 +8650,7 @@
   "5ab6871c01dee1db": "输入你自己的回答，或留空以使用选中的选项",
   "dda50387fe076103": "请在上方选择项目以开始会话",
   "94722bcbd8fb621e": "请在设置中启用一个提供方后再发送消息",
-  "22476fd61860fc61": "Ask anything…",
-  "c54e1e3ab0a0dddc": "Ask anything, @tag files/folders, $use skills, or / for commands",
   "aa043d5d3cbc027c": "使用建议的提示词",
-  "151008818b514921": "new thread",
   "f8f53a7be3e36bb7": [
     "切换到",
     " ",
@@ -9233,8 +9154,6 @@
   "ca2745d6d9c14356": [["label"], " 的文件选项"],
   "d69220a359d235f6": "显示图表",
   "96416bed11a3cdfc": "显示代码",
-  "323327fb84225fa7": "Collapse table cells",
-  "e45aeff2175017b2": "Expand table cells",
   "b62419981ad56c12": "复制表格",
   "6c71d251d9917587": "复制为 Markdown",
   "d510b122f84051a0": "复制为 CSV",
@@ -9327,8 +9246,6 @@
   "06eaa31e4413f4f0": "打开父会话",
   "54667f9a590bed16": "加载更早的轮次",
   "95e434270986b514": "正在加载更早的轮次…",
-  "d4f75b155683fe16": "正在加载跳过的轮次…",
-  "d97ed11658559960": "加载跳过的轮次",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " token"],
   "be8f34b3eb795bd9": "无法加载工作记录，点击重试。",
   "af6bc7ae73374c91": "正在加载工作记录",
@@ -9371,6 +9288,9 @@
     " token"
   ],
   "5e304d3afa0b58f1": "被引导打断",
+  "4e3942af3dfcf2dc": "将小地图与系统音频同步",
+  "73b77a70fe8f8de2": "小地图可见时，会自动跟随此设备上的所有音频，包括通话和提醒。启动时需要屏幕访问权限，视频采集会立即停止。音频仅在本机处理，绝不保存。",
+  "823d3d690f50920d": "无法启动系统音频同步。请检查屏幕和系统音频的访问权限。",
   "a060187e70ab99ff": "新模型",
   "9c02cb24883723b8": "新",
   "6be60e9733a1cef6": "取消收藏",
@@ -9426,7 +9346,6 @@
   "c301d61dac5c8752": ["已在 ", ["editor"], " 中打开"],
   "08a0961d90770ea1": "选择编辑器",
   "a034c6eed75c3256": "未找到已安装的编辑器",
-  "f571c6fd98ef12ed": "Configure custom command…",
   "264293d91243f251": [
     "在 ",
     {
@@ -9529,8 +9448,6 @@
   "05815aeb9e23e98e": ["刷新提供方 ", ["provider"], " 的状态"],
   "c275e5918cdc607e": "正在刷新…",
   "91d4bb5c268624f3": "刷新",
-  "feeb8c6611af90ce": "API",
-  "c367eebfba5f8a58": "Git",
   "26138075430fb558": ["关闭 ", ["provider"], " 提供方错误"],
   "03535c54a4d73230": ["关闭 ", ["provider"], " 提供方警告"],
   "b929b38be4ab615e": ["关闭 ", ["provider"], " 提供方就绪通知"],
@@ -9637,6 +9554,7 @@
   "aae1e87a3919b642": "它可能内存不足。强制停止会结束它的进程。",
   "e9d48e7c2bae2f68": "正在强制停止…",
   "b9a547b1936fb658": "强制停止",
+  "b1ce6149856a7fd3": "等待你操作",
   "3ec95125ff90f5aa": [
     "等待中 · ",
     {
@@ -10266,28 +10184,6 @@
   ],
   "f4863adc6ba72b82": "设置脚本",
   "573cc24c455d486e": ["后台设置仍在运行：", ["scriptName"], "。显示设置进度。"],
-  "bd005bb1c4174f97": "Show fewer tool calls",
-  "4adc86a1a1cf78cd": "Show fewer log entries",
-  "9939c429ea488ecb": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["+", ["count"], " previous tool call"],
-        "other": ["+", ["count"], " previous tool calls"]
-      }
-    ]
-  ],
-  "f40bb77ad61f4788": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["+", ["count"], " previous log entry"],
-        "other": ["+", ["count"], " previous log entries"]
-      }
-    ]
-  ],
   "ff6edf13509031be": "正在设置工作树…",
   "eb06160a98c4dd18": [
     "已工作 ",
@@ -10542,7 +10438,7 @@
   "782f53e41d8cb118": "完全访问",
   "6420d1b544e25bc0": "允许执行命令和编辑，无需确认。",
   "f3e628efe079a3fc": [["organization"], " 将会话权限限制为 ", ["mode"], "。"],
-  "cbe29abb29b7b6e7": "环境与工作树",
+  "d7cb45af5c78b157": "本地检出或工作树",
   "4a5b2fa42b4f00e5": "分支与 PR",
   "aa3c0b142e86e0b7": "更改",
   "89b47ad6c14843e3": "服务器",
@@ -11334,7 +11230,6 @@
   "17a0b5c6314db438": "降低透明度",
   "99d8416db9c14812": "显示边框",
   "b82ec43baf55cf6d": "网络",
-  "009d54a3c33f470b": "Storage",
   "d41ca29da08b4323": "辅助功能",
   "06982c843603cbbf": "叠加显示元素框",
   "eb6c7d708ea2dece": "推送通知",
@@ -11502,49 +11397,20 @@
   "b1ea9792207b9ce6": "刷新工作区文件",
   "56d3f4a265db57b9": "正在刷新…",
   "17b6d4a362afabc4": "刷新文件",
-  "f7e891d609f79d52": "Collapse all directories except the open file",
   "3e7ac644de5ef747": "搜索文件",
-  "66dfafbeef96eb39": ["Could not restore ", ["failed"], " of ", ["total"]],
-  "7215ad8cfaea5cae": "The rest were written back.",
-  "3c0212d065f67e2d": ["Restored ", ["path"]],
-  "8488cb51778a34bf": ["Restored ", ["count"], " files"],
-  "f97d4e3e9751b97c": ["Could not delete ", ["failed"], " of ", ["total"]],
-  "07dd78a7c4f7ee09": "Refresh the file list and try again.",
-  "f1ebc175d0d58c01": ["Deleted ", ["path"]],
-  "0af939c0cd0680cc": ["Deleted ", ["count"], " entries"],
   "c505637f45050dc1": "打开预览",
   "9b06e8601b5b3727": "复制提及",
-  "720fd10947f93d51": "Copy absolute path",
-  "2ff6d67ed28de5d8": "Delete file",
-  "84fcf963ae9e83d0": "Delete folder",
   "b0e67819483ba238": "复制提及失败",
-  "d1da69b089bc9c62": "Failed to copy absolute path",
   "da538f16f19de0d3": "加载中…",
   "4a60f865b23293c1": ["搜索 ", ["projectName"], " 文件"],
-  "3d4100a88648be13": [["count"], " selected"],
-  "aa7f2ee0369e2ac4": "Clear file selection",
-  "b149fb469599d6d0": "Clear selection",
-  "66eabc85c0603e76": ["Delete ", ["count"], " selected files"],
-  "13ca16391aa9cdda": "Delete 1 selected file",
-  "039338cf39d8183a": "Collapse all, keeping the open file",
   "ffe1f2305d0a274d": "正在加载文件…",
-  "db3787bf04336c52": "Searching files…",
-  "1a247077090bad54": "No files found in this directory.",
   "4f35510f82831e79": "文件浏览器",
   "6e121d73fc197357": "调整文件浏览器宽度",
   "d4f11bddd5433567": "文件密码",
   "51cbb1c3dc221ce0": "解锁",
   "d3712f31ab236465": "此文件不可用。",
   "7cf00bd57f039338": "文件",
-  "60404b9eae58dd52": ["Resize ", ["first"], " and ", ["second"]],
-  "f1085e0e45041df0": "No usages found",
-  "ae51edbe62ac0729": "No definitions found",
-  "620eee5276a3341e": "Code navigation failed",
-  "23527423bc5cef6f": "Unable to search this symbol.",
   "d78cfeb7477ba03b": "此连接无法读取主机文件。",
-  "a2c0f7caea6b87b2": "Close diff",
-  "3d973818c6cfe260": "Go back to previous location",
-  "9bad60f2f4e4a12d": "Go forward to next location",
   "9fff0b93f46f5dc7": "在预览浏览器中打开文件",
   "66d2a0e6e11d4d16": "隐藏文件浏览器",
   "7d27e8133c7cd702": "显示文件浏览器",
@@ -11557,25 +11423,10 @@
       }
     ]
   ],
-  "a5cfddeb2dc6ee83": "Resize files tree",
   "ae286e68c57057fb": "无法读取文件",
   "ef170ae189520528": "无法加载文件预览。",
   "bc03e11dd5872fd5": "无法加载工作区图片。",
   "fa1583b41113bf2e": "正在检查文件访问权限…",
-  "1841ec0f063b99df": [
-    "Not in this checkout. Showing it from",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    "."
-  ],
-  "05e867f7217995f2": "No other worktree of this repository has it either.",
   "94e68b57b9d38925": "只读连接。未保存的编辑会保留，直到恢复写入权限。",
   "4e6e18388a5ac6da": [
     "尝试的路径 ",
@@ -11601,7 +11452,6 @@
     },
     "。请检查链接的路径，或在“文件”中找到该文件。"
   ],
-  "5cdbac5a24a5c12c": "Forward",
   "dcb66ca96253d444": "在输入框中引用选区",
   "d1e9fedec3944e77": "评论选区",
   "742ebcf8df19d4d8": "评论",
@@ -11741,8 +11591,6 @@
   "a2351e890e06560d": "此文件是二进制文件，无法以文本显示。",
   "2926a1b785e6fa61": "请求的路径不在工作区内。",
   "aaf2510c07249f3b": "此路径指向工作区之外的位置。",
-  "808d25f3411d1e64": ["This file does not exist in ", ["cwd"], "."],
-  "d9203ffd59c85587": "This file does not exist.",
   "18f26fa9b4f77e2a": "无法访问工作区文件夹。",
   "623482ca8f86ccef": "无法访问或读取该文件，它可能已不存在或无权访问。",
   "ae5369a4ed8ad286": "正在加载文件",
@@ -12371,16 +12219,7 @@
   ],
   "e91952ce5869d80c": "刚刚",
   "216ab7514aea1d61": "不使用智能体直接开始",
-  "93ead0e49b0dcf79": [
-    "This fork disables external product usage collection and network telemetry. For the hosted upstream services, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
+  "3ea437f214bc0c1d": "返回",
   "f77d000c0710f066": "启用",
   "867aad9fa51d58df": "全部设置",
   "d45aa3e45e1f98e3": [
@@ -12689,7 +12528,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "49c4ec00e1d9271b": "通过 URL 或此会话仓库中的编号，将 pull request 关联到此会话。",
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": [
     "复制 ",
@@ -13687,18 +13536,8 @@
   "0bfeccb3889fefd7": "评论",
   "c92c71007261fb79": "已提交审查",
   "1549a5d96bbb3b25": "批准",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "change request",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ],
-    " 已批准"
-  ],
+  "f398801cdffd7c63": "你已批准",
+  "7a05b13179a956f4": "没有写入权限时，你的批准会显示，但不计入必需的审查。",
   "0521b5748d7f17ca": "请求修改",
   "3b15f9504d621ef8": "无法提交审查",
   "796008d45d7ae861": "托管平台拒绝了该审查。你的草稿仍保留，可再次尝试。",
@@ -14247,6 +14086,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -14272,43 +14119,11 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "8d51bc89eb53acf5": [["count"], " linked pull requests"],
-  "69ee1a8e8ffa0ace": [
-    [
-      "repositories",
-      "plural",
-      {
-        "one": [["repositories"], " repository"],
-        "other": [["repositories"], " repositories"]
-      }
-    ],
-    " · ",
-    ["branches"],
-    " known branches"
-  ],
-  "923a2d64f9319bfa": "Linked pull request status totals",
-  "14553b1ed5d29e15": [["count"], " open"],
-  "b51c6bd6509e58cb": [["count"], " merged"],
-  "5b9150545c9b238a": [["count"], " closed"],
-  "5466c90787f69e71": [["count"], " awaiting status"],
-  "599b90e5444cf345": [["count"], " need attention"],
-  "b9653d9f2f2aa0a5": [["prs"], " PRs · ", ["branches"], " known branches"],
-  "0826d67b400d3dc7": "Awaiting host status",
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
   "973b668999e33451": "智能体从本会话打开的 pull request 会显示在这里。你也可以通过 URL 或编号自行关联。",
-  "74da2dae824a4573": "关联",
-  "a422f70ef1a021dc": "Source and target branches, counted separately for each repository",
   "24303a7d08e18647": "issue",
-  "57cd0c913ace7613": [
-    "Latest sync",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "55faeb9d7bd3c7ba": "无法更新已查看的文件",
   "9c7f39f0755f6d53": "已检出，但未确认是否为最新提交",
   "1a4a339d41cca074": [
@@ -14380,6 +14195,7 @@
   "1b604ba15b1939c0": "在托管平台上打开",
   "90affb45e8855742": ["在 ", ["host"], " 上打开"],
   "3e8600bbd366d3b6": "复制链接",
+  "dbffeb94bb6f66bb": "复制其他",
   "6a3ad942ccef649c": "无法复制链接",
   "aa33f1bf18961089": "已请求我审查",
   "01ae2533bad86ff9": "我创建的",
@@ -14387,6 +14203,7 @@
   "7b11edc242a29002": "我审查的",
   "5fdab46eb9ca236f": "我创建的",
   "bfe64d19a9ab2aa8": "合并就绪状态",
+  "414c9ade40857df8": "编号",
   "b6edb2d330721604": "等我处理",
   "331f9006b4859f9c": "最新在前",
   "982b7558f3bba684": "最早在前",
@@ -14406,6 +14223,12 @@
   "573791b020560b33": "所有检查均已通过",
   "0e5132973ebc16b0": "部分检查未成功",
   "9aac6b5a4c32e535": "部分检查尚未完成",
+  "f123603fdca4349c": "检查失败",
+  "f73f0112ae73e143": "你的审查",
+  "a96d64f451f486ff": "检查运行中",
+  "c4da46c1c7f9360f": "需要审查",
+  "8bab2d861adc005b": "可以合并",
+  "6b283ade3bc91978": "检查通过",
   "444097f14feb63c5": "已批准",
   "1c995f89461b6918": "已批准较早的更改",
   "359dba03e38fe003": "已对较早的更改请求修改",
@@ -14520,6 +14343,11 @@
     ]
   ],
   "095a31bac63ac346": "无法更新会话的 pull request",
+  "9ac86d9a92dfda2c": "当前",
+  "bbfee7d6375fc94b": ["第 ", ["position"], " 个，共 ", ["count"], " 个"],
+  "f52752fa2ecef485": "当前",
+  "1def7da6605df6de": "最近会话",
+  "8e36744e6d4d7f62": "松开以打开",
   "8ea93270a64cab1d": "搜索项目内容…",
   "3a69e037cacc240b": ["在 ", ["project"], " 中搜索文件内容"],
   "add8167a1410648f": "区分大小写",
@@ -14753,27 +14581,6 @@
   "fa19d6dfe885a810": "适中",
   "82489df317cb56f7": "宽",
   "238e97d628be7d44": "全宽",
-  "5e7296f61a244281": "Custom",
-  "1cc0f3ddca490b5f": "蓝色",
-  "6fbe0780b2d1dc2e": "蓝绿色",
-  "4765c26f3c0df655": "绿色",
-  "74a0be10c11e3bb7": "琥珀色",
-  "2df2a81364669977": "橙色",
-  "b32b65fa2a092bf0": "红色",
-  "bafa61aa4a1ae84c": "粉色",
-  "f08ca0f6d84097e7": "紫罗兰色",
-  "4c6fcbc89dc1c699": "violet",
-  "1073df43d5af130e": "indigo",
-  "0a57e9ea0f173be6": "purple",
-  "c222ad94d54c4e7a": "blue",
-  "14a7360241edff73": "teal",
-  "61f7b1874a07b2c8": "amber",
-  "b6d11c72c076747c": "crimson",
-  "9b25c38e045d1aa0": "blood",
-  "b353ba37ffa84415": "coral",
-  "582cf3e6a37e3e09": "rose",
-  "212ffa68af86dc2b": "ember",
-  "f52514e513b50874": "magenta",
   "3030dbd27556b44d": "与聊天一致",
   "6e884c1f8bd20472": "文字",
   "355a2fee28a2a337": "条形",
@@ -14783,37 +14590,14 @@
   "ae855c2abea26b43": "在侧边栏顶部显示开发版或 Nightly 背景图。",
   "a995ac8a302b6845": "颜色与主题",
   "ae718f151c87307e": "界面",
-  "31fe68866ca6fcf0": "Choose how On deck shows running threads and unread results across projects and environments.",
-  "31766ac0e2bcda12": "Reset dashboard layout to default",
-  "0baf21eb0f0248ab": "Dashboard layout",
-  "e14c26cb59d73b59": "Project lanes",
-  "0dc4920a64523b54": "Status board",
-  "5045db8e2d7fa92e": "The colour of primary buttons, the focus ring, and the send action. Overrides the accent of whichever theme is active; clear it to hand that back.",
-  "13754fc5820b83be": "Reset accent colour to default",
-  "c303304b01cf1a85": "Custom accent colour",
-  "ea89c2fd80ee9e5b": "Custom",
-  "5fbed35485862d49": "Adjust the contrast of text, borders, and controls.",
   "08e2a3703f431839": "重置对比度为默认值",
   "8f3d078ad0b3d58a": "对比度",
   "1ec7e7bb272d81c4": "数值越高，菜单、对话框和输入框越不透明。",
   "2fa3191da06ef7ad": "重置玻璃不透明度为默认值",
   "0652b727552bc684": "毛玻璃不透明度",
-  "79866ed4acafddd9": "Arcane orb replaces the send and stop buttons with a lit glass sphere whose plasma keeps moving while it is on screen.",
-  "fa0a96afaca18cd6": "Reset composer buttons to default",
-  "67adb549ecb25643": "Composer buttons",
-  "ce8bb489f0bc17cc": "Arcane orb",
-  "83cbb60cf92de992": "Classic",
-  "47a33dc45ba569c0": "The accent each orb burns with: send on the left, stop on the right.",
-  "3bee38dcd03b267a": "Reset orb colours to default",
-  "0bd9416a8c22f2c9": "发送",
-  "194d24b99b74bb7c": "停止",
-  "ab773a3c4f063267": [["row"], " orb ", ["colour"]],
-  "a8fd481f330334eb": ["Custom ", ["row"], " orb colour"],
   "7f4b166614d1fe7c": "重置聊天宽度为默认值",
   "32c32aa9d218981f": "聊天宽度",
   "178bafafeb9d19bb": "适中（默认）",
-  "dbb9037afdecdce9": "全宽",
-  "4555e09cf544be3f": "Custom (pixels)",
   "c4b380f3ddfed211": "让聊天中的 HTML 预览比消息更宽，消息仍保持居中。",
   "1c8dbd99150e8f2e": "重置 HTML 预览宽度为默认值",
   "42f01328ce4aba60": "HTML 预览宽度",
@@ -14825,9 +14609,6 @@
   "b39959839820cb3f": "在消息和 Markdown 预览中排版 LaTeX 公式，如 $x^2$ 或 \\[x^2\\]。输入框中仍可编辑 TeX 源码。",
   "fbf55f7b88a7ed01": "重置数学公式渲染为默认值",
   "742e09370bcf1022": "渲染数学公式",
-  "854010f5acfe2996": "Project rail",
-  "b572eae1707330fb": "How groups look in the project rail, in both the short and the named view.",
-  "a83248415eb2877b": "Reset project group style to default",
   "d63c0bde4186681f": "设置面板展开与收起的速度。",
   "a7bf434e6b31c8fd": "面板动画时长",
   "2d88cd7fbd517a40": "重置面板动画为默认值",
@@ -14836,7 +14617,6 @@
   "505798f02721ab9f": "会话开始后，仍在输入框下方显示分支和工作树控件。",
   "ce581268956c79c1": "重置输入框上下文为默认值",
   "b5b841f1f227da08": "在活跃会话中保持输入框上下文可见",
-  "8b23ebb8a131e76f": "Set the maximum width of messages and the composer. The column is centered; smaller widths leave larger side margins.",
   "23b9335e655cc1be": "取消归档",
   "da15b6249d6f5e8c": ["取消归档 ", ["title"]],
   "ac6cda4a07280973": "取消归档会话失败",
@@ -14851,8 +14631,6 @@
   "478049513e5dde48": "归档会话",
   "f0e943bdf993c7da": "通过侧边栏中的会话菜单。",
   "96e36e0333af5535": "已搞定的会话",
-  "3056a73320fd43b3": "Delete settled threads",
-  "b1631a29fe60c3d4": "Permanently delete settled threads and their stored history after this many days without conversation activity. Pinned threads are kept. Choose Off to keep them indefinitely.",
   "ce399c8daf2eb57c": "已从“已搞定”中清除。",
   "5792186af998d39a": [
     "归档于 ",
@@ -14936,7 +14714,6 @@
   "4082cde5252183e6": "访问地址",
   "61918b75e76d6335": "均衡",
   "60be730d7d5032dc": "性能优先",
-  "ba9f4dde57daa8a5": "Security",
   "1cf82eac83527dee": "省电",
   "a41860df090da07d": "高级",
   "f5d56981bcdd4e88": "客户端闲置、主机锁定或处于低电量模式时暂停检测。",
@@ -14970,7 +14747,6 @@
   "26684694c93ae9bd": "调整共享电源策略和相关后台任务的运行间隔。",
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
-  "9dceaf617604f67c": "Git fetch interval",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
   "f611fca39aa67e8f": [
     [
@@ -14988,7 +14764,6 @@
   "dd81334a29f184d5": "闲置主机监测",
   "3943d8479dc44551": "没有活跃的前台客户端时，定期检查主机电源状态。",
   "d13f97c11d2f322b": "全部重置",
-  "014b5099c1c0db8f": "Background activity",
   "cc310b2ec0179edf": "配置后台活动",
   "f9808ed6776e5b04": "固定前缀",
   "902116e86a4329e5": "语义前缀",
@@ -14998,7 +14773,6 @@
   "5247ed94e26abd56": "重置分支命名为默认值",
   "9a835a956650e76e": "工作树分支命名",
   "74676ac4a7cd9524": "分支前缀",
-  "252d29cca286710f": "For example, spilshchikov or spilshchikov/ produces spilshchikov/add-search. Leave empty for no prefix.",
   "d6f4fc131b68cf58": "重置分支前缀为默认值",
   "b61b6fd318d4cd4c": "无前缀",
   "ea59a37d51ad7dd7": "分支命名指令",
@@ -15469,7 +15243,6 @@
   "318e47cb88f2b022": "本机上的客户端",
   "4e8cd5d0917d4178": "此设备",
   "3285a72e3c54dfb1": "未知设备",
-  "8020d52843294883": ["Shared through host · ", ["status"]],
   "b09a0f4fc8e2dfd5": "无法更新网络开放设置。",
   "423906ca882e2e7a": "无法更新网络访问权限",
   "b676c03278242d7b": "无法配置 Tailscale HTTPS。",
@@ -15568,7 +15341,6 @@
   "26562aa6a47c090c": "环境显示方式",
   "32ba54fde0d97929": "地图",
   "b11c890761d84354": "列表",
-  "87a59c43295debc1": "Managed by host",
   "493685e264877b13": "权限所属环境",
   "5b2287f7b10cfa2f": "离线",
   "03f150efa96ec728": "切换到 Windows",
@@ -15580,7 +15352,6 @@
     }
   ],
   "2b382086196fdd96": "默认发行版",
-  "d1529a911d4ed19e": "Browsers connected to this host also see its connected environments. Keep the desktop app open, and enable View environment and View relay and shared environments in the client’s permissions. Shared access uses the host’s existing connection; the browser needs no SSH setup.",
   "dd2ebe5b11195240": "更改网络开放设置会重启后端，必须在启动服务器进程的位置操作。",
   "a7f525695195f5b3": "重命名…",
   "5efa21c55ba2ac54": "此连接可以创建访问链接，但无法查看已授权的客户端。",
@@ -15616,8 +15387,6 @@
   "5bcce79726ce6ad8": "没有自定义选项。输入框使用提供方的默认选项。",
   "b584f8e39d1179c7": "自定义选项",
   "eb7bc66b7b9b37bf": "数据库",
-  "dc2a6d999d0f1c18": "云",
-  "9461528513ba8117": "包裹",
   "42753134eeeb6c33": "回收数据库空闲空间",
   "28a7fc63df8afd24": "这些数据库仍占用历史清理后腾出的空间。",
   "60edca873aeab5aa": "这些数据库仍占用历史清理后腾出的空间。在各机器上运行此命令即可回收。命令会重启后台服务。如果此环境由桌面应用托管，请先退出桌面应用。",
@@ -15761,8 +15530,6 @@
   "0f76b72a688bd2b0": "刷新进程诊断",
   "f12e33ac6932d443": "子进程",
   "ba2773577c0b84a6": "CPU",
-  "32f47ed89434ad8f": "Design",
-  "003808e1ba6b0160": "Blocks",
   "943e8f73326031c1": "当前服务器进程下所有运行中子进程的 CPU 总占用，不含桌面外壳和其他父进程。",
   "9a7160012020a576": "内存",
   "63bef48529d7bdb4": "当前服务器进程下所有运行中子进程的驻留内存总量，不含桌面外壳和其他父进程。",
@@ -15886,7 +15653,6 @@
   "9270e2da9105b813": "登录被拒绝",
   "191fa21f1cfda1ef": "主机拒绝了此设备的登录。请通过“添加线路”重新配对此地址。",
   "219bc3612d646a01": "移除线路",
-  "c90fe0655bf0e97f": "Shared through host",
   "e2095f820dbc3072": ["通过 ", ["route"]],
   "b6c07ff58fac32f9": "此浏览器",
   "8d7e603e04935522": "按住 Shift 点击或拖动可选择多台",
@@ -16320,6 +16086,8 @@
   "2f33fd4ba878579a": "队列：发送第一条排队消息",
   "f86dc7ceaa1160a9": "队列：编辑最后一条排队消息",
   "7becdc6f3255bcdb": "侧边栏：切换显示",
+  "a18ad75272919742": "最近会话：下一个",
+  "ce5ca2a15e248983": "最近会话：上一个",
   "1f7a97cb2d7aeefd": "导航：后退",
   "c772c85d5f2f8eea": "导航：前进",
   "4cedf35251137750": "终端：切换显示",
@@ -16370,6 +16138,7 @@
   "7e162f5e585f704e": "会话：停止",
   "fc6b079f314157b8": "会话：上一个",
   "1c49865d3474a6fc": "会话：下一个",
+  "30d79ff11cedf981": "会话：切换已读和未读",
   "f3d8f81de0f3f663": "会话：搞定",
   "81af34b9e2bb4ed7": "会话：置顶",
   "8298dd9ebe225f36": "会话：重新生成标题",
@@ -16443,12 +16212,17 @@
   "f3bab99c3035d8e4": "智能体还会主动报告自己遇到的 T3 Code 问题，例如 T3 工具运行失败。",
   "9d32746c0e493ffb": "测试版",
   "305873990baf4738": "按项目文件夹对侧边栏的会话分组。置顶会话保留在顶部，“稍后处理”和“已搞定”分组显示在文件夹下方。",
+  "36cb362e5532a52c": "关闭简洁侧边栏",
+  "2538540e3b2f58ed": "开启简洁侧边栏",
   "ccc1e5c173b087a2": "简洁侧边栏（按项目分组）",
-  "450a2adc716f74ab": "将这台机器上相关的会话与其他项目和机器的会话一起归拢在侧边栏中。这台机器上的智能体可以读取和更改分组。请为每台机器分别开启。关闭时，会话仍保留分组，但任何地方都不会显示。",
+  "163de303cac06994": "在侧边栏选择“添加到分组…”或“移至分组…”。如有“整理”子菜单，请在其中选择。分叉和智能体发起的会话会自动加入分组。子智能体保持独立。",
   "2f50aa20dc2b1bf0": "会话分组",
-  "cb6e8342b756a092": "测试版 分组 相关 会话 侧边栏 机器",
+  "5e44213d3518a6cd": "测试版 分组 相关 会话 侧边栏 机器 添加到分组 移至分组 整理 按主题 项目 分叉 子智能体",
   "d15c3375b72fa1de": "将文件夹中的线程显示为两行：标题，以及你在“外观”中放到侧边栏线程卡片上的项目。",
   "6601877529f4e924": "双行文件夹列表",
+  "ce10c93218c1a0df": "用分组图标的颜色为线程分组及其线程着色。",
+  "76d55f86413808ad": "分组颜色背景",
+  "0fe6e693462795bc": "测试版 线程 分组 着色 颜色 背景 高亮 侧边栏 tint colour background",
   "53d1365efb943e75": "与访客共享会话，访客可在浏览器中实时查看，并发送需要你批准的消息。登录 T3 Connect 后即可使用访客链接。",
   "8d64869059ad6f90": "访客链接",
   "1c1929d5704758d3": "关联环境",
@@ -16458,24 +16232,7 @@
   "a8db80235fa5f820": "将保留的已跳过运行数重置为默认值",
   "b02798098387a77e": "保留的已跳过运行",
   "bb45f1f3e73b1a88": "各不相同",
-  "dfa65f5c2fd8844f": "Automatic compaction",
-  "a0f8f34ec9b53abb": "Set global defaults here, or select a project above to override individual values. The indicator beside each setting shows where its value comes from and which projects override it.",
-  "adfd9df5d591813b": "Enable automatic compaction",
-  "4cc3d2b1ba357923": "Compact large Claude and Codex sessions between replies. Off by default; the server must stay running. Active replies, queued messages, and unanswered questions always wait.",
-  "33c058d678eb7538": "Reset idle compaction",
-  "ab13c79a689aa14a": "Allow background work to continue",
-  "01ef4ea3418007d5": "Keep native monitors, background commands, and provider subagents running during compaction. Turn off to wait until all work finishes. T3-managed delegated tasks and other pending tools still wait.",
-  "0ba3c914c3e402f3": "Reset compaction with background work",
-  "a33b8e96a52ba8c6": "Allow background work during compaction",
-  "a837d69386c122b1": "Idle time before compaction",
-  "fbe19a783c4fa135": "Minutes since the last reply finished (1–1,440). Output from allowed background work does not reset the timer. Otherwise it waits for all work to finish. Reading the thread does not reset it.",
-  "28e738bd8ce64f7e": "Reset idle compaction timeout",
-  "778286245901a579": "Idle minutes before compaction",
-  "d37db4d6d121c2e3": "Context token threshold",
-  "8442995934399339": "Compact when reported context reaches this token count. Sessions without reported usage are skipped.",
-  "e0ea692cddbcbc62": "Reset idle compaction token threshold",
-  "3f11d222aa9f195f": "Context tokens before idle compaction",
-  "1fdf38562bbcf86e": "Claude 或 Codex 完成一轮回复后，在空输入框中预测下一条消息。按 Tab 使用它。每次预测都会在你的套餐上产生一次额外的缓存请求。需要 Codex 0.165+。Claude 会话在重启后更新。",
+  "8c876bf61f962449": "对于支持的提供方，每轮回复完成后在空输入框中预测下一条消息。网页和桌面端按 Tab 使用，移动端按空格使用。每次预测都会在你的套餐上产生一次额外的缓存请求。已打开的会话可能需要重启才能应用更改。",
   "ab8c13ed56c1c28b": "建议下一条提示词",
   "bfe8496c33b2169d": "后台压缩",
   "4674823505f89562": "智能体通过 T3 Code 访问 HTTP MCP 服务器，由 T3 Code 登录，并且不把登录信息放进智能体的配置。在别处登录过的服务器需要在这里重新登录。已打开的会话会在其智能体重启后切换。",
@@ -16873,7 +16630,6 @@
   "b752d257b98e76e8": "Git 仓库",
   "bf3283f05a785a2d": "文件夹",
   "e9e59cea46148bff": "缺失",
-  "dfe5aa84b1087df9": "无法更新文件夹设置",
   "880416cf8c4578ec": "无法添加文件夹",
   "4e75e24839ff0af8": ["从项目中移除 ", ["name"]],
   "a2aa9ead8070e476": "无法移除文件夹",
@@ -16911,10 +16667,6 @@
   "1381f649a54865d2": "名称",
   "82b10d50406f35b8": "此项目组在侧边栏和会话列表中共用的名称。",
   "5c0bce378e4ca231": "重置项目名称为默认值",
-  "ae706694414e6f50": "Project colour",
-  "3252a216b1091f9b": "No colour. A colour washes this project's threads from the right while the sidebar shows every project.",
-  "5a31b82b5d5883b8": "Reset project colour to default",
-  "56141995afadc199": "Custom project colour",
   "6776ca527dd2a19f": "重置项目图标为默认值",
   "5529e66f8d55eb10": "选择项目图标",
   "93e0eb836924340b": "选择项目图标文件",
@@ -16925,12 +16677,6 @@
   "ae211d5b43d0bd29": "在项目选择器中隐藏项目。会话和文件会保留。",
   "40149cfc72f02040": "无法归档项目",
   "1e8868890c6605c5": "归档",
-  "0ccc1411b897946b": "Grouping",
-  "8a23762aee381d16": "Show under another project",
-  "c8b609843a5cd989": "Makes these checkouts part of another project, whatever their folders or Git remotes. Machines that support it keep the group, so every device shows it. Files and threads stay where they are.",
-  "31bb9ddcaee2ecb0": ["Attached by hand on ", ["environment"]],
-  "5c6cd215105f4cee": ["Grouped on ", ["environment"]],
-  "0b62e5b8234e8373": ["Detach ", ["path"]],
   "49acdb7e15af8e7b": "危险操作",
   "a7e28cc09bb85621": "移除工作副本",
   "728196a992e71c49": "从所有位置移除此项目",
@@ -16955,8 +16701,6 @@
   "d2ad2df4c015f417": "分组规则决定每个工作副本如何加入侧边栏中的项目组。修改规则可能会将工作副本移到其他项目。",
   "0bdf6ae2117b6c23": "找不到某项设置？在上方保持选中此项目，然后前往其他设置页面。",
   "3310e10f1efdc9bd": "选择图标",
-  "c28081c3a70ea325": "No other projects",
-  "9754b6ee86306028": "Detach",
   "c2a156c79373dce9": "创建命令",
   "bdcdd717b7d6bdb4": "移除命令",
   "fde32582280275c3": "工作树布局",
@@ -17212,7 +16956,8 @@
   "0cd1d572e8d4d0de": "启动智能体会话时传给 pi --mode rpc 的额外 CLI 参数。",
   "5de5b5e2925cbf52": "作用范围为一个仓库、项目或工作区。请在该项的 Bitbucket 设置中创建。",
   "9e5b039959e38eb3": "使用 API token 而不是访问 token。",
-  "cdeb60d92a16086a": "可访问你的 Atlassian 账户能访问的所有仓库。请授予其仓库和 pull request 的读写权限，以及 read:user:bitbucket 和 read:workspace:bitbucket。",
+  "6a1b4100eb1d93cb": "可访问你的 Atlassian 账户能访问的所有仓库。",
+  "f747f15315fb3022": "创建 API 令牌",
   "733db4a56e82c7a4": "git.cafe token，优先于 CAFE_TOKEN 和 cafe 登录使用，因此无需登录 CLI 即可使用 GitCafe。",
   "cac6fd72a138de86": "例如：--chrome",
   "517b443f80c8d58e": "例如：300000",
@@ -17254,6 +16999,7 @@
   "e466d65f3252de93": ["无法更新 ", ["provider"]],
   "f3d22b20bb1626fd": "无法启动提供方更新命令。",
   "bf8dc75bfb03ff52": "无法更新提供方实例",
+  "16cd2351d95d9dbc": "此环境运行的 T3 Code 版本中已不再有此设置。",
   "1e152e52e1854268": "此环境不支持该设置，请更新该环境上的 T3 Code。",
   "169deb753849aaea": ["移除 ", ["provider"], " 提供方实例？"],
   "c7cbf68c5346e288": "无法删除提供方实例",
@@ -17351,8 +17097,6 @@
   "400a0f9306c4cf67": "渲染进程",
   "c087e1da0dc9378b": "Electron 辅助进程",
   "3cbac41eddac50a5": "监测器",
-  "8a09825edf25b8cf": "火箭",
-  "fa69b250c9420db8": "Success",
   "82d18b1120d49c38": "T3 进程",
   "addc78bb457301d6": "存储字节数",
   "dbcb24b060cb8669": "逻辑字节数",
@@ -17499,7 +17243,6 @@
   "98bf1d8f67015315": "无法复制追踪 ID",
   "5e7f506d8ccf54bb": "正在重启",
   "5e0da5abb10c02b6": "已停用",
-  "87e8f5179f9bb9d9": ["Update available: this app's bundled server ", ["version"]],
   "9d9a2dbc8c0ad072": ["有可用更新：", ["serverVersion"], " → ", ["clientVersion"]],
   "7f209eb6bb209579": "线路",
   "079b2bbb90b80932": [
@@ -17929,9 +17672,6 @@
   "f636a06002e8be68": "直接退出",
   "3f661cf6f276edfa": "长按",
   "555bc7814e684f24": "连按两次",
-  "45d9dd2462f150fe": "Never (manual only)",
-  "ff6b60c021fe3632": "When PR merges or closes",
-  "bf188f9e61f556e9": "After inactivity",
   "99143ca58211f28b": "隐藏成功的调用",
   "729aee320c60dae6": "全部隐藏",
   "4163cfa6a394f351": "专注模式",
@@ -17945,7 +17685,6 @@
   "3ef224a6d1edb064": "无法检查更新",
   "3bd99f4244a51051": "检查更新失败。",
   "a2574f8f3909bcee": "下载",
-  "595d7c0e64817087": "Layers",
   "4785cb44c3a35f8c": "已是最新版本",
   "93a0de7f3ff8287b": "检查更新",
   "68898ceffcc969e0": "有可用更新。",
@@ -17964,8 +17703,6 @@
   "f6e315143348a1ff": "切换此应用，以及所有数据库受目标版本支持的已连接机器。",
   "22ebda96e6e5d30b": "更新通道",
   "8e331bd08e2e005e": "切换托管版应用的发布通道。",
-  "2cfc70da972805e7": "Preferred editor",
-  "cf4d4cbb3ebb2a20": "Custom editor command",
   "36c7621ada1896ee": "导航项",
   "660d62a2c17be79f": "主题",
   "0acdabe0cc54abe7": "跟随系统",
@@ -17999,6 +17736,8 @@
   "b885cead8901c361": "屏幕阅读器窗口标题",
   "6e01051c277edcf0": "流式响应",
   "bcc780e6b128c078": "提供方更新检查",
+  "43ce31475247915b": "自动更新提供商 CLI",
+  "f1dda22dd1fee9bf": "在没有智能体工作时安装较新的提供商 CLI。需要启用提供商更新检查；固定版本或手动安装的 CLI 将保持不变。",
   "57f49234792f5ab8": "重启后继续会话",
   "786cf46a0c226dc5": "后台活动",
   "ed2b58aa84b4ca1c": "智能体工作时保持唤醒",
@@ -18090,7 +17829,6 @@
   "6f943acc4c3b13f1": "重置差异颜色为默认值",
   "18b4948181700915": "蓝色与橙色",
   "fe215b38cb1b07f6": "红色与绿色",
-  "fe399e082d3dc26c": "Red & green (default)",
   "f3a2a928169c154f": "差异",
   "d499634575de03f6": "以上下堆叠或左右并排方式显示差异。差异工具栏中的切换按钮也会修改此设置。",
   "d33f7093cbebf21c": "重置差异布局为默认值",
@@ -18111,11 +17849,6 @@
   "537b13fd9a0e132a": "用量限制重置后自动继续会话。你可以在每个会话中取消自动继续。",
   "a2311e0445c5d648": "将会话推迟到用量限制重置后处理。开启自动继续后，智能体会在重置后接着工作。",
   "c3f360650bc87130": "自动标为已搞定",
-  "5190abba9b5e4f92": "Choose whether threads settle manually, after a pull request finishes, or after inactivity.",
-  "31f2563eab1df19c": "Reset thread settling to default",
-  "c58da1c075d9b1ed": "Thread settling",
-  "7aa03e789831bab7": "Running, blocked, and open-pull-request threads always stay active.",
-  "a107037e7146b8d3": "Also keep threads with closed or merged pull requests from settling after inactivity. Open PR threads always stay active.",
   "2817cd8f9d90912d": "文本生成",
   "2853fd05d87932f7": "用于生成会话标题和其他文本。版本控制有单独的设置。“智能体提供方”中添加的文本生成器也会显示在这里。",
   "539e8eba01e1978b": "重置文本生成模型为默认值",
@@ -18342,7 +18075,6 @@
   "a8c2b705bbb43a80": "没有匹配结果。",
   "9918143fb25b59c9": "设置分类",
   "37f93cf8a394f529": "搜索",
-  "ecb02f394442a1e2": "Upload",
   "776b57ff6b80a04d": "搜索设置",
   "9576ed9e37ba8a78": "清除设置搜索",
   "df39fd80b3b9e7e7": "设置搜索结果",
@@ -19037,7 +18769,6 @@
   "d3f2820b22c3cd5c": [["label"], "（天）"],
   "878dfa56ffa95ed2": ["增加 ", ["label"]],
   "643ce90b70e3e880": "工作树",
-  "9896d451ca558ca0": "Thread history",
   "6b24800eb19dce6d": "轮转日志",
   "d2ec244eb75fd586": "浏览器产物",
   "13e7faef464f6529": [
@@ -19103,9 +18834,6 @@
   "637c45d691822ab4": "会话闲置达到设定天数后移除其工作树。保留分支和会话历史。",
   "7050cd507ede0fab": "删除已搞定会话的工作树",
   "9ecd713745bf4623": "离线机器不会收到此设置",
-  "c029245d411436a1": "Remove worktrees after this many settled days. Set 0 for the next cleanup. Turn off “Delete worktrees when threads settle” to use a delay. Branches and history are kept.",
-  "658ade03d078e8d8": "Delete worktrees when threads settle",
-  "f5fc4180cbd0f233": "Remove the worktree as soon as a thread settles. The branch and the conversation are kept; a worktree with local changes is not touched.",
   "4b1741f3c194a123": "删除无改动的工作树",
   "c05ccb338ab7c6a5": "移除相较于默认分支没有新增提交的工作树。",
   "3a8efe91af5691da": "包括已忽略的文件，但不含 node_modules。",
@@ -19133,7 +18861,6 @@
   "8c92f29a2b29adb5": "未提交的更改",
   "deb572d6e83f3818": "已编辑的跟踪文件",
   "ae8232a856c7a755": "OpenTelemetry 导出",
-  "3aa124b4446e4b86": "External telemetry exports are disabled in this fork.",
   "f7c3ae7a79ede728": "测试",
   "97585565390197f6": "Discard",
   "9d751177d2dfe094": "连接",
@@ -19474,14 +19201,28 @@
   "4a1a459e284d0d3e": "标题保持简短，开头点明主题。",
   "66029954dc3532cb": "MCP 服务器",
   "c5f83d20a9dc96d6": "MCP 服务器适用于整个环境。选择“所有项目”即可更改。",
+  "87fb3f6be3f8e816": ["撤销对 ", ["tool"], " 的批准"],
   "f0636125267e255b": ["无法退出登录：", ["server"]],
   "7f29049c25857579": ["已退出登录：", ["server"]],
   "50c4ca8304c74866": ["无法移除 ", ["server"]],
   "e63d54d19bfab6c5": ["已移除 ", ["server"]],
   "3945df5ce3096fc9": ["退出登录：", ["server"]],
   "ca1bdac0c5379462": ["重新检查 ", ["server"]],
-  "4f9386d0bebc066a": [["server"], " 的更多操作"],
   "68175de4e6df4d1d": ["移除 ", ["server"], "？"],
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " 个 MCP 服务器需要处理"],
+        "other": [["count"], " 个 MCP 服务器需要处理"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["需要在 ", ["provider"], " 中登录"],
+  "30a9a76e5bc07697": ["在 ", ["provider"], " 中启动失败"],
+  "961326a902d7b9df": ["从 T3 Code 中移除 ", ["server"]],
+  "84f36e855a325b37": "T3 Code 中的智能体将停止加载此服务器。原始配置会保留。你可以在“在你的智能体中找到”中重新启用它。",
   "ed16b7112186fcee": "在你的智能体中找到",
   "ac0e43322ffe0fa7": "显示来自以下来源的服务器",
   "79a8700babd53540": "已在 T3 Code 中。",
@@ -19516,7 +19257,7 @@
   "09699211838572a5": "需要登录",
   "4cfc9c05b5b568d7": "其他服务器",
   "ce3e67b64d87bb9c": "正在退出登录…",
-  "b8754f7527d78d38": "智能体不再从 T3 Code 获取它，T3 Code 也会退出登录。",
+  "1982fcdabf3508e7": "如果没有其他配置使用此登录，T3 Code 将退出登录。",
   "e1c877654d08f0ac": "智能体不再从 T3 Code 获取它。",
   "871c4d2ef9412bb1": "来自智能体自身配置的服务器。添加后会复制到 T3 Code，不会修改原文件。",
   "7d15dc75ec276b91": "正在读取智能体的配置…",
@@ -19536,11 +19277,6 @@
   "9fb429fda3b1ce10": "重置提示词字体为默认值",
   "74f5809cf881d8cd": "仅用于输入提示词的文本框，适合使用等宽字体。",
   "af1471aadd6f3a59": "提示词字号",
-  "8362dd2ca0d29be5": "Chat & system text size",
-  "dcc1158f9358705f": "Messages, agent responses, and chat-side system UI such as changes, work output, plans, and timestamps. Code blocks keep their separate code size.",
-  "9e41e396b69ab426": "Reset chat and system text size",
-  "bb6fcbde2317bc4e": "Chat and system text size",
-  "e8380112be6eb131": [["px"], " px"],
   "c74960bb53635836": "重置代码字体为默认值",
   "b061a90a3f11d877": "代码块、差异和文件预览。",
   "b3b936a1193b1c0d": "代码字号",
@@ -19916,7 +19652,6 @@
   "867dca6444e71536": [["label"], " 凭据"],
   "02c2801b9dccd002": "任何 本地 文件 未提交 更改 已编辑 已跟踪 文件 忽略 env 构建 输出 清理",
   "12c1de79bb31a6e0": "存储 清理 立即运行 结果 报告 已移除 已保留 失败",
-  "29ab0caafa6f7bdf": "retention cleanup history permanently delete settled inactive conversations attachments days seven 7",
   "97338960aeefa5d8": "工作树清理",
   "28bd74dbcf420b82": "磁盘 存储 自动 删除 已删除 已归档 会话 旧 不活跃 已合并 已搞定 未更改 工作树 保留 天数 项目 继承 关闭 自定义",
   "f144f369ccedfeb3": "工作树 位置 文件夹 目录 路径 驱动器 外部 磁盘",
@@ -19933,18 +19668,9 @@
   "814fc53dfb629524": "外观 浅色 深色 系统 模式",
   "8892e553d5365d77": "主题",
   "3dd10a16cd11acfb": "外观 颜色 调色板 自定义 导入",
-  "6e62f7dd4cbfec8d": "Accent colour",
   "72710f5a2462e0da": "颜色 边框 界面",
-  "69d28ac7897c4de8": "text borders controls visibility appearance contrast",
   "b6ed2aab885b4c44": "透明 透明度 实色 菜单 对话框 输入框",
-  "82d16a3c4500aa8d": "orb sphere send stop plasma arcane classic button style",
-  "7cb9bc3ea27d7ca5": "on deck dashboard status board project lanes working monitoring ready unread",
-  "da5b8ac4b14390d6": "Project group style",
-  "85758b4b443ecceb": "project rail groups tab group edge well outline label solid colour color",
-  "96388cc631dca889": "Orb colours",
-  "fa06f13e90bdc68d": "orb send stop accent colour color purple red",
   "621bd3cfb98d4ac9": "红 绿 蓝 橙 新增 删除 更改 计数 调色板 色盲",
-  "4a11b7d2deed418f": "comfortable wide full custom pixels width column layout messages composer monitor side margins padding",
   "43641551d79f7e37": "宽 全宽 内嵌 页面 渲染 图表 仪表板 工件 居中",
   "817c75fd131771b6": "自定义 显示 隐藏 面板 卡片 环境 编辑器 脚本 分支 PR git 更改 服务器 自动化 谱系 用量 限制 5 小时 每周 配额 token 上下文窗口",
   "b5c67211f1634ede": "自定义 布局 侧边栏 线程 行 卡片 分支 工作树 环境 机器 项目 拉取请求 议题 终端 智能体 隐藏 移动",
@@ -19958,8 +19684,6 @@
   "31ca09a5a167e0ab": "排版 高级 提示词 代码 终端 字体 字号 单独",
   "a21b972592cbd8b3": "排版 文本 灰度 抗锯齿 macos 细",
   "11d55d2e33a6a8b3": "长行 代码块 差异 文件预览",
-  "a579a7782c0dd72d": "Open in / custom editor command",
-  "939b4b0d882939ef": "OpenIDEA default editor executable arguments path command",
   "c545435b9a68df44": "合并 相同 仓库 环境 侧边栏 项目分组",
   "39194bef4bf64ce3": "隐藏 显示 侧边栏 标签页 PR 拉取请求 问题 用量",
   "097214df6550b5b2": "排序 项目 侧边栏 手动 创建 最近",
@@ -20018,11 +19742,6 @@
   "f4746c09bca05263": "排队 引导 运行中 轮次 发送 默认行为 输入框",
   "638e14382e89a758": "子智能体 侧聊 关联会话 单击 右侧面板 侧边面板 主视图 command ctrl 中键单击",
   "dc537c6650e2c7b3": "已安装 cli 版本 更新 可用 codex claude cursor grok fx kiro opencode",
-  "2312a9d96e83b848": "automatic compact compaction context tokens idle timeout minutes claude codex overrides",
-  "499490b402a2d275": "Compaction while background work continues",
-  "84bc70c297681ad0": "automatic compact monitors commands subagents background work",
-  "3b7a7c234258faa5": "automatic compact timeout minutes wait",
-  "79205ba3ddcece1f": "automatic compact compaction context size amount tokens",
   "e53f6cbec5550e10": "恢复 运行中 活跃 中断 工作 重启 重新启动 机器 崩溃 桌面 更新 自动",
   "613eaeb9848690c9": "caffeinate 睡眠 阻止 保持唤醒 电源 笔记本 盖子 抑制",
   "97da9f198299a802": "平衡 性能 省电 高级 git 获取 提供方 健康 刷新 主机 电源 监控 空闲 策略",
@@ -20037,7 +19756,6 @@
   "346ee1f3b271675a": "询问 之前 会话 置顶 分区",
   "0c4d2d7a98d21e38": "询问 之前 会话 再次点击 行内 操作",
   "897996e9c77ad677": "询问 之前 会话 聊天记录",
-  "21f4bccd8e6872b9": "ask before delete stop process shell console history",
   "d5a157cc8a5c372f": "确认 桌面应用 退出 直接 长按 双击 按两次",
   "2446344cc0192553": "生成 会话标题 版本控制 内容 默认 提供方",
   "d503b7b5c884e329": "生成 会话标题 提示词 自定义 风格 命名 重命名 重新生成",
@@ -20078,8 +19796,6 @@
   "d619bbb1d51bb16b": "使用设备",
   "3b5beae9541e613b": "设备 hub 模拟器 ios android 安装 启动 版本",
   "1b2f5a8deec6762f": "模拟器 支持 xcode android studio sdk avd 运行时",
-  "19bcd23ea5408ba0": "Editor tabs",
-  "0dea7769ae1e8844": "right panel tabs files labels",
   "57f4ae0cbcf14d19": "浏览器配置",
   "dde823a184dc8596": "默认浏览器配置",
   "a271d28a9b70a68d": "预览 尺寸 宽度 高度 设备 桌面 移动 旋转",
@@ -20177,7 +19893,6 @@
   "2fbd421139ce3c29": "后退",
   "c4828c33d09ed09c": "前进",
   "18600b36873c0a35": "T3 Code 首页",
-  "86fb10c3c29624a0": "Dashboard",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20198,7 +19913,6 @@
   "975137f883225ea8": "只能将文件夹添加为项目",
   "b1334089f58d4000": "将文件拖入会话即可添加附件。",
   "ba96aa0a018ba351": "拖入文件夹以添加项目",
-  "48fd5559566d388a": "关闭通知",
   "8331636ba4228be0": [["agent"], "（共享）"],
   "c153f5c952ec25fd": [["count"], " 台机器需要处理"],
   "dbf65348c52b51c2": [["count"], " 台机器内存不足"],
@@ -20233,7 +19947,6 @@
   "dd34a9899eea60c4": "完成分组",
   "1a6b9a352e22522d": "唤醒分组",
   "4f6d4b853f5e7adc": "稍后提醒我处理此分组",
-  "9061c9db0c7c9863": "重命名分组",
   "67f766e89d72d0c8": "取消分组",
   "fff4e0dabbb7668d": "在分组中新建会话",
   "3054a3b9fe618eeb": ["分组：", ["name"]],
@@ -20241,7 +19954,6 @@
   "ec7b0cdfbad3781b": "最近搜索",
   "864ca44018ff0359": "清除搜索记录",
   "fb3e47fd490abb12": "清除会话搜索",
-  "17cc25c7c158ab6c": "Show project rail",
   "dc86c8aff6df73a3": ["在当前项目中新建会话：Shift+点击（", ["shortcut"], "）"],
   "632c589328065f7f": "在当前项目中新建会话：Shift+单击",
   "0470729a34dd357e": [
@@ -20265,7 +19977,6 @@
   "9d97a7f9e1151ede": "目标",
   "a64bf8a49e0b84ca": "工作中",
   "9842880493c5d4b3": "等待中",
-  "9ed207603a1f8a4f": "Monitoring",
   "4e36ecfa529e06a6": "待批准",
   "853f8ef3cf7eddc8": "待输入",
   "6a2627f2d443b9d1": "待响应",
@@ -20294,7 +20005,6 @@
       }
     ]
   ],
-  "4eee0e126aaba815": "忽略已唤醒通知",
   "2e39e8c8279662d7": "立即唤醒会话",
   "a8f30f631e2b010e": "正在等待与其环境同步",
   "374dac09151d4578": "待同步",
@@ -20317,7 +20027,6 @@
   "b0b811c800c8af57": "取消置顶会话",
   "4851fe12e61ec84b": "忽略已唤醒通知",
   "4fca00950ff1db87": "正在重新生成标题",
-  "6bf3499c98fc67f2": "已唤醒",
   "467c8192b9726ba6": "恢复会话",
   "9e8470dfcf1004d6": "搞定",
   "a50ebf873ed7e8af": [
@@ -20488,7 +20197,6 @@
   "f4baf8deafbb227d": "已跳过",
   "f938bb483eb3d189": "最后重启",
   "c7a96a282279387e": "请在该机器上更新 T3 Code",
-  "bafb455d8ed33153": "no bundled runtime for this platform",
   "4a537961b4c9ed6d": "未连接",
   "b65827a0bb2842d9": "需要手动更新",
   "034c3b83bc55849a": ["使用 ", ["channel"], " 通道"],
@@ -20739,11 +20447,6 @@
     ["version"],
     "。"
   ],
-  "cfb848f532427dc2": [
-    "t3@",
-    ["version"],
-    " is not published on npm yet. Try again after publication."
-  ],
   "9e415f0ae5ad30e1": "提供方更新已中断",
   "aed147971ae54e39": "复制失败",
   "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
@@ -20769,17 +20472,6 @@
   "4e3651869ea68676": "设置进度",
   "e7bc1ae8c3cc7ad1": [["step"], "，第 ", ["number"], " 步，", ["summary"]],
   "714f828e9d55616b": [["step"], "，第 ", ["number"], " 步"],
-  "3898cc2d02261f5d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " reset"],
-        "other": [["count"], " resets"]
-      }
-    ]
-  ],
-  "903cfd9167040c34": "No provider reports limits yet.",
   "8d802467f2a7f93b": "显示智能体用量吗？",
   "7722abfa18e471c0": "T3 Code 会在整个系统范围内读取每个智能体的这些内容。请选择允许哪些智能体。",
   "d0eb90f0a42166b7": "不允许",
@@ -20813,11 +20505,8 @@
   "8916271b7399914a": [["resetsAt"], " 重置 · ", ["resetsIn"]],
   "655e5ff47f47156c": [["resetsAt"], " 重置"],
   "c517732cc9303a51": "正在使用…",
-  "a4b02abd8283221e": "Limits view",
   "82f94ffdb2c10992": "使用一次重置额度？",
   "2ddc8e12899a5f25": "使用额度",
-  "e5ddb28aeebb50fb": "Current limits",
-  "05adb7e31cb6f9d2": "Trends",
   "41f3328940bf1211": ["账户 ", ["initials"]],
   "21fbd82ecb2862c7": "套餐",
   "542b6cc324265cb6": "来源",
@@ -20994,6 +20683,7 @@
   "28b61d66af6934a2": "缓存读取",
   "8a51da6d48b38844": "缓存写入",
   "0d0ebe731397aaf5": "输出",
+  "df402692553d8fd4": "其他输出",
   "d1d1a52cef61e4ec": "标准",
   "713e62905a105d79": "快速",
   "b451c62a2d45932a": "极速",
@@ -21657,17 +21347,6 @@
   "97f8c83ea826b655": "无法取消置顶环境",
   "fd9d8d170c75cbb5": "置顶环境失败。",
   "4836930a469c8a9c": "取消置顶环境失败。",
-  "fbe1007168fad98a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " attachment stayed in the original draft"],
-        "other": [["count"], " attachments stayed in the original draft"]
-      }
-    ]
-  ],
-  "7b783a8bbe76d465": "Return to the original draft or attach the files again.",
   "70cf445fcddd0a13": "取消置顶",
   "a0264063c718257f": "置顶",
   "3f48a92617b7e6ce": "已置顶",
@@ -21762,7 +21441,6 @@
   "dad537d19fd2b20d": ["剩余 ", ["free"], "（共 ", ["total"], "）"],
   "5e392fe6184a9cfd": ["已用 ", ["percent"], "%"],
   "41301931ddd142c7": ["已用 ", ["used"], " / ", ["total"], "，剩余 ", ["free"]],
-  "779da24fa8c3b6ce": "Agent communication",
   "8c4d63afc3ec27fc": "磁盘空间不足",
   "efe351f7ec99eea8": "无法朗读此回复。",
   "15dd6ee655517763": "无法继续朗读。",
@@ -21933,6 +21611,7 @@
   "37369a29116b293b": "返回子智能体列表",
   "8d085c9ed0273724": "停止整个工作流",
   "e7f34f4a3a1ad8ad": "停止子智能体",
+  "dff03ea9a1e7f90c": "关闭右侧面板",
   "06dea1c0b1c820eb": "在面板中打开子智能体",
   "ab3eb29c2afd79f9": "需要输入",
   "bb587c71ad619254": "无法加载子智能体",
@@ -22014,6 +21693,12 @@
   "a045b52b2f442f74": "已复制提交 SHA",
   "04e228d8ab05eeb2": "复制提交 SHA 失败",
   "10f133661b6c6ca9": "复制链接：右侧面板或会话",
+  "cb6e80b32c4159b4": "排队",
+  "a49146194dd37d55": "等待当前轮次结束，然后开始新一轮。",
+  "db00c929f2ff47c0": "引导或开始",
+  "8f978068b714399f": "当前轮次可以接收新输入时进行引导；否则与“排队”相同，在会话空闲时开始新一轮。",
+  "7434809c62781474": "排队中",
+  "bbf04c5214fca9bb": "发送方式",
   "0f383e3376d7de0b": ["正在检查 ", ["target"], " 的访问权限…"],
   "375a5129f8602c27": [["target"], " 在此应用中已关闭。"],
   "99cddd640ca89e9f": "开启后即可无需配对码直接关联。",
@@ -22042,19 +21727,10 @@
   "3929694003d683ca": "删除…",
   "fcdec2506ba52c87": "整理",
   "73d28359cd450c43": "重命名…",
-  "5d17cc8341b19ee1": "会话链接",
   "1d0c0c1419decff5": "置顶",
   "aefb74928bd5de6a": "搞定",
   "4412f47232ce48f8": "移交",
-  "079c938b15263152": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["shown"], "个包含拉取请求的线程"]
-      }
-    ]
-  ],
+  "5ca008b1629ffacb": ["PR：", ["count"]],
   "41c31c6ea26aba37": "整理",
   "cdba86ce40c29852": "交接",
   "1957ad8996a70911": [
@@ -22080,5 +21756,572 @@
   "f706aecb14cff5d5": ["输入：", ["tokens"], ", ", ["cached"], " 已缓存"],
   "4dfea773d58f15a8": ["输入：", ["tokens"]],
   "a9de1f058a7e1f55": ["输出：", ["tokens"]],
-  "eaf3beb8101eccd9": "未选择任何选项"
+  "eaf3beb8101eccd9": "未选择任何选项",
+  "6a1d62b29c4562f0": "Labs 功能尚不稳定",
+  "d35a2f7b216acf35": "Labs 中的所有功能仍在开发中。这些功能可能在任何更新中发生变化、出现故障或被移除，其中一些会影响你的线程和机器。",
+  "66825eec862c9c1c": "只开启你想尝试的功能。之后可以随时在这里关闭。",
+  "454bb336dd9f898e": "返回",
+  "0cba1f5dd57f69fe": "我明白了",
+  "7fb7ec3e37bcad13": "无法保存，请重试。",
+  "a1cf50ddc345b7f3": "搜索已归档的会话",
+  "7396d44bd1e6a2d7": "清除搜索",
+  "17465962a6b31078": "没有匹配的已归档会话",
+  "bf48d23c0e9359d6": "请尝试其他标题、项目或环境。",
+  "50423d47fe8e463f": "此副本无法安装更新。请直接运行 AppImage，或在 Ubuntu 或 Debian 上安装 .deb 软件包。",
+  "c38ec1ad5100c82e": "需要手动更新",
+  "bfd4ecb7c3b3287e": "打开下载页面",
+  "f463760dbdf1e4fa": ["请在这台设备上手动将 T3 Code 更新到 ", ["version"], " 版本。"],
+  "280f5129804c69ed": [["label"], "（可选）"],
+  "025dcc42eb22e58a": "在你的最后一条消息处打开线程",
+  "3b2d9ef9d4799c03": "打开线程",
+  "a4b4399b75cd2179": "将你最后发送的消息显示在顶部、回复显示在其下方，而不是跳到末尾。",
+  "1b8cfc667adcf52e": "将在最后一条消息处打开线程重置为默认值",
+  "e49e4b1059a2797c": "滚动 位置 锚定 跳转 底部 末尾 最后消息 回复 开头 阅读",
+  "f2e105ed82b1ed6f": "正在加载跳过的项目…",
+  "6b499328e2821246": "加载跳过的项目",
+  "8e13d7c081a05ceb": "编辑分组",
+  "4ee6b4e9f9d6e111": "更改分组的名称、图标和颜色。",
+  "6e2bc642c17e5d14": "移除图标",
+  "69d1141bccec3edb": "编辑分组",
+  "59ca3b2b117d0f54": "工作",
+  "afbbef0baf3004c3": "代码",
+  "24d6ed67b6dcbe09": "文件",
+  "a3a314ba1c5a1eb1": "状态",
+  "ef680014dbe0b225": "物品",
+  "09836b4f20f745f2": "地点",
+  "fa2be7d39b4fcad2": "工作与技术",
+  "a20c235845dc6f7e": "想法与状态",
+  "f98a3eced4876b0c": "娱乐与生活",
+  "99787fcc8906b220": "表情",
+  "9f218771174cc38d": "字母图标",
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已撰写 T3 反馈",
+        "declined": "已拒绝撰写 T3 反馈",
+        "failed": "撰写 T3 反馈失败",
+        "inProgress": "正在撰写 T3 反馈",
+        "other": "正在撰写 T3 反馈",
+        "stopped": "已停止撰写 T3 反馈"
+      }
+    ]
+  ],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已搜索 T3 工具",
+        "declined": "已拒绝搜索 T3 工具",
+        "failed": "搜索 T3 工具失败",
+        "inProgress": "正在搜索 T3 工具",
+        "other": "正在搜索 T3 工具",
+        "stopped": "已停止搜索 T3 工具"
+      }
+    ]
+  ],
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已设置主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试设置主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已列出主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试列出主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已删除主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试删除主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "c9dfe145a351c5d0": "主屏幕小组件",
+  "f50e3d0a2b067ba7": "此平台不支持主屏幕小组件。下一版 T3 Code 手机应用可以添加此小组件。",
+  "a0a40e4f3b7652dd": [["label"], "条目"],
+  "6bfbb7478e35f0f6": "词典",
+  "08af79b31299d04c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        "（经由 ",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "）"
+      ]
+    }
+  ],
+  "f95de56d43ec8e6d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked usage history ", ["count"], " time"],
+        "other": ["Checked usage history ", ["count"], " times"]
+      }
+    ]
+  ],
+  "6a444f80d7f86517": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check usage history ", ["count"], " time"],
+        "other": ["Tried to check usage history ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e36eddac81e5f9e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked account usage limits ", ["count"], " time"],
+        "other": ["Checked account usage limits ", ["count"], " times"]
+      }
+    ]
+  ],
+  "d35f04218e4de9aa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check account usage limits ", ["count"], " time"],
+        "other": ["Tried to check account usage limits ", ["count"], " times"]
+      }
+    ]
+  ],
+  "f5b51a1854c7fe18": "Compacting after being idle…",
+  "2f0dc1e419fd966a": "Compacting after the idle timeout…",
+  "c964a69aa3abbb0a": "Context compacted after being idle",
+  "080d8cbd743296f2": "Context automatically compacted after the idle timeout",
+  "5297d714dc7156c5": "Unnamed group",
+  "db753c4875963c90": "Issue and revoke credentials, and edit permissions for authorized clients.",
+  "cae14d286ef50196": "View relay and shared environments",
+  "bf07ba36f0a40215": "View this host’s shared environments and managed relay connectivity.",
+  "58e5d1c3ca17e1b0": [["path"], " · Change directory color"],
+  "5d14150e83dca664": "Failed to update project directories",
+  "c00717323a431322": ["Directory controls for ", ["directory"]],
+  "c214d5e76a80a554": "Expand project context",
+  "27defb792f5b844d": "Collapse project context",
+  "3b3163e5d2193990": "Primary",
+  "b2ee17e812facb2b": "Expand project context",
+  "191b78c88370e990": "Collapse project context",
+  "cbcb5e57abfc3316": "Primary checkout is pinned while this thread has active work",
+  "10b1f89245ea7233": ["Sources for ", ["project"]],
+  "668866057d45e79c": "Add as",
+  "71e1e856906c2694": "A project of its own",
+  "20f177256c7d5cdf": "Git repositories with the same remote still share one project",
+  "c63fca6d63f0947b": "Part of an existing project",
+  "2a0d922f648c73b8": "Open dashboard",
+  "b0120f22f92c7714": ["Showing latest ", ["count"], " commits"],
+  "a2529d4d92f1d2ab": "Resize changed files tree",
+  "b843654caa207983": ["Color for ", ["directory"]],
+  "c82e056f17b97cd2": ["Edit agent guidance for ", ["directory"]],
+  "5513668190304056": "Edit agent guidance",
+  "e3d144938b752945": "Add agent guidance",
+  "3504ad54352be2a9": "Example: Commit directly to main after each completed change. Do not create a branch.",
+  "9b7474802d8cdd72": [["count"], " / 8,000 characters"],
+  "5a24c422b313997e": "Directory color",
+  "d38b206c9bd20f9e": "Agent guidance",
+  "e7f1202c208645b8": "Private instructions sent with every agent turn for this directory. They are not shown in the chat transcript.",
+  "459c19b9b2ed4288": "Save guidance",
+  "469023ed39360c6e": "Git history is only available for Git project threads.",
+  "74d81d64edf45bc3": "Available for Git project threads.",
+  "5e8b1cfd4425c98b": "Git History",
+  "83bb5aafe0f50002": "Browse commits and changed files.",
+  "d7acbbe628962688": "Git history",
+  "533816bf6f36e21f": ["Reconnected on this app's bundled server ", ["version"], "."],
+  "f657d8e63da15324": "Monitoring",
+  "43ce76ce529e969b": ["Filter threads by project: ", ["projects"]],
+  "d1f26fc529594bba": ["Filter threads by project group: ", ["group"]],
+  "52df2c66071357de": "按项目筛选会话",
+  "8290e261798b7c97": ["Hover a project and press ", ["shortcut"], " to assign slot 1."],
+  "cf1296512fc109c6": "Resize project list",
+  "722d917bac0829fc": [["count"], " PRs"],
+  "36844d082fe2550d": "Deploy",
+  "e18c90bdcc5752e6": "Frontend",
+  "c48e1266798659d3": "Backend",
+  "78780f3de8ec746d": "Working directory must be an absolute path.",
+  "25dd9bfc957e5d4f": "Working directory (optional)",
+  "4de572cf1f81a938": "Use an absolute path. Empty uses the active checkout or worktree.",
+  "eaa7d3add872b564": "Move to",
+  "12135ec28f727f69": "Colour",
+  "99b5e9fdefea1529": "No colour",
+  "22476fd61860fc61": "Ask anything…",
+  "c54e1e3ab0a0dddc": "Ask anything, @tag files/folders, $use skills, or / for commands",
+  "151008818b514921": "new thread",
+  "323327fb84225fa7": "Collapse table cells",
+  "e45aeff2175017b2": "Expand table cells",
+  "f571c6fd98ef12ed": "Configure custom command…",
+  "feeb8c6611af90ce": "API",
+  "c367eebfba5f8a58": "Git",
+  "bd005bb1c4174f97": "Show fewer tool calls",
+  "4adc86a1a1cf78cd": "Show fewer log entries",
+  "9939c429ea488ecb": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["+", ["count"], " previous tool call"],
+        "other": ["+", ["count"], " previous tool calls"]
+      }
+    ]
+  ],
+  "f40bb77ad61f4788": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["+", ["count"], " previous log entry"],
+        "other": ["+", ["count"], " previous log entries"]
+      }
+    ]
+  ],
+  "009d54a3c33f470b": "Storage",
+  "f7e891d609f79d52": "Collapse all directories except the open file",
+  "66dfafbeef96eb39": ["Could not restore ", ["failed"], " of ", ["total"]],
+  "7215ad8cfaea5cae": "The rest were written back.",
+  "3c0212d065f67e2d": ["Restored ", ["path"]],
+  "8488cb51778a34bf": ["Restored ", ["count"], " files"],
+  "f97d4e3e9751b97c": ["Could not delete ", ["failed"], " of ", ["total"]],
+  "07dd78a7c4f7ee09": "Refresh the file list and try again.",
+  "f1ebc175d0d58c01": ["Deleted ", ["path"]],
+  "0af939c0cd0680cc": ["Deleted ", ["count"], " entries"],
+  "720fd10947f93d51": "Copy absolute path",
+  "2ff6d67ed28de5d8": "Delete file",
+  "84fcf963ae9e83d0": "Delete folder",
+  "d1da69b089bc9c62": "Failed to copy absolute path",
+  "3d4100a88648be13": [["count"], " selected"],
+  "aa7f2ee0369e2ac4": "Clear file selection",
+  "b149fb469599d6d0": "Clear selection",
+  "66eabc85c0603e76": ["Delete ", ["count"], " selected files"],
+  "13ca16391aa9cdda": "Delete 1 selected file",
+  "039338cf39d8183a": "Collapse all, keeping the open file",
+  "db3787bf04336c52": "Searching files…",
+  "1a247077090bad54": "No files found in this directory.",
+  "60404b9eae58dd52": ["Resize ", ["first"], " and ", ["second"]],
+  "f1085e0e45041df0": "No usages found",
+  "ae51edbe62ac0729": "No definitions found",
+  "620eee5276a3341e": "Code navigation failed",
+  "23527423bc5cef6f": "Unable to search this symbol.",
+  "a2c0f7caea6b87b2": "Close diff",
+  "3d973818c6cfe260": "Go back to previous location",
+  "9bad60f2f4e4a12d": "Go forward to next location",
+  "a5cfddeb2dc6ee83": "Resize files tree",
+  "1841ec0f063b99df": [
+    "Not in this checkout. Showing it from",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    "."
+  ],
+  "05e867f7217995f2": "No other worktree of this repository has it either.",
+  "5cdbac5a24a5c12c": "Forward",
+  "808d25f3411d1e64": ["This file does not exist in ", ["cwd"], "."],
+  "d9203ffd59c85587": "This file does not exist.",
+  "93ead0e49b0dcf79": [
+    "This fork disables external product usage collection and network telemetry. For the hosted upstream services, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "8d51bc89eb53acf5": [["count"], " linked pull requests"],
+  "69ee1a8e8ffa0ace": [
+    [
+      "repositories",
+      "plural",
+      {
+        "one": [["repositories"], " repository"],
+        "other": [["repositories"], " repositories"]
+      }
+    ],
+    " · ",
+    ["branches"],
+    " known branches"
+  ],
+  "923a2d64f9319bfa": "Linked pull request status totals",
+  "14553b1ed5d29e15": [["count"], " open"],
+  "b51c6bd6509e58cb": [["count"], " merged"],
+  "5b9150545c9b238a": [["count"], " closed"],
+  "5466c90787f69e71": [["count"], " awaiting status"],
+  "599b90e5444cf345": [["count"], " need attention"],
+  "b9653d9f2f2aa0a5": [["prs"], " PRs · ", ["branches"], " known branches"],
+  "0826d67b400d3dc7": "Awaiting host status",
+  "74da2dae824a4573": "关联",
+  "a422f70ef1a021dc": "Source and target branches, counted separately for each repository",
+  "57cd0c913ace7613": [
+    "Latest sync",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5e7296f61a244281": "Custom",
+  "1cc0f3ddca490b5f": "蓝色",
+  "6fbe0780b2d1dc2e": "蓝绿色",
+  "4765c26f3c0df655": "绿色",
+  "74a0be10c11e3bb7": "琥珀色",
+  "2df2a81364669977": "橙色",
+  "b32b65fa2a092bf0": "红色",
+  "bafa61aa4a1ae84c": "粉色",
+  "f08ca0f6d84097e7": "紫罗兰色",
+  "4c6fcbc89dc1c699": "violet",
+  "1073df43d5af130e": "indigo",
+  "0a57e9ea0f173be6": "purple",
+  "c222ad94d54c4e7a": "blue",
+  "14a7360241edff73": "teal",
+  "61f7b1874a07b2c8": "amber",
+  "b6d11c72c076747c": "crimson",
+  "9b25c38e045d1aa0": "blood",
+  "b353ba37ffa84415": "coral",
+  "582cf3e6a37e3e09": "rose",
+  "212ffa68af86dc2b": "ember",
+  "f52514e513b50874": "magenta",
+  "31fe68866ca6fcf0": "Choose how On deck shows running threads and unread results across projects and environments.",
+  "31766ac0e2bcda12": "Reset dashboard layout to default",
+  "0baf21eb0f0248ab": "Dashboard layout",
+  "e14c26cb59d73b59": "Project lanes",
+  "0dc4920a64523b54": "Status board",
+  "5045db8e2d7fa92e": "The colour of primary buttons, the focus ring, and the send action. Overrides the accent of whichever theme is active; clear it to hand that back.",
+  "13754fc5820b83be": "Reset accent colour to default",
+  "c303304b01cf1a85": "Custom accent colour",
+  "ea89c2fd80ee9e5b": "Custom",
+  "5fbed35485862d49": "Adjust the contrast of text, borders, and controls.",
+  "79866ed4acafddd9": "Arcane orb replaces the send and stop buttons with a lit glass sphere whose plasma keeps moving while it is on screen.",
+  "fa0a96afaca18cd6": "Reset composer buttons to default",
+  "67adb549ecb25643": "Composer buttons",
+  "ce8bb489f0bc17cc": "Arcane orb",
+  "83cbb60cf92de992": "Classic",
+  "47a33dc45ba569c0": "The accent each orb burns with: send on the left, stop on the right.",
+  "3bee38dcd03b267a": "Reset orb colours to default",
+  "0bd9416a8c22f2c9": "发送",
+  "194d24b99b74bb7c": "停止",
+  "ab773a3c4f063267": [["row"], " orb ", ["colour"]],
+  "a8fd481f330334eb": ["Custom ", ["row"], " orb colour"],
+  "dbb9037afdecdce9": "全宽",
+  "4555e09cf544be3f": "Custom (pixels)",
+  "854010f5acfe2996": "Project rail",
+  "b572eae1707330fb": "How groups look in the project rail, in both the short and the named view.",
+  "a83248415eb2877b": "Reset project group style to default",
+  "8b23ebb8a131e76f": "Set the maximum width of messages and the composer. The column is centered; smaller widths leave larger side margins.",
+  "3056a73320fd43b3": "Delete settled threads",
+  "b1631a29fe60c3d4": "Permanently delete settled threads and their stored history after this many days without conversation activity. Pinned threads are kept. Choose Off to keep them indefinitely.",
+  "ba9f4dde57daa8a5": "Security",
+  "9dceaf617604f67c": "Git fetch interval",
+  "014b5099c1c0db8f": "Background activity",
+  "252d29cca286710f": "For example, spilshchikov or spilshchikov/ produces spilshchikov/add-search. Leave empty for no prefix.",
+  "8020d52843294883": ["Shared through host · ", ["status"]],
+  "87a59c43295debc1": "Managed by host",
+  "d1529a911d4ed19e": "Browsers connected to this host also see its connected environments. Keep the desktop app open, and enable View environment and View relay and shared environments in the client’s permissions. Shared access uses the host’s existing connection; the browser needs no SSH setup.",
+  "dc2a6d999d0f1c18": "云",
+  "9461528513ba8117": "包裹",
+  "32f47ed89434ad8f": "Design",
+  "003808e1ba6b0160": "Blocks",
+  "c90fe0655bf0e97f": "Shared through host",
+  "dfa65f5c2fd8844f": "Automatic compaction",
+  "a0f8f34ec9b53abb": "Set global defaults here, or select a project above to override individual values. The indicator beside each setting shows where its value comes from and which projects override it.",
+  "adfd9df5d591813b": "Enable automatic compaction",
+  "4cc3d2b1ba357923": "Compact large Claude and Codex sessions between replies. Off by default; the server must stay running. Active replies, queued messages, and unanswered questions always wait.",
+  "33c058d678eb7538": "Reset idle compaction",
+  "ab13c79a689aa14a": "Allow background work to continue",
+  "01ef4ea3418007d5": "Keep native monitors, background commands, and provider subagents running during compaction. Turn off to wait until all work finishes. T3-managed delegated tasks and other pending tools still wait.",
+  "0ba3c914c3e402f3": "Reset compaction with background work",
+  "a33b8e96a52ba8c6": "Allow background work during compaction",
+  "a837d69386c122b1": "Idle time before compaction",
+  "fbe19a783c4fa135": "Minutes since the last reply finished (1–1,440). Output from allowed background work does not reset the timer. Otherwise it waits for all work to finish. Reading the thread does not reset it.",
+  "28e738bd8ce64f7e": "Reset idle compaction timeout",
+  "778286245901a579": "Idle minutes before compaction",
+  "d37db4d6d121c2e3": "Context token threshold",
+  "8442995934399339": "Compact when reported context reaches this token count. Sessions without reported usage are skipped.",
+  "e0ea692cddbcbc62": "Reset idle compaction token threshold",
+  "3f11d222aa9f195f": "Context tokens before idle compaction",
+  "dfe5aa84b1087df9": "无法更新文件夹设置",
+  "ae706694414e6f50": "Project colour",
+  "3252a216b1091f9b": "No colour. A colour washes this project's threads from the right while the sidebar shows every project.",
+  "5a31b82b5d5883b8": "Reset project colour to default",
+  "56141995afadc199": "Custom project colour",
+  "0ccc1411b897946b": "Grouping",
+  "8a23762aee381d16": "Show under another project",
+  "c8b609843a5cd989": "Makes these checkouts part of another project, whatever their folders or Git remotes. Machines that support it keep the group, so every device shows it. Files and threads stay where they are.",
+  "31bb9ddcaee2ecb0": ["Attached by hand on ", ["environment"]],
+  "5c6cd215105f4cee": ["Grouped on ", ["environment"]],
+  "0b62e5b8234e8373": ["Detach ", ["path"]],
+  "c28081c3a70ea325": "No other projects",
+  "9754b6ee86306028": "Detach",
+  "8a09825edf25b8cf": "火箭",
+  "fa69b250c9420db8": "Success",
+  "87e8f5179f9bb9d9": ["Update available: this app's bundled server ", ["version"]],
+  "45d9dd2462f150fe": "Never (manual only)",
+  "ff6b60c021fe3632": "When PR merges or closes",
+  "bf188f9e61f556e9": "After inactivity",
+  "595d7c0e64817087": "Layers",
+  "2cfc70da972805e7": "Preferred editor",
+  "cf4d4cbb3ebb2a20": "Custom editor command",
+  "fe399e082d3dc26c": "Red & green (default)",
+  "5190abba9b5e4f92": "Choose whether threads settle manually, after a pull request finishes, or after inactivity.",
+  "31f2563eab1df19c": "Reset thread settling to default",
+  "c58da1c075d9b1ed": "Thread settling",
+  "7aa03e789831bab7": "Running, blocked, and open-pull-request threads always stay active.",
+  "a107037e7146b8d3": "Also keep threads with closed or merged pull requests from settling after inactivity. Open PR threads always stay active.",
+  "ecb02f394442a1e2": "Upload",
+  "9896d451ca558ca0": "Thread history",
+  "c029245d411436a1": "Remove worktrees after this many settled days. Set 0 for the next cleanup. Turn off “Delete worktrees when threads settle” to use a delay. Branches and history are kept.",
+  "658ade03d078e8d8": "Delete worktrees when threads settle",
+  "f5fc4180cbd0f233": "Remove the worktree as soon as a thread settles. The branch and the conversation are kept; a worktree with local changes is not touched.",
+  "3aa124b4446e4b86": "External telemetry exports are disabled in this fork.",
+  "8362dd2ca0d29be5": "Chat & system text size",
+  "dcc1158f9358705f": "Messages, agent responses, and chat-side system UI such as changes, work output, plans, and timestamps. Code blocks keep their separate code size.",
+  "9e41e396b69ab426": "Reset chat and system text size",
+  "bb6fcbde2317bc4e": "Chat and system text size",
+  "e8380112be6eb131": [["px"], " px"],
+  "29ab0caafa6f7bdf": "retention cleanup history permanently delete settled inactive conversations attachments days seven 7",
+  "6e62f7dd4cbfec8d": "Accent colour",
+  "69d28ac7897c4de8": "text borders controls visibility appearance contrast",
+  "82d16a3c4500aa8d": "orb sphere send stop plasma arcane classic button style",
+  "7cb9bc3ea27d7ca5": "on deck dashboard status board project lanes working monitoring ready unread",
+  "da5b8ac4b14390d6": "Project group style",
+  "85758b4b443ecceb": "project rail groups tab group edge well outline label solid colour color",
+  "96388cc631dca889": "Orb colours",
+  "fa06f13e90bdc68d": "orb send stop accent colour color purple red",
+  "4a11b7d2deed418f": "comfortable wide full custom pixels width column layout messages composer monitor side margins padding",
+  "a579a7782c0dd72d": "Open in / custom editor command",
+  "939b4b0d882939ef": "OpenIDEA default editor executable arguments path command",
+  "2312a9d96e83b848": "automatic compact compaction context tokens idle timeout minutes claude codex overrides",
+  "499490b402a2d275": "Compaction while background work continues",
+  "84bc70c297681ad0": "automatic compact monitors commands subagents background work",
+  "3b7a7c234258faa5": "automatic compact timeout minutes wait",
+  "79205ba3ddcece1f": "automatic compact compaction context size amount tokens",
+  "21f4bccd8e6872b9": "ask before delete stop process shell console history",
+  "19bcd23ea5408ba0": "Editor tabs",
+  "0dea7769ae1e8844": "right panel tabs files labels",
+  "86fb10c3c29624a0": "Dashboard",
+  "17cc25c7c158ab6c": "Show project rail",
+  "9ed207603a1f8a4f": "Monitoring",
+  "bafb455d8ed33153": "no bundled runtime for this platform",
+  "cfb848f532427dc2": [
+    "t3@",
+    ["version"],
+    " is not published on npm yet. Try again after publication."
+  ],
+  "3898cc2d02261f5d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reset"],
+        "other": [["count"], " resets"]
+      }
+    ]
+  ],
+  "903cfd9167040c34": "No provider reports limits yet.",
+  "a4b02abd8283221e": "Limits view",
+  "e5ddb28aeebb50fb": "Current limits",
+  "05adb7e31cb6f9d2": "Trends",
+  "fbe1007168fad98a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " attachment stayed in the original draft"],
+        "other": [["count"], " attachments stayed in the original draft"]
+      }
+    ]
+  ],
+  "7b783a8bbe76d465": "Return to the original draft or attach the files again.",
+  "779da24fa8c3b6ce": "Agent communication"
 }

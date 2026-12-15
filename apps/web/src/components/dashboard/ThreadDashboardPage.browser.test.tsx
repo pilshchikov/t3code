@@ -48,8 +48,8 @@ vi.mock(import("../../state/environments"), () => ({
   })) as never,
   useEnvironmentProviders: () => new Map(),
 }));
-vi.mock(import("../sidebar/useSidebarProjectGroups"), () => ({
-  useSidebarProjectGroups: () => ({ projectGroups: dashboardProjects(), orderedProjectKeys: [] }),
+vi.mock(import("../../hooks/useSidebarProjectGroups"), () => ({
+  useSidebarProjectGroups: () => dashboardProjects(),
 }));
 vi.mock(import("../../hooks/useNowMinute"), () => ({ useNowMinute: () => "2026-10-24T21:00" }));
 vi.mock(import("../ProjectFavicon"), () => ({

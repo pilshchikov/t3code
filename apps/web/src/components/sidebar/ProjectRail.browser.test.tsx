@@ -20,16 +20,13 @@ const projectGroups = vi.hoisted(() =>
   })),
 );
 
-vi.mock(import("./useSidebarProjectGroups"), () => ({
-  useSidebarProjectGroups: () => ({
-    projectGroups: projectGroups as unknown as ReadonlyArray<SidebarProjectSnapshot>,
-    orderedProjectKeys: projectGroups.map((project) => project.projectKey),
-  }),
+vi.mock(import("../../hooks/useSidebarProjectGroups"), () => ({
+  useSidebarProjectGroups: () => projectGroups as unknown as Array<SidebarProjectSnapshot>,
 }));
 vi.mock(import("../../state/entities"), async (original) => ({
   ...(await original()),
   useProjects: () => [],
-  useThreadShells: () => [],
+  useVisibleThreadShells: () => [],
 }));
 vi.mock(import("../../hooks/useMediaQuery"), async (original) => ({
   ...(await original()),

@@ -6,10 +6,20 @@ import type { McpToolExposureMode } from "./mcpSession.ts";
 const THEME_ROUTING = `- A user who asks by name to restyle T3 Code itself means the app they run: \`t3_theme_read\`, then \`t3_theme_set\`. One who says they are working on T3 Code's source, or on a project's own styles, wants a file edit.
 `;
 
+// Without it Haiku wrote WidgetKit code into an empty project. Only servers with the
+// `home_widgets` feature flag serve `t3_widget_set`, so only they carry it.
+const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`t3_widget_set\`, never widget code. Code only for a widget their project's app ships.
+`;
+
+export interface T3CodeOrchestrationOptions {
+  readonly themeRouting?: boolean;
+  readonly widgetRouting?: boolean;
+}
+
 // Codex truncates entries over 4,000 bytes; keep each section self-contained and below that limit.
 export const t3CodeOrchestrationSections = (
   nativeSubagents = true,
-  { themeRouting = false }: { readonly themeRouting?: boolean } = {},
+  { themeRouting = false, widgetRouting = false }: T3CodeOrchestrationOptions = {},
 ): ReadonlyArray<string> => [
   `## T3 Code orchestration
 
@@ -25,8 +35,8 @@ Ordinary coding tasks need no T3 tools.
 - Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate run you replace or no longer need with \`task_cancel\`, never \`t3_thread_interrupt\` on a \`childThreadId\`.
 - As a subagent or child, do the work yourself. Start no subagents unless your task says to.`,
   `- \`t3_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
-- Given a thread id, \`t3_thread_read\` it before you answer about it. Asked to settle a thread, this one too: \`t3_thread_organize\`.
-- Another machine already connected in this app, including SSH: \`t3_peers_list\` discovers it; \`t3_peer_environment_read\` reads its project/workspace paths, defaults, provider instance IDs, available models and options. Use \`t3_peer_files_list\` and \`t3_peer_file_read\` for project structure and files. Use the returned destination IDs and paths, never this machine's. This relay needs the desktop/web app connected to both environments, and no environment-link setup.
+- Given a thread id, \`t3_thread_read\` it before you answer about it. Asked to settle a thread, this one too: \`t3_thread_organize\`.`,
+  `- Another machine already connected in this app, including SSH: \`t3_peers_list\` discovers it; \`t3_peer_environment_read\` reads its project/workspace paths, defaults, provider instance IDs, available models and options. Use \`t3_peer_files_list\` and \`t3_peer_file_read\` for project structure and files. Use the returned destination IDs and paths, never this machine's. This relay needs the desktop/web app connected to both environments, and no environment-link setup.
 - Remote delegated work: call \`delegate_task\` with \`target.environmentId\` and provider/model IDs from \`t3_peer_environment_read\`. It runs on that machine's project in this project's \`groupKey\` (or repository); pass \`projectId\` otherwise. If none is there, give this project a \`groupKey\` with \`t3_project_update\` when it has none, then add the folder there with \`t3_project_create\` and the same \`groupKey\`. Never sync files by SSH or rsync instead. Ask the child to save outputs inside its project/worktree and return absolute artifact paths. Use normal task completion and \`task_cancel\`; do not launch a native local child or SSH worker for remote work.
 - To continue a conversation on another machine or in another project, call \`t3_thread_move\`; it carries the history and a link back.
 - For remote inputs and outputs use \`t3_peer_copy\`: \`to_peer\` sends local files before launch; \`from_peer\` downloads the child's files/folder after completion. \`localPath\` and \`peerPath\` are absolute destination paths, not parent folders. Binary model/render files are transferred directly with checksum verification, not through chat text. A summary or remote path alone is not a local download; report the verified local paths after copying. File copies require full access and remain inside registered project/worktree roots.
@@ -34,7 +44,13 @@ Ordinary coding tasks need no T3 tools.
 - In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. Sudo: if \`sudo -n <cmd>\` needs a password, use \`delivery: "file"\` and run \`sudo -S -p '' <cmd> < "$file"\`; the password takes stdin, so give other input as a file argument. Asked only to schedule: \`schedule_task\` without running its prompt.
 - Adding or changing an MCP server for T3 Code's agents: \`t3_mcp_server_update\`, never settings.json.
-${themeRouting ? THEME_ROUTING : ""}- T3 tools may load late. Try the name once before you call it absent.`,
+${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
+    // Leading with the tool makes a harness that reads its description peek at T3's theme before a project edit.
+    themeRouting
+      ? `Asked by name to change what T3 Code's own sidebar thread rows show: \`t3_theme_set\` does that too`
+      : `\`t3_theme_set\` also arranges T3 Code's own sidebar thread rows. Asked by name to change what they show: use it`
+  }, never settings.json, and T3's source only when asked to edit it. Any other sidebar is the project's: edit its files.
+- T3 tools may load late. Try the name once before you call it absent.`,
   `### Messages between agents
 
 To ask an agent in another T3 conversation or on another machine, use \`t3_peers_list\`, then \`t3_peer_threads_list\` with the destination environmentId and projectId. Use \`includeSubagents:true\` to find T3-managed child and sibling agents. \`self.environmentId\` addresses this machine. Read with \`t3_peer_thread_read\`, and send an actual attributed conversation message with \`t3_peer_thread_send\`; a note pushed through Git is not a delivered chat message. Keep each \`clientRequestId\` stable across retries. Select \`watch:"once"\` to receive this reply, \`watch:"continuous"\` for subsequent replies until stopped, or \`watch:"none"\` when no wake is needed. A watch lets you end the turn; do not start a polling shell or a second monitor. \`t3_peer_thread_watches\` lists watches and \`t3_peer_thread_unwatch\` stops one without stopping the recipient. Stop/archive/settlement clears your watches. Parent agents can read, send to, and watch their T3-owned children's conversations, including exchanges with siblings; keep new delegated review rounds on \`delegate_task\`.
@@ -53,14 +69,16 @@ Use \`t3_usage_limits_read\` to read this environment's Usage → Limits data fo
 - Never use \`preview_*\` to verify or show your own edit, even a frontend edit or an open tab. Do not repeat preview calls from an earlier turn. Use them only when the current request asks for browser work or names a page or tab. Public pages: web fetch or search unless browser work was asked; then preview tools only, no web fetch. Close a tab you opened before you reply, unless the user asked for it or uses it.`,
   `### Visuals and preview
 
-- Answer data with a trend or comparison with a chart and show any visual the user asks for here: pass an HTML file path or inline HTML to \`html_preview\`, then \`html_render\`. A screenshot on disk or a text description doesn't show it. Never start a server for it. Page tools write only on user request. Never use them to show results. Asked for an image to post, send or use elsewhere: a \`.png\` file and its path, never \`html_render\`.
+- Answer data with a trend or comparison with a chart and show any visual asked for here: pass an HTML file or inline HTML to \`html_preview\`, then \`html_render\`. A screenshot file or text reply doesn't show it. Never start a server for it. Local images: absolute paths, unresized. Page tools write only on user request. Never use them to show results. An image to post, send or use elsewhere: a \`.png\` file path, never \`html_render\`.
 - Never use \`preview_*\` unasked to verify or show your own edit. Use them when the current request asks for browser work, including recording edits, or names a page or tab. Don't repeat preview calls from an earlier turn. Public pages: web fetch or search unless browser work was asked; then preview tools only, no web fetch. Close a tab you opened before you reply, unless the user asked for it or uses it.`,
 ];
 
-export const T3_CODE_ORCHESTRATION_INSTRUCTIONS = `
+export const t3CodeOrchestrationInstructions = (options: T3CodeOrchestrationOptions = {}) => `
 
-${t3CodeOrchestrationSections().join("\n\n")}
+${t3CodeOrchestrationSections(true, options).join("\n\n")}
 `;
+
+export const T3_CODE_ORCHESTRATION_INSTRUCTIONS = t3CodeOrchestrationInstructions();
 
 export const T3_CODE_BROWSER_TOOL_INSTRUCTIONS = `
 

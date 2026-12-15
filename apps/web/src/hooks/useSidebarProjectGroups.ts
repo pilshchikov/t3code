@@ -1,6 +1,7 @@
+import type { SidebarProjectSortOrder } from "@t3tools/contracts";
 import { useMessages } from "gt-react";
 
-import { orderItemsByPreferredIds, sortSidebarV2ProjectGroups } from "../components/Sidebar.logic";
+import { orderItemsByPreferredIds, sortSidebarProjectGroups } from "../components/Sidebar.logic";
 import {
   getProjectOrderKey,
   selectProjectGroupingSettings,
@@ -11,14 +12,18 @@ import { useDelegatedUnderParent, useProjects, useQuietThreadShells } from "../s
 import { legacyProjectCwdPreferenceKey, useUiStateStore } from "../uiStateStore";
 import { useClientSettings } from "./useSettings";
 
-export function useSidebarProjectGroups() {
+/** `sortOrder` overrides the sidebar sort; the project rail pins it to manual. */
+export function useSidebarProjectGroups(options?: {
+  readonly sortOrder?: SidebarProjectSortOrder;
+}) {
   const projects = useProjects();
   // Activity order lags a running thread's streaming ticks until its next
   // real change; reading every tick re-rendered the whole sidebar with it.
   const threads = useQuietThreadShells();
   const delegatedUnderParent = useDelegatedUnderParent();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
-  const sortOrder = useClientSettings((s) => s.sidebarProjectSortOrder);
+  const settingsSortOrder = useClientSettings((s) => s.sidebarProjectSortOrder);
+  const sortOrder = options?.sortOrder ?? settingsSortOrder;
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   const environments = useEnvironmentIdentities();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
@@ -45,5 +50,5 @@ export function useSidebarProjectGroups() {
     },
     resolve,
   );
-  return sortSidebarV2ProjectGroups(unsortedGroups, threads, sortOrder, delegatedUnderParent);
+  return sortSidebarProjectGroups(unsortedGroups, threads, sortOrder, delegatedUnderParent);
 }

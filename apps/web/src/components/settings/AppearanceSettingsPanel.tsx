@@ -8,6 +8,8 @@ import { ChatCustomWidthControl } from "./ChatCustomWidthControl";
 import { cn } from "../../lib/utils";
 import type { CSSProperties } from "react";
 import { useState } from "react";
+import { isElectron } from "~/env";
+import { useMinimapAudioSync } from "../chat/minimapAudioSync";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   type ComposerActionStyle,
@@ -140,6 +142,7 @@ const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string | Msg> = {
 
 export function AppearanceSettingsPanel() {
   const searchableSetting = useSearchableSetting();
+  const [syncAudio, setSyncAudio] = useMinimapAudioSync();
   const {
     appearanceMode,
     refreshTheme,
@@ -771,6 +774,19 @@ export function AppearanceSettingsPanel() {
             />
           }
         />
+        {isElectron ? (
+          <SettingsRow
+            {...searchableSetting("minimap-system-audio")}
+            description={gt`When the minimap is in view, automatically follow all audio on this device, including calls and alerts. Screen access is required to start. Video stops immediately. Audio stays on this device and is never saved.`}
+            control={
+              <Switch
+                checked={syncAudio}
+                onCheckedChange={setSyncAudio}
+                aria-label={searchableSetting("minimap-system-audio").title}
+              />
+            }
+          />
+        ) : null}
       </SettingsSection>
 
       <SettingsSection id="appearance-project-rail" title={gt`Project rail`}>

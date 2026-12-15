@@ -97,7 +97,7 @@ import {
   useProjectRailLayout,
   useProjectRailVisible,
 } from "./projectRailVisibility";
-import { useSidebarProjectGroups } from "./useSidebarProjectGroups";
+import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import { textDirection } from "~/textDirection";
 
 const ITEM_CLASS =
@@ -511,7 +511,7 @@ export const ProjectRail = memo(function ProjectRail() {
   const dragWidth = useProjectRailDragWidth((state) => state.width);
   const setDragWidth = useProjectRailDragWidth((state) => state.setWidth);
   const groupStyle = useClientSettings((settings) => settings.projectRailGroupStyle);
-  const { projectGroups: allProjectGroups } = useSidebarProjectGroups({ sortOrder: "manual" });
+  const allProjectGroups = useSidebarProjectGroups({ sortOrder: "manual" });
   const projectGroups = useMemo(
     () => allProjectGroups.filter((group) => !group.archived),
     [allProjectGroups],

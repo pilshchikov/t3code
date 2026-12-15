@@ -224,6 +224,7 @@ export function resolveMarkdownFileLinkTarget(
   href: string | undefined,
   cwd?: string,
   baseDir: string | undefined = cwd,
+  homeDirectory?: string,
 ): string | null {
   if (!href) return null;
   const rawHref = normalizeMarkdownLinkDestination(href);
@@ -255,7 +256,9 @@ export function resolveMarkdownFileLinkTarget(
   }
 
   if (!baseDir) return null;
-  return normalizeResolvedFileTarget(resolvePathLinkTarget(pathWithPosition, baseDir));
+  return normalizeResolvedFileTarget(
+    resolvePathLinkTarget(pathWithPosition, baseDir, homeDirectory),
+  );
 }
 
 const INLINE_CODE_DISQUALIFIER_PATTERN = /[\s`]/;
@@ -416,11 +419,12 @@ export function resolveInlineCodeFileLinkMeta(
   codeText: string,
   cwd?: string,
   workspaceRoot: string | undefined = cwd,
+  homeDirectory?: string,
 ): MarkdownFileLinkMeta | null {
   return memoized(
     inlineCodeMetas,
-    `${cwd ?? ""}\u0000${workspaceRoot ?? ""}\u0000${codeText}`,
-    () => resolveInlineCodeFileLinkMetaUncached(codeText, cwd, workspaceRoot),
+    `${cwd ?? ""}\u0000${workspaceRoot ?? ""}\u0000${homeDirectory ?? ""}\u0000${codeText}`,
+    () => resolveInlineCodeFileLinkMetaUncached(codeText, cwd, workspaceRoot, homeDirectory),
   );
 }
 
@@ -428,6 +432,7 @@ function resolveInlineCodeFileLinkMetaUncached(
   codeText: string,
   cwd: string | undefined,
   workspaceRoot: string | undefined,
+  homeDirectory: string | undefined,
 ): MarkdownFileLinkMeta | null {
   const trimmed = codeText.trim();
   if (trimmed.length === 0 || INLINE_CODE_DISQUALIFIER_PATTERN.test(trimmed)) return null;
@@ -471,7 +476,12 @@ function resolveInlineCodeFileLinkMetaUncached(
     pathIsWithin(directories.baseDir, directories.workspaceRoot)
       ? directories.workspaceRoot
       : directories.baseDir;
-  const resolved = resolveMarkdownFileLinkMeta(candidate, directories.workspaceRoot, inlineBase);
+  const resolved = resolveMarkdownFileLinkMeta(
+    candidate,
+    directories.workspaceRoot,
+    inlineBase,
+    homeDirectory,
+  );
   if (resolved) return resolved;
 
   // `Makefile:12` — conventional extensionless names fail the generic
@@ -483,7 +493,7 @@ function resolveInlineCodeFileLinkMetaUncached(
     EXTENSIONLESS_FILE_NAMES.has(candidate.replace(POSITION_SUFFIX_PATTERN, ""))
   ) {
     return buildFileLinkMetaFromTarget(
-      resolvePathLinkTarget(candidate, directories.baseDir ?? cwd),
+      resolvePathLinkTarget(candidate, directories.baseDir ?? cwd, homeDirectory),
       directories.workspaceRoot,
     );
   }
@@ -616,10 +626,13 @@ export function resolveMarkdownFileLinkMeta(
   href: string | undefined,
   cwd?: string,
   alternateDirectory: string | undefined = cwd,
+  homeDirectory?: string,
 ): MarkdownFileLinkMeta | null {
   if (href === undefined) return null;
-  return memoized(linkMetas, `${cwd ?? ""}\u0000${alternateDirectory ?? ""}\u0000${href}`, () =>
-    resolveMarkdownFileLinkMetaUncached(href, cwd, alternateDirectory),
+  return memoized(
+    linkMetas,
+    `${cwd ?? ""}\u0000${alternateDirectory ?? ""}\u0000${homeDirectory ?? ""}\u0000${href}`,
+    () => resolveMarkdownFileLinkMetaUncached(href, cwd, alternateDirectory, homeDirectory),
   );
 }
 
@@ -627,9 +640,10 @@ function resolveMarkdownFileLinkMetaUncached(
   href: string,
   cwd: string | undefined,
   alternateDirectory: string | undefined,
+  homeDirectory: string | undefined,
 ): MarkdownFileLinkMeta | null {
   const { baseDir, workspaceRoot } = resolveMarkdownLinkDirectories(cwd, alternateDirectory);
-  const targetPath = resolveMarkdownFileLinkTarget(href, cwd, baseDir);
+  const targetPath = resolveMarkdownFileLinkTarget(href, cwd, baseDir, homeDirectory);
   if (!targetPath) return null;
   const meta = buildFileLinkMetaFromTarget(targetPath, workspaceRoot);
   const source = safeDecode(normalizeMarkdownLinkDestination(href));
