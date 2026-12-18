@@ -50,7 +50,8 @@ mkdir "$LIFECYCLE_LOCK" 2>/dev/null || { echo 'An SSH server launch or update is
 trap 'rmdir "$LIFECYCLE_LOCK"' EXIT
 # The runtime record must still belong to the PID we are about to replace.
 INFO="$("$ROOT/t3" __ssh-helper runtime-port "$HOME/.t3/userdata/server-runtime.json")"
-[ "$INFO" = "$PID $PORT" ] || { echo 'Managed server ownership changed. Reconnect before updating.' >&2; exit 1; }
+INFO_PORT="\${INFO#* }"
+[ "\${INFO%% *} \${INFO_PORT%% *}" = "$PID $PORT" ] || { echo 'Managed server ownership changed. Reconnect before updating.' >&2; exit 1; }
 LOCK="$STATE/update.lock"
 mkdir "$LOCK" 2>/dev/null || { echo 'An SSH server update is already running.' >&2; exit 1; }
 trap 'rmdir "$LOCK" "$LIFECYCLE_LOCK"' EXIT HUP INT TERM

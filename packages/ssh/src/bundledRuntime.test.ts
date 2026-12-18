@@ -59,9 +59,10 @@ const args = process.argv.slice(2);
 if (args[0] === '--version') { process.stdout.write('t3 v0.1.1'); process.exit(0); }
 if (args[0] === '__ssh-helper' && args[1] === 'pick-port') { process.stdout.write('4173'); process.exit(0); }
 if (args[0] === '__ssh-helper' && args[1] === 'runtime-port') {
- const info = JSON.parse(fs.readFileSync(args[2])); process.kill(info.pid, 0); process.stdout.write(info.pid + ' ' + info.port); process.exit(0);
+ const info = JSON.parse(fs.readFileSync(args[2])); process.kill(info.pid, 0); process.stdout.write(info.pid + ' ' + info.port + ' 127.0.0.1'); process.exit(0);
 }
 if (args[0] === '__ssh-helper' && args[1] === 'wait-ready') {
+ if (!/^[0-9]+$/.test(args[2])) process.exit(1);
  if (args[3] === '30000') process.exit(0);
  const ready = () => { try { const r = JSON.parse(fs.readFileSync(base + '/userdata/server-runtime.json')); return r.buildId === '${runtime.buildId}'; } catch { return false; } };
  const finish = () => process.exit(fs.existsSync(base + '/fail-trial') ? 1 : 0);

@@ -701,10 +701,19 @@ if [ -n "$T3_FORK_BUILD_ID" ]; then
   if [ -n "$T3_RUNNING_INFO" ]; then
     T3_RUNNING_PID="\${T3_RUNNING_INFO%% *}"
     T3_RUNNING_PORT="\${T3_RUNNING_INFO#* }"
-    if "$T3_BUNDLED_RUNNER" __ssh-helper wait-ready "$T3_RUNNING_PORT" 30000 2000 >/dev/null 2>&1; then
+    T3_RUNNING_HOST="127.0.0.1"
+    case "$T3_RUNNING_PORT" in
+      *" "*)
+        T3_RUNNING_HOST="\${T3_RUNNING_PORT#* }"
+        T3_RUNNING_PORT="\${T3_RUNNING_PORT%% *}"
+        ;;
+    esac
+    if "$T3_BUNDLED_RUNNER" __ssh-helper wait-ready "$T3_RUNNING_PORT" 30000 2000 "$T3_RUNNING_HOST" >/dev/null 2>&1; then
       T3_RUNNING_KIND=external
       if [ "$(cat "$PID_FILE" 2>/dev/null || true)" = "$T3_RUNNING_PID" ] && [ "$(cat "$MANAGED_FILE" 2>/dev/null || true)" = managed ]; then T3_RUNNING_KIND=managed; fi
-      printf '{"remotePort":%s,"serverKind":"%s"}\\n' "$T3_RUNNING_PORT" "$T3_RUNNING_KIND"
+      T3_RUNNING_HOST_FIELD=""
+      if [ "$T3_RUNNING_HOST" = "::1" ]; then T3_RUNNING_HOST_FIELD='"remoteHost":"::1",'; fi
+      printf '{"remotePort":%s,%s"serverKind":"%s"}\\n' "$T3_RUNNING_PORT" "$T3_RUNNING_HOST_FIELD" "$T3_RUNNING_KIND"
       exit 0
     fi
     echo 'The existing server is still running; reconnect after it becomes ready.' >&2

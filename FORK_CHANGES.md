@@ -1433,6 +1433,11 @@ merge must delete anything new of this kind again (upstream keeps touching `ws.t
   Chromium cases cover update actions; subprocess fixtures cover staging, identity/ownership checks,
   reconnect without activation, successful replacement and failed-trial recovery. This change does
   not install or restart either live environment.
+- 2026-12-18: upstream's `__ssh-helper runtime-port` now prints `<pid> <port> <host>`. The fork's
+  reconnect check in `tunnel.ts` and the ownership check in `bundledRuntime.ts` split off the host,
+  pass it to `wait-ready` and report `remoteHost` for `::1`. Before this, every reconnect to a running
+  bundled server failed with "The existing server is still running". The fake runner in
+  `bundledRuntime.test.ts` now prints the host and rejects a non-numeric port.
 
 ## Upstream integration — 2026-10-22 (f05599504a)
 
