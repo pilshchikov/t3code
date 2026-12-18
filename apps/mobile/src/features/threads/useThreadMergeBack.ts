@@ -1,10 +1,8 @@
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { resolveMergeBackTargetThreadId } from "@t3tools/client-runtime/state/thread-relationships";
 import { resolveLatestMergeBackRun } from "@t3tools/client-runtime/state/thread-workflows";
-import {
-  AuthOrchestrationOperateScope,
-  type OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+import type { ThreadStructure } from "@t3tools/client-runtime/state/shell";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { useRef } from "react";
 
 import { useEnvironmentScope } from "../../state/session";
@@ -15,7 +13,7 @@ import type { useThreadSelection } from "../../state/use-thread-selection";
 type Selection = ReturnType<typeof useThreadSelection>;
 export function useThreadMergeBack(
   thread: Selection["selectedThread"],
-  detail: OrchestrationV2ThreadProjection | null,
+  detail: ThreadStructure | null,
 ) {
   const selectDetail = useSelectWorkspaceDetail();
   const mergeBack = useAtomCommand(threadEnvironment.mergeBack, "merge thread back");

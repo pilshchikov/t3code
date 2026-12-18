@@ -150,6 +150,7 @@ import {
 import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
 
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
+import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
@@ -1560,21 +1561,24 @@ const enrichProjectShells = Effect.fn("ws.orchestrationV2.enrichProjectShells")(
 );
 
 export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subscribeThread")(
-  function* (input: {
-    readonly threadId: ThreadId;
-    readonly afterSequence?: number;
-    readonly requestCompletionMarker?: boolean;
-    readonly acceptBoundedSnapshot?: boolean;
-    readonly acceptDeferredWork?: boolean;
-    readonly acceptDeferredTurns?: boolean;
-    readonly acceptCompactTurnItems?: boolean;
-    readonly acceptDedupedBodies?: boolean;
-    readonly acceptCompactIds?: boolean;
-    readonly acceptTextDeltas?: boolean;
-    readonly acceptCompactItemBodies?: boolean;
-    readonly acceptPrunedOffWindowMessages?: boolean;
-    readonly acceptHistoryGap?: boolean;
-  }) {
+  function* (
+    input: {
+      readonly threadId: ThreadId;
+      readonly afterSequence?: number;
+      readonly requestCompletionMarker?: boolean;
+      readonly acceptBoundedSnapshot?: boolean;
+      readonly acceptDeferredWork?: boolean;
+      readonly acceptDeferredTurns?: boolean;
+      readonly acceptCompactTurnItems?: boolean;
+      readonly acceptDedupedBodies?: boolean;
+      readonly acceptCompactIds?: boolean;
+      readonly acceptTextDeltas?: boolean;
+      readonly acceptCompactItemBodies?: boolean;
+      readonly acceptPrunedOffWindowMessages?: boolean;
+      readonly acceptHistoryGap?: boolean;
+    },
+    preloadAdapter?: ProviderRegistry.ProviderRegistry["Service"]["preloadAdapter"],
+  ) {
     const threadManagement = yield* ThreadManagementService.ThreadManagementService;
     const dedupeBodies = input.acceptDedupedBodies === true;
     const textDeltas = input.acceptTextDeltas === true;
@@ -1693,6 +1697,8 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
             }),
         ),
       );
+      if (preloadAdapter)
+        yield* preloadAdapter(snapshot.projection.thread.modelSelection.instanceId);
       const { snapshotSequence } = snapshot;
       const snapshotItem = useBoundedSnapshot
         ? buildBoundedThreadStreamSnapshot({
@@ -2284,18 +2290,10 @@ export const runGitStackedActionStream = (
         beforeCheckout: deps.beforeCheckout,
       })
       .pipe(
-        Effect.matchCauseEffect({
-          // Earlier steps (branch, commit) may have landed before the failing one.
-          onFailure: (cause) =>
-            deps.refreshStatus(input.cwd).pipe(Effect.andThen(Queue.failCause(queue, cause))),
-          onSuccess: (result) =>
-            deps
-              .onSuccess(result)
-              .pipe(
-                Effect.andThen(deps.refreshStatus(input.cwd)),
-                Effect.andThen(Queue.end(queue).pipe(Effect.asVoid)),
-              ),
-        }),
+        Effect.tap(deps.onSuccess),
+        // A branch or commit can land before a later step fails or the client stops the stream.
+        Effect.ensuring(deps.refreshStatus(input.cwd)),
+        Effect.andThen(Queue.end(queue)),
       ),
   );
 
@@ -2318,6 +2316,8 @@ export const layerServerConfigWsRpc = (options: {
             : { ...settings, desktopProjectLayout: null },
           settingsClient,
         );
+      const checkpointStore = yield* CheckpointStore.CheckpointStore;
+      const connectionScope = yield* Effect.scope;
       const keybindings = yield* Keybindings.Keybindings;
       const featureFlags = yield* FeatureFlags.FeatureFlags;
       const environmentTheme = yield* EnvironmentTheme.EnvironmentThemeService;
@@ -2459,6 +2459,7 @@ export const layerServerConfigWsRpc = (options: {
           secretProviderSettings: true,
           secretReferences: true,
           secretRequestReferences: true,
+          pastedSecretFiles: true,
           featureFlags: {
             secretProviders: featureFlags.secretProviders,
           },
@@ -2542,6 +2543,20 @@ export const layerServerConfigWsRpc = (options: {
             }
             if (input.reloadSecrets === true && input.instanceId === undefined) {
               yield* invalidateSettingsSecrets(secretResolver, serverSettings.getSettings);
+            }
+            // Composers refresh the workspace on open and while typing. Never block skill
+            // discovery or accept a read-only session as intent to start a turn.
+            if (
+              input.workspaceSnapshotsOnDemand &&
+              input.cwd &&
+              input.instanceId &&
+              !input.fresh &&
+              currentSession.scopes.includes(AuthOrchestrationOperateScope)
+            ) {
+              yield* Effect.forkIn(
+                checkpointStore.prepareProjectCheckpoint(input.cwd),
+                connectionScope,
+              );
             }
             // Await refresh; RPC scope closure would interrupt a fork before the hub answered.
             if (input.instanceId === undefined) {
@@ -2997,6 +3012,7 @@ export const layerOrchestrationReadWsRpc = OrchestrationReadWsRpcGroup.toLayer(
     const threadManagement = yield* ThreadManagementService.ThreadManagementService;
     const applicationEvents = yield* OrchestrationEventStore.OrchestrationEventStore;
     const threadViewers = yield* ThreadViewers.ThreadViewers;
+    const providers = yield* ProviderRegistry.ProviderRegistry;
     const commandOutputHub = yield* CommandOutputHub.CommandOutputHub;
     // Rows the shell can omit, read with the same snapshot sequence the shell uses.
     const readOmittableShellRows = Effect.fn("ws.orchestrationV2.readOmittableShellRows")(
@@ -3143,7 +3159,7 @@ export const layerOrchestrationReadWsRpc = OrchestrationReadWsRpcGroup.toLayer(
         Stream.unwrap(
           Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
             Effect.andThen(threadViewers.view(input.threadId)),
-            Effect.andThen(subscribeOrchestrationV2Thread(input)),
+            Effect.andThen(subscribeOrchestrationV2Thread(input, providers.preloadAdapter)),
           ),
         ),
       [ORCHESTRATION_V2_WS_METHODS.subscribeCommandOutput]: (input) =>
@@ -3971,6 +3987,19 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
               Effect.andThen(secretRequests.answer(input)),
             ),
+          [WS_METHODS.secretsStorePasted]: (input) =>
+            Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
+              Effect.andThen(random.uuidV4().pipe(Effect.orDie)),
+              Effect.flatMap((requestKey) =>
+                secretRequests.savePasted({
+                  threadId: input.threadId,
+                  requestNamespace: "composer",
+                  requestKey,
+                  value: input.value,
+                }),
+              ),
+              Effect.map((file) => ({ file })),
+            ),
           [WS_METHODS.scheduledTasksListWebhookDeliveries]: (input) =>
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.listWebhookDeliveries(input)),
@@ -4108,7 +4137,7 @@ const layerWsRpc = (
           [WS_METHODS.mcpAppsReadResource]: (input) => mcpAppRequests.readResource(input),
           [WS_METHODS.providerMcpSignInStart]: (input) => mcpSignIn.start(input),
           [WS_METHODS.providerMcpSignInComplete]: (input) => mcpSignIn.complete(input),
-          [WS_METHODS.mcpGatewayServers]: () => mcpSignIn.gatewayServers,
+          [WS_METHODS.mcpGatewayServers]: (input) => mcpSignIn.gatewayServers(input),
           [WS_METHODS.mcpServerIcons]: () => mcpSignIn.serverIcons,
           [WS_METHODS.mcpGatewaySignInStart]: (input) => mcpSignIn.gatewaySignInStart(input),
           [WS_METHODS.mcpGatewaySignInComplete]: (input) => mcpSignIn.gatewaySignInComplete(input),
@@ -4252,7 +4281,6 @@ const layerWsRpc = (
           [WS_METHODS.threadHandoffOptions]: ({ threadId }) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": threadId }).pipe(
               Effect.andThen(threadHandoff.options(threadId)),
-              Effect.map((options) => ({ options })),
             ),
           [WS_METHODS.threadHandoffStart]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
@@ -4338,6 +4366,32 @@ const layerWsRpc = (
             withPullRequestViewer(input, pullRequests.checks(input)),
           [WS_METHODS.pullRequestsActivity]: (input) =>
             withPullRequestViewer(input, openedPullRequestRead(pullRequests.activity(input))),
+          [WS_METHODS.pullRequestsArtifacts]: (input) =>
+            withPullRequestViewer(input, pullRequests.artifacts(input)).pipe(
+              Effect.map(({ items, hasNextPage }) => {
+                const requested = input.html;
+                if (requested) {
+                  const report = items.find(
+                    (item) =>
+                      item.number === requested.number && item.updatedAt === requested.updatedAt,
+                  );
+                  return { items: [], hasNextPage, html: report?.html };
+                }
+                return {
+                  items: items.map(
+                    ({ number, name, author, commitSha, markdown, html, updatedAt }) => ({
+                      number,
+                      name,
+                      author,
+                      commitSha,
+                      markdown,
+                      htmlUpdatedAt: html === undefined ? undefined : updatedAt,
+                    }),
+                  ),
+                  hasNextPage,
+                };
+              }),
+            ),
           [WS_METHODS.pullRequestsReviewGuide]: (input) =>
             withPullRequestViewer(input, reviewGuides.get(input)),
           [WS_METHODS.pullRequestsGenerateReviewGuide]: (input) =>
@@ -4491,7 +4545,7 @@ const layerWsRpc = (
               Effect.ensuring(
                 repositoryIdentityResolver
                   .resolve(input.cwd, { refresh: true })
-                  .pipe(Effect.andThen(refreshStatusForCwd(input.cwd))),
+                  .pipe(Effect.ignore, Effect.andThen(refreshStatusForCwd(input.cwd))),
               ),
             ),
           [WS_METHODS.projectsSearchEntries]: (input) =>

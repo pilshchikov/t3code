@@ -55,6 +55,7 @@ import * as UsageLimitSources from "../../../usage/UsageLimitSources.ts";
 import * as EnvironmentTheme from "../../../environmentTheme.ts";
 import * as HomeWidgets from "../../../homeWidgets.ts";
 import * as PullRequestService from "../../../pullRequest/PullRequestService.ts";
+import * as PullRequestSyncReactor from "../../../orchestration-v2/PullRequestSyncReactor.ts";
 import * as IssueService from "../../../issue/IssueService.ts";
 import * as ThreadIssueService from "../../../orchestration-v2/ThreadIssueService.ts";
 import { MilestoneHub } from "../../../milestones/MilestoneHub.ts";
@@ -116,7 +117,8 @@ const layerStubServices = Layer.mergeAll(
   Layer.mock(ThreadSearch.ThreadSearch)({}),
   Layer.mock(EnvironmentTheme.EnvironmentThemeService)({}),
   Layer.mock(HomeWidgets.HomeWidgetService)({}),
-  Layer.mock(PullRequestService.PullRequestService)({}),
+  Layer.mock(PullRequestService.PullRequestService)({ pollsChecks: () => false }),
+  Layer.mock(PullRequestSyncReactor.PullRequestSyncReactor)({}),
   Layer.mock(IssueService.IssueService)({}),
   Layer.mock(ThreadIssueService.ThreadIssueService)({}),
   McpProviderSessions.layer,

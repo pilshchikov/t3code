@@ -85,6 +85,7 @@ export class PeerForwarding extends Context.Service<
       environmentId: EnvironmentId,
       input: OrchestratorMcpThreadWaitInput,
       route?: Route,
+      questionCursor?: string,
     ) => Effect.Effect<OrchestratorMcpThreadWaitResult, OrchestratorMcpFailure>;
     /** The environments this one links to, as an agent sees them. */
     readonly links: (
@@ -186,6 +187,7 @@ const make = Effect.gen(function* () {
     environmentId: EnvironmentId,
     params: unknown,
     route?: Route,
+    questionCursor?: string,
   ) {
     const { caller, limits } = yield* forwardingCaller(scope);
     const encoded = (yield* Schema.encodeUnknownEffect(parameters as Schema.Encoder<unknown>)(
@@ -224,6 +226,7 @@ const make = Effect.gen(function* () {
       return yield* peers.call({
         environmentId,
         tool: toolName,
+        questionCursor,
         arguments: args,
         limits,
         ...(sender === undefined ? {} : { sender }),
@@ -320,7 +323,7 @@ const make = Effect.gen(function* () {
 
   const waitForThread: PeerForwarding["Service"]["waitForThread"] = Effect.fn(
     "PeerForwarding.waitForThread",
-  )(function* (scope, environmentId, input, route) {
+  )(function* (scope, environmentId, input, route, questionCursor) {
     let remaining = Math.min(
       FORWARDED_MAX_WAIT_TIMEOUT_MS,
       Math.max(1, input.timeoutMs ?? FORWARDED_DEFAULT_WAIT_TIMEOUT_MS),
@@ -344,6 +347,7 @@ const make = Effect.gen(function* () {
           ...(input.untilOutput === undefined ? {} : { untilOutput: input.untilOutput }),
         },
         route,
+        questionCursor,
       );
       remaining -= chunk;
       if (!result.timedOut || remaining <= 0) return result;

@@ -215,7 +215,7 @@ describe("native shared environment discovery", () => {
         },
       };
       const renewals: Array<unknown> = [];
-      const authorizeDirectDpopHttp: RemoteEnvironmentAuthorization["Service"]["authorizeDirectDpopHttp"] =
+      const authorizeDirectDpopHttp: RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization["Service"]["authorizeDirectDpopHttp"] =
         (connection) =>
           Effect.sync(() => {
             renewals.push(connection);
@@ -245,9 +245,9 @@ describe("native shared environment discovery", () => {
           createProof: ({ method, url, accessToken }) =>
             Effect.succeed(`proof:${method}:${url}:${accessToken}`),
         }),
-        Effect.provideService(RemoteEnvironmentAuthorization, {
+        Effect.provideService(RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization, {
           authorizeDirectDpopHttp,
-        } as unknown as RemoteEnvironmentAuthorization["Service"]),
+        } as unknown as RemoteEnvironmentAuthorization.RemoteEnvironmentAuthorization["Service"]),
       );
       expect(renewals).toEqual([directConnection]);
       expect(

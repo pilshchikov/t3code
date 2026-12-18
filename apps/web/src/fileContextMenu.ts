@@ -115,7 +115,7 @@ function buildFileContextMenuItems(input: {
 
 export function useFileContextMenu(environmentId: EnvironmentId | null) {
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
-  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
+  const configAtom = serverEnvironment.configValueAtom(environmentId);
   const resolve = useMessages();
 
   const remoteOpen = useRemoteOpenResolution(environmentId);
@@ -129,23 +129,22 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
   const canRunCustomCommand = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
   const customCommand = useClientSettings((settings) => settings.customEditorCommand);
 
+  const localEditors = useAtomValue(configAtom, (config) => config?.availableEditors);
   const availableEditors = (
-    isLocalExec
-      ? (serverConfig?.availableEditors ?? [])
-      : mode === "remote-links"
-        ? remoteCapableEditors
-        : []
+    isLocalExec ? (localEditors ?? []) : mode === "remote-links" ? remoteCapableEditors : []
   ).filter((id) => id !== "custom" || (customCommand !== null && canRunCustomCommand));
+  // WSL can reveal in Windows Explorer despite reporting Linux; use server wording.
+  const revealLabel = useAtomValue(configAtom, (config) =>
+    isLocalExec &&
+    config?.shellRevealInFileManager === true &&
+    config.availableEditors.includes("file-manager")
+      ? config.shellRevealInFileManagerKind === undefined
+        ? revealInFileExplorerLabelForOs(config.environment.platform.os, resolve)
+        : revealInFileExplorerLabelForKind(config.shellRevealInFileManagerKind, resolve)
+      : undefined,
+  );
   const capabilities: FileContextMenuCapabilities = {
-    // WSL can reveal in Windows Explorer despite reporting Linux; use server wording.
-    revealLabel:
-      isLocalExec &&
-      serverConfig?.shellRevealInFileManager === true &&
-      serverConfig.availableEditors.includes("file-manager")
-        ? serverConfig.shellRevealInFileManagerKind === undefined
-          ? revealInFileExplorerLabelForOs(serverConfig.environment.platform.os, resolve)
-          : revealInFileExplorerLabelForKind(serverConfig.shellRevealInFileManagerKind, resolve)
-        : undefined,
+    revealLabel,
     canOpenDefault: isLocalExec && availableEditors.includes("file-manager"),
     editorIds: availableEditors,
   };

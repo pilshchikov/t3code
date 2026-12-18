@@ -130,7 +130,8 @@ import {
 import { useThreadListScrollAnchor } from "./thread-list-scroll-anchor";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { useThreadSearchHistory } from "../home/useThreadSearchHistory";
+import { RecentSearchList } from "../home/RecentSearchList";
+import { useRememberThreadSearch } from "../home/useThreadSearchHistory";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { useThreadListSelection } from "./ThreadListSelectionBar";
 
@@ -197,7 +198,8 @@ function ThreadNavigationSidebarPane(
   props: ThreadNavigationSidebarProps & { readonly nativeChrome: boolean },
 ) {
   const gt = useGT();
-  const searchHistory = useThreadSearchHistory(props.onSearchQueryChange);
+  const rememberSearch = useRememberThreadSearch();
+  const [searchActive, setSearchActive] = useState(false);
   const rowLayout = useThreadRowLayout();
   const threadSwipes = useThreadSwipes();
   const messages = useMessages();
@@ -228,6 +230,7 @@ function ThreadNavigationSidebarPane(
     null,
   );
   const searchBarRef = useRef<SearchBarCommands>(null);
+  const nativeSearchQueryRef = useRef(props.searchQuery);
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
   const sidebarScrollGesture = useNativeGesture();
   const threadListActions = useThreadListActions();
@@ -623,7 +626,7 @@ function ThreadNavigationSidebarPane(
     if (messageId) {
       requestThreadMessageJump(scopedThreadKey(thread.environmentId, thread.id), messageId);
     }
-    searchHistory.remember(searchQuery);
+    rememberSearch(searchQuery);
     onSelectThread(thread);
     openSwipeableRef.current?.close();
   };
@@ -976,6 +979,21 @@ function ThreadNavigationSidebarPane(
     </View>
   );
 
+  const recentSearchesOverlay = (
+    <RecentSearchList
+      active={searchActive && !searching}
+      onSelect={props.onSearchQueryChange}
+      surface="drawer"
+      contentInsetAdjustmentBehavior={
+        props.nativeChrome && NATIVE_LIQUID_GLASS_SUPPORTED ? "automatic" : "never"
+      }
+      contentContainerStyle={{
+        paddingTop: Platform.OS === "ios" && !props.nativeChrome ? topListInset : 6,
+        paddingBottom: Platform.OS === "ios" ? iosListPaddingBottom : androidListPaddingBottom,
+      }}
+    />
+  );
+
   if (props.nativeChrome) {
     return (
       <>
@@ -987,6 +1005,7 @@ function ThreadNavigationSidebarPane(
               trailingItemCount: nativeHeaderItems.length,
               onOpenEnvironments: props.onOpenEnvironmentSettings,
               fallbackTitleStyle: { fontSize: 18, fontWeight: "800" },
+              resolve: messages,
             }),
             headerSearchBarOptions: {
               ref: searchBarRef,
@@ -996,12 +1015,21 @@ function ThreadNavigationSidebarPane(
               obscureBackground: false,
               placeholder: gt({ context: "search field placeholder" })`Search`,
               placement: "stacked",
+              onFocus: () => setSearchActive(true),
+              onBlur: () => {
+                if (nativeSearchQueryRef.current.trim().length === 0) setSearchActive(false);
+              },
               onCancelButtonPress: () => {
+                rememberSearch(nativeSearchQueryRef.current);
+                nativeSearchQueryRef.current = "";
                 props.onSearchQueryChange("");
+                setSearchActive(false);
               },
               onChangeText: (event) => {
+                nativeSearchQueryRef.current = event.nativeEvent.text;
                 props.onSearchQueryChange(event.nativeEvent.text);
               },
+              onSearchButtonPress: () => rememberSearch(nativeSearchQueryRef.current),
             },
             unstable_headerRightItems: () => nativeHeaderItems,
           }}
@@ -1049,6 +1077,7 @@ function ThreadNavigationSidebarPane(
               />
             </GestureDetector>
           </SwipeableScrollGateProvider>
+          {recentSearchesOverlay}
           {projectNavigation}
           <ProjectNavigationEdge onOpen={() => setProjectNavigationMode("projects")} />
           <ThreadUndoNotice
@@ -1131,6 +1160,7 @@ function ThreadNavigationSidebarPane(
             </GestureDetector>
           </SwipeableScrollGateProvider>
         )}
+        {recentSearchesOverlay}
       </View>
 
       {Platform.OS === "android" ? (
@@ -1188,6 +1218,11 @@ function ThreadNavigationSidebarPane(
               autoCorrect={false}
               clearButtonMode="while-editing"
               onChangeText={props.onSearchQueryChange}
+              onFocus={() => setSearchActive(true)}
+              onBlur={() => {
+                if (props.searchQuery.trim().length === 0) setSearchActive(false);
+              }}
+              onSubmitEditing={() => rememberSearch(props.searchQuery)}
               placeholder={gt({ context: "search field placeholder" })`Search`}
               placeholderTextColorClassName="accent-placeholder"
               selectionColorClassName={undefined}

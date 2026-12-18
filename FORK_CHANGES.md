@@ -1,5 +1,41 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-18 (7a4b0dcbae)
+
+- Merged 1222 upstream commits. Recovery branch: `backup/pre-upstream-20261218`.
+- Upstream's lazy migration registry is adopted with fork ids. Upstream migrations 150 to 162 run as
+  fork ids 160 to 172; `LONG_MIGRATION_IDS` gains 163 and 171 and the macOS page prefetch uses fork
+  ids. Tests with hardcoded upstream ids were moved to fork ids, and `scripts/build-npm-launcher.ts`
+  reads the lazy entries. Source: `apps/server/src/persistence/Migrations.ts`.
+- Telemetry upstream added or changed is deleted again: agent feedback requests and `t3 feedback`,
+  Codex `/feedback` upload, `turnAnalytics`, git-command metrics, relay client tracing and
+  `traceLocalHandlerWork`, the OTLP log setting, the welcome-page telemetry notice, Axiom monitoring,
+  dashboards and deploy annotations in `infra/relay` and `infra/task-cache`, `@alchemy.run/axiom`,
+  `@distilled.cloud/axiom`, `expo-observe` and `expo-app-metrics`.
+- Upstream versions taken over fork ones: Claude history worker spawner (the same-account lookup
+  fallback stays in the worker script), Codex model list shows the latest model per tier (GPT-6.2
+  Astra, GPT-6.1 Sol and GPT-6 Astra move to legacy), Ctrl+Tab cycles threads in sidebar order, task
+  cache credentials in Cloudflare KV, upstream's inline recent searches replace the sidebar search
+  history dropdown, `client-runtime/src/authorization/index.ts`, accent foreground is pure white or
+  black (`themePalette.ts` now builds on `@t3tools/shared/themeColors`).
+- Upstream changes left out: compact-before-send and resume compaction (`IdleCompactionService` stays
+  removed), the sidebar environment filter (its UI was the deleted scope menu), `BranchToolbar`
+  `trailing`, `DiffPanel` hidden-panel caching and the Pierre file tree "Open in new tab".
+- Fork behavior re-applied on upstream refactors: Claude config folder per instance and the fork
+  fallbacks in `ClaudeAdapter.ts`, open PR links never settle (`ThreadSettlementService.ts`), storage
+  cleanup guards on upstream's two-pass sweep (`storageCleanup.ts`), peer route and app-relay fallback
+  with upstream's wake cursor (`PeerForwarding.ts`, `RemoteDelegation.ts`), workspace thread commands
+  (`threadCommands.ts`), save-on-background (`environmentShells.ts`), gateway-aware asset URLs
+  (`assetUrlMinter.ts`), the agents sheet communication button (`ThreadAgentsSheet.tsx`).
+- Tests: upstream replaced the mock-based client-runtime tests with stories. Fork cases were ported to
+  stories except the DPoP-paired phone shared-environment resolver case, which stubbed the
+  authorization service. Upstream's "reopens cached files with SWR" story is rewritten for the fork's
+  closed-tab cache drop.
+- Agent context budget re-measured: MCP tool list 85822 bytes.
+- Validation on the Mac mini: `vp run check` 0 errors, `vp run i18n:check` passes, `apps/server` tests
+  for changed files and migrations (258 passed), full `packages/client-runtime` suite (1870 passed),
+  `packages/ssh` and focused web logic tests pass.
+
 ## No telemetry, analytics or metrics, 2026-12-15
 
 The owner forbids any collection of metrics, telemetry, analytics, traces, crash reports or feedback

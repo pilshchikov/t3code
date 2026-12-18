@@ -54,9 +54,7 @@ const latestServerMigrationId = Effect.fn("latestServerMigrationId")(function* (
     new URL("../apps/server/src/persistence/Migrations.ts", import.meta.url),
   );
   const source = yield* fs.readFileString(registryPath);
-  const ids = [...source.matchAll(/^\s*\[(\d+), "\w+", Migration\w+\],/gm)].map((match) =>
-    Number(match[1]),
-  );
+  const ids = [...source.matchAll(/^ {2}\[\s*(\d+),\s*"\w+",/gm)].map((match) => Number(match[1]));
   if (ids.length === 0) return yield* Effect.die("No registered server migrations found.");
   return Math.max(...ids);
 });
