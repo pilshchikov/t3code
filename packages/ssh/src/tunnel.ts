@@ -1,4 +1,8 @@
-import { bundledRuntimeUploadScript, bundledRuntimeActivationScript } from "./bundledRuntime.ts";
+import {
+  bundledRuntimeActivationScript,
+  bundledRuntimeProbeScript,
+  bundledRuntimeUploadScript,
+} from "./bundledRuntime.ts";
 import {
   type BundledServerRuntime,
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
@@ -705,6 +709,12 @@ trap 'rmdir "$LIFECYCLE_LOCK"' EXIT
 T3_FORK_BUILD_ID=@@T3_FORK_BUILD_ID@@
 if [ -n "$T3_FORK_BUILD_ID" ]; then
   T3_BUNDLED_RUNNER="$HOME/.t3/runtime/forks/$T3_FORK_BUILD_ID/t3"
+  # Before this build is uploaded, an installed build can still find and check the running server.
+  if [ ! -x "$T3_BUNDLED_RUNNER" ]; then
+    for T3_CANDIDATE in "$HOME"/.t3/runtime/forks/*/t3; do
+      if [ -x "$T3_CANDIDATE" ] && [ -f "\${T3_CANDIDATE%/t3}/.bundle-sha256" ]; then T3_BUNDLED_RUNNER="$T3_CANDIDATE"; break; fi
+    done
+  fi
   T3_RUNNING_INFO="$("$T3_BUNDLED_RUNNER" __ssh-helper runtime-port "$DEFAULT_RUNTIME_FILE" 2>/dev/null || true)"
   if [ -n "$T3_RUNNING_INFO" ]; then
     T3_RUNNING_PID="\${T3_RUNNING_INFO%% *}"
@@ -2453,8 +2463,9 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
     key: string,
     target: DesktopSshEnvironmentTarget,
     asset: BundledSshRuntimeAsset,
+    reuseServingServer: boolean,
   ) {
-    const present = yield* runWithSshAuth({
+    const probe = yield* runWithSshAuth({
       key,
       target,
       operation: (authOptions) =>
@@ -2463,13 +2474,12 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
           remoteCommandArgs: [
             "sh",
             "-c",
-            shellSingleQuote(
-              `if [ "$(cat "$HOME/.t3/runtime/forks/${asset.metadata.buildId}/.bundle-sha256" 2>/dev/null)" = '${asset.metadata.sha256}' ]; then printf present; fi`,
-            ),
+            shellSingleQuote(bundledRuntimeProbeScript(asset.metadata)),
           ],
         }),
     });
-    if (present.stdout === "present") return;
+    const state = getLastNonEmptyOutputLine(probe.stdout);
+    if (state === "present" || (reuseServingServer && state === "serving")) return;
     yield* runWithSshAuth({
       key,
       target,
@@ -2482,7 +2492,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
             shellSingleQuote(bundledRuntimeUploadScript(asset.metadata)),
           ],
           stdinFile: asset.archivePath,
-          timeoutMs: 300_000,
+          timeoutMs: 1_800_000,
         }),
     });
   });
@@ -2510,7 +2520,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
     return yield* withTargetLock(
       key,
       Effect.gen(function* () {
-        yield* uploadBundledRuntime(key, resolvedTarget, asset);
+        yield* uploadBundledRuntime(key, resolvedTarget, asset, false);
         const stateKey = yield* remoteStateKey(resolvedTarget);
         yield* runWithSshAuth({
           key,
@@ -2590,7 +2600,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
           });
           const expectedPlatform = `Darwin ${bundled.metadata.arch === "arm64" ? "arm64" : "x86_64"}`;
           if (getLastNonEmptyOutputLine(platform.stdout) === expectedPlatform) {
-            yield* uploadBundledRuntime(key, resolvedTarget, bundled);
+            yield* uploadBundledRuntime(key, resolvedTarget, bundled, true);
           } else {
             // Preserve connection support for hosts outside this app's bundled platform.
             bundled = null;

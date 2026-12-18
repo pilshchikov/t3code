@@ -2,6 +2,22 @@ import type { BundledServerRuntime } from "@t3tools/contracts";
 
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
+// Prints "present" when this build is installed, else "serving" when an installed build reports a
+// ready server, so a reconnect can reuse that server without waiting for the upload.
+export function bundledRuntimeProbeScript(runtime: BundledServerRuntime): string {
+  return `if [ "$(cat "$HOME/.t3/runtime/forks/${runtime.buildId}/.bundle-sha256" 2>/dev/null)" = ${quote(runtime.sha256)} ]; then printf present; exit 0; fi
+for R in "$HOME"/.t3/runtime/forks/*/t3; do
+  [ -x "$R" ] && [ -f "\${R%/t3}/.bundle-sha256" ] || continue
+  I="$("$R" __ssh-helper runtime-port "$HOME/.t3/userdata/server-runtime.json" 2>/dev/null)" || exit 0
+  P="\${I#* }"
+  H=127.0.0.1
+  case "$P" in *" "*) H="\${P#* }"; P="\${P%% *}" ;; esac
+  "$R" __ssh-helper wait-ready "$P" 5000 2000 "$H" >/dev/null 2>&1 && printf serving
+  exit 0
+done
+`;
+}
+
 export function bundledRuntimeUploadScript(runtime: BundledServerRuntime): string {
   return `set -eu
 umask 077

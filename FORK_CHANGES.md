@@ -1474,6 +1474,12 @@ merge must delete anything new of this kind again (upstream keeps touching `ws.t
   pass it to `wait-ready` and report `remoteHost` for `::1`. Before this, every reconnect to a running
   bundled server failed with "The existing server is still running". The fake runner in
   `bundledRuntime.test.ts` now prints the host and rejects a non-numeric port.
+- 2026-12-18: a reconnect no longer waits for the app's server build to upload when an installed build
+  reports a ready server (`bundledRuntimeProbeScript`). The launch check falls back to any installed
+  build to find and check that server, so it reconnects at once; the update action still uploads first.
+  Before this, every app update kept the remote disconnected for the whole 160 MB upload (about 3
+  minutes over Tailscale) and a 5-minute upload timeout could fail the connection. The upload timeout
+  is now 30 minutes.
 
 ## Upstream integration — 2026-10-22 (f05599504a)
 

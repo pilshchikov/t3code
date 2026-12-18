@@ -7,7 +7,11 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { describe, expect, it } from "vite-plus/test";
-import { bundledRuntimeActivationScript, bundledRuntimeUploadScript } from "./bundledRuntime.ts";
+import {
+  bundledRuntimeActivationScript,
+  bundledRuntimeProbeScript,
+  bundledRuntimeUploadScript,
+} from "./bundledRuntime.ts";
 import { buildRemoteLaunchScript } from "./tunnel.ts";
 
 const runtime = {
@@ -63,7 +67,7 @@ if (args[0] === '__ssh-helper' && args[1] === 'runtime-port') {
 }
 if (args[0] === '__ssh-helper' && args[1] === 'wait-ready') {
  if (!/^[0-9]+$/.test(args[2])) process.exit(1);
- if (args[3] === '30000') process.exit(0);
+ if (args[3] === '30000' || args[3] === '5000') process.exit(0);
  const ready = () => { try { const r = JSON.parse(fs.readFileSync(base + '/userdata/server-runtime.json')); return r.buildId === '${runtime.buildId}'; } catch { return false; } };
  const finish = () => process.exit(fs.existsSync(base + '/fail-trial') ? 1 : 0);
  if (ready()) finish();
@@ -165,6 +169,24 @@ describe("bundled SSH runtime", () => {
     expect(result.stdout.trim()).toBe('{"remotePort":4173,"serverKind":"managed"}');
     expect(await NodeFSP.readFile(NodePath.join(f.state, "pid"), "utf8")).toBe(pid);
     expect(await NodeFSP.readFile(NodePath.join(f.state, "run-t3.sh"), "utf8")).toBe(runner);
+  });
+  it("reconnects to a healthy server before the app's own build is uploaded", async () => {
+    await using f = await fixture();
+    const result = await run(
+      "set -- test\n" +
+        buildRemoteLaunchScript({ archiveVersion: runtime.version, forkBuildId: "c".repeat(64) }),
+      f.home,
+    );
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout.trim()).toBe('{"remotePort":4173,"serverKind":"managed"}');
+  });
+  it("lets a reconnect skip the upload only while an installed build serves", async () => {
+    await using f = await fixture();
+    const missing = { ...runtime, buildId: "c".repeat(64) };
+    expect((await run(bundledRuntimeProbeScript(runtime), f.home)).stdout).toBe("present");
+    expect((await run(bundledRuntimeProbeScript(missing), f.home)).stdout).toBe("serving");
+    await f.stopServer();
+    expect((await run(bundledRuntimeProbeScript(missing), f.home)).stdout).toBe("");
   });
   it("refuses another environment before touching its managed server", async () => {
     await using f = await fixture();
