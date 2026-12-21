@@ -1,10 +1,12 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { joinHostPath } from "./filePath";
 import { isMarkdownPreviewFile } from "./filePreviewMode";
 import { useFileDownload } from "./useFileDownload";
 import type { EnvironmentId, ProjectEntry } from "@t3tools/contracts";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
+import { resolveEventKeys } from "@t3tools/shared/keybindingMatching";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon, Trash2Icon, XIcon } from "lucide-react";
 import {
@@ -189,7 +191,7 @@ export default function FileBrowserPanel({
   environmentId,
   cwd,
   projectName,
-  selectedPath,
+  selectedPath: requestedPath,
   selectedPathRevealId,
   onOpenFile,
   onOpenFilePreview,
@@ -198,8 +200,10 @@ export default function FileBrowserPanel({
   hostFolder = false,
   answersPanelFind = false,
 }: FileBrowserPanelProps) {
-  const panelPath = (relativePath: string) =>
-    hostFolder ? joinHostPath(cwd, relativePath) : relativePath;
+  const selectedPath =
+    requestedPath && !hostFolder ? projectEntryPath(requestedPath) : requestedPath;
+  const hostEntryPath = (path: string) => joinHostPath(cwd, path);
+  const panelPath = hostFolder ? hostEntryPath : projectPanelPath;
   const gt = useGT();
   const messages = useMessages();
   const { resolvedTheme } = useTheme();
@@ -352,7 +356,10 @@ export default function FileBrowserPanel({
       let bytes = 0;
       const snapshot: { relativePath: string; contents: string }[] = [];
       for (const relativePath of paths) {
-        const result = await readFileOnce({ environmentId, input: { cwd, relativePath } });
+        const result = await readFileOnce({
+          environmentId,
+          input: { cwd, relativePath: projectPanelPath(relativePath) },
+        });
         // A binary or over-long file comes back truncated or not at all; either way what we hold is
         // not the file, so there is nothing honest to put back.
         if (result._tag === "Failure" || result.value.truncated) return null;
@@ -482,7 +489,7 @@ export default function FileBrowserPanel({
       const mention = serializeComposerFileLink(
         hostFolder ? joinHostPath(cwd, relativePath) : relativePath,
       );
-      const absolutePath = resolvePathLinkTarget(relativePath, cwd);
+      const absolutePath = resolvePathLinkTarget(projectPanelPath(relativePath), cwd);
       // Folders share the environment open/reveal actions, but cannot become composer mentions.
       const isFile = filePaths.has(relativePath);
       const fileTarget = {
@@ -522,11 +529,13 @@ export default function FileBrowserPanel({
         return;
       }
       if (clicked === "open-preview") {
-        onOpenFilePreview?.(hostFolder ? joinHostPath(cwd, relativePath) : relativePath);
+        onOpenFilePreview?.(
+          hostFolder ? joinHostPath(cwd, relativePath) : projectPanelPath(relativePath),
+        );
         return;
       }
       if (clicked === "download") {
-        downloadFile?.(cwd, relativePath);
+        downloadFile?.(cwd, projectPanelPath(relativePath));
         return;
       }
       if (clicked === "copy-mention") {
@@ -605,7 +614,7 @@ export default function FileBrowserPanel({
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
       if (event.defaultPrevented) return;
       const isModPressed = isMacPlatform(navigator.platform) ? event.metaKey : event.ctrlKey;
-      if (isModPressed && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "f") {
+      if (isModPressed && !event.altKey && !event.shiftKey && resolveEventKeys(event).has("f")) {
         event.preventDefault();
         focusSearch();
         return;
@@ -627,7 +636,7 @@ export default function FileBrowserPanel({
         return;
       }
       if (
-        event.key.toLowerCase() === "z" &&
+        resolveEventKeys(event).has("z") &&
         (event.metaKey || event.ctrlKey) &&
         !event.shiftKey &&
         !event.altKey &&
@@ -774,7 +783,7 @@ export default function FileBrowserPanel({
           selectedPaths={selectedPaths}
           resolvedTheme={resolvedTheme}
           onOpenFile={(path) => onOpenFile(panelPath(path))}
-          mentionPath={panelPath}
+          {...(hostFolder ? { mentionPath: hostEntryPath } : {})}
           onSelectionChange={setSelectedPaths}
           onDeleteSelected={deleteSelectedFiles}
           onDeleteEntry={(path) => deletePaths([path])}

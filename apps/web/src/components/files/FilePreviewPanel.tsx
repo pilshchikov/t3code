@@ -23,11 +23,12 @@ import {
   Table2Icon,
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
+import { shortcutLabelForCommand } from "~/keybindings";
 import { type MessageResolver } from "~/i18n/messages";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { Spinner } from "~/components/ui/spinner";
-import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
+import diffThemeCss from "~/lib/diffTheme.css?inline";
 import {
   type AssetResource,
   AuthPreviewOperateScope,
@@ -262,7 +263,7 @@ const RENDER_MARKDOWN_STORAGE_KEY = "t3code.renderMarkdown";
 const RENDER_BROWSER_FILE_STORAGE_KEY = "t3code.renderBrowserFile";
 const FILE_LINK_REVEAL_ATTRIBUTE = "data-file-link-reveal";
 const FILE_LINK_REVEAL_UNSAFE_CSS = `
-${DIFF_SURFACE_THEME_UNSAFE_CSS}
+${diffThemeCss}
 
 diffs-container {
 --diffs-bg: var(--code-background, var(--background)) !important;
@@ -2888,7 +2889,10 @@ function FilePreviewPanelContent({
             remoteOpenState.mode !== "local-exec") ? (
             <OpenInPicker
               environmentId={environmentId}
-              keybindings={keybindings}
+              openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+                keybindings,
+                "editor.openFavorite",
+              )}
               availableEditors={availableEditors}
               enableShortcut={openInShortcutEnabled}
               openInCwd={absolutePath}

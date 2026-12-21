@@ -31,7 +31,6 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
 
 interface BranchToolbarEnvironmentSelectorProps {
-  compact?: boolean;
   autoEnvironmentLabel?: string | undefined;
   onAutoEnvironment?: (() => void) | undefined;
   envLocked: boolean;
@@ -52,7 +51,6 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   envLocked,
   environmentId,
   availableEnvironments,
-  compact: _compact,
   onEnvironmentChange,
   onAddToMachine,
 }: BranchToolbarEnvironmentSelectorProps) {

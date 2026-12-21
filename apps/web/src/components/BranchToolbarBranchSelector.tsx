@@ -3,6 +3,7 @@ import { contextMenuSourceOf } from "../contextMenuSource";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { useRightPanelStore } from "../rightPanelStore";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { resolveCheckoutBranch } from "@t3tools/client-runtime/checkout-branch";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -19,12 +20,9 @@ import {
 import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import {
-  useCallback,
-  useDeferredValue,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
-  useMemo,
   useOptimistic,
   useRef,
   useState,
@@ -96,7 +94,6 @@ export interface BranchToolbarBranchSelectorHandle {
 }
 
 interface BranchToolbarBranchSelectorProps {
-  compact?: boolean;
   forceNewWorktree?: boolean;
   ref?: Ref<BranchToolbarBranchSelectorHandle>;
   className?: string;
@@ -105,7 +102,6 @@ interface BranchToolbarBranchSelectorProps {
   threadId: ThreadId;
   draftId?: DraftId;
   envLocked: boolean;
-  allowWorkspaceModeChange?: boolean;
   effectiveEnvModeOverride?: "local" | "worktree";
   activeThreadBranchOverride?: string | null;
   onActiveThreadBranchOverrideChange?: (refName: string | null) => void;
@@ -113,8 +109,6 @@ interface BranchToolbarBranchSelectorProps {
   onStartFromOriginChange: (startFromOrigin: boolean) => void;
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest?: () => void;
-  /** When set, inspect and switch this project directory independently of the thread checkout. */
-  workspaceRootOverride?: string;
   composerTarget?: ComposerThreadTarget | undefined;
 }
 
@@ -138,7 +132,6 @@ export function BranchToolbarBranchSelector({
   threadId,
   draftId,
   envLocked,
-  allowWorkspaceModeChange = false,
   effectiveEnvModeOverride,
   activeThreadBranchOverride,
   onActiveThreadBranchOverrideChange,
@@ -146,14 +139,11 @@ export function BranchToolbarBranchSelector({
   onStartFromOriginChange,
   onCheckoutPullRequestRequest,
   onComposerFocusRequest,
-  workspaceRootOverride,
   composerTarget,
 }: BranchToolbarBranchSelectorProps) {
   const gt = useGT();
   const messages = useMessages();
   const composerFloatingLayerProps = useComposerMenuProps();
-  const selectWorkspace = useAtomCommand(threadEnvironment.workspaceSelect);
-  const createWorkspace = useAtomCommand(threadEnvironment.workspaceCreate);
   const canWriteSourceControl = useEnvironmentScope(environmentId, AuthSourceControlWriteScope);
   const canOperateThread = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const updateThreadMetadata = useAtomCommand(
@@ -175,11 +165,10 @@ export function BranchToolbarBranchSelector({
   const createRefMutation = useAtomCommand(vcsEnvironment.createRef, {
     reportFailure: false,
   });
-  const threadRef = useMemo(
-    () => scopeThreadRef(environmentId, threadId),
-    [environmentId, threadId],
-  );
+  const threadRef = scopeThreadRef(environmentId, threadId);
   const serverThread = useQuietThreadShell(threadRef);
+  const serverSession = serverThread?.runtime ?? null;
+  const primaryWorkspaceLocked = threadHasWorkspaceBoundWork(serverThread?.source);
   const draftThread = useComposerDraftStore((store) =>
     draftId ? store.getDraftSession(draftId) : store.getDraftThreadByRef(threadRef),
   );
@@ -191,142 +180,102 @@ export function BranchToolbarBranchSelector({
       ? scopeProjectRef(draftThread.environmentId, draftThread.projectId)
       : null;
   const activeProject = useProject(activeProjectRef);
-  const primaryWorkspaceLocked =
-    (workspaceRootOverride === undefined ||
-      workspaceRootOverride === activeProject?.workspaceRoot) &&
-    threadHasWorkspaceBoundWork(serverThread?.source);
 
   const activeThreadId = serverThread?.id ?? (draftThread ? threadId : undefined);
-  const isIndependentWorkspace = workspaceRootOverride !== undefined;
-  const independentSelection = serverThread?.workspaceSelections?.find(
-    (selection) => selection.workspaceRoot === workspaceRootOverride,
-  );
-  const activeThreadBranch = isIndependentWorkspace
-    ? (independentSelection?.branch ?? null)
-    : activeThreadBranchOverride !== undefined
+  const activeThreadBranch =
+    activeThreadBranchOverride !== undefined
       ? activeThreadBranchOverride
       : (serverThread?.branch ?? draftThread?.branch ?? null);
-  const activeWorktreePath = isIndependentWorkspace
-    ? (independentSelection?.cwd ?? null)
-    : forceNewWorktree
-      ? null
-      : serverThread
-        ? serverThread.worktreePath
-        : (draftThread?.worktreePath ?? null);
-  const activeProjectCwd = workspaceRootOverride ?? activeProject?.workspaceRoot ?? null;
+  const activeWorktreePath = forceNewWorktree
+    ? null
+    : serverThread
+      ? serverThread.worktreePath
+      : (draftThread?.worktreePath ?? null);
+  const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const branchCwd = activeWorktreePath ?? activeProjectCwd;
   const hasServerThread = serverThread !== null;
   const canUpdateThreadBranch = !hasServerThread || canOperateThread;
   const canChangeThreadBranch = canWriteSourceControl && canUpdateThreadBranch;
   const effectiveEnvMode =
-    (forceNewWorktree ? "worktree" : effectiveEnvModeOverride) ??
+    effectiveEnvModeOverride ??
     resolveEffectiveEnvMode({
       activeWorktreePath,
       hasServerThread,
       draftThreadEnvMode: draftThread?.envMode,
     });
 
-  const readLatestThreadState = useCallback(
-    () =>
-      readThreadShell(threadRef) ??
-      serverThread ?? { runtime: null, worktreePath: activeWorktreePath },
-    [activeWorktreePath, serverThread, threadRef],
-  );
+  const readLatestThreadState = () =>
+    readThreadShell(threadRef) ??
+    serverThread ?? { runtime: null, worktreePath: activeWorktreePath };
 
-  const setThreadBranch = useCallback(
-    (
-      branch: string | null,
-      worktreePath: string | null,
-      automatic = false,
-      onMetadataFailure?: () => void,
-      remoteBase = false,
-    ) => {
-      if (
-        !activeThreadId ||
-        !activeProject ||
-        (hasServerThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
-      )
-        return false;
-      if (isIndependentWorkspace) return false;
-      if (primaryWorkspaceLocked && worktreePath !== activeWorktreePath) return false;
-      const latest = readLatestThreadState();
-      if (automatic && (latest.runtime || latest.worktreePath)) return false;
-      // The server checks workspace liveness before committing metadata and detaching, so
-      // the client never stops the session itself.
-      if (
-        isWorktreeChangeBlocked({
-          runtime: latest.runtime,
-          currentWorktreePath: latest.worktreePath,
-          nextWorktreePath: worktreePath,
-        })
-      ) {
-        toastManager.add(
-          stackedThreadToast({ type: "warning", title: messages(WORKTREE_CHANGE_BLOCKED_MESSAGE) }),
-        );
-        return false;
-      }
-      if (hasServerThread) {
-        void (automatic ? updateEmptyThreadMetadata : updateThreadMetadata)({
-          environmentId,
-          input: {
-            threadId: activeThreadId,
-            branch,
-            worktreePath,
-            ...(automatic ? { expectedEmpty: true } : {}),
-          },
-        }).then((result) => {
-          if (result._tag !== "Success") onMetadataFailure?.();
-        });
-      }
-      if (hasServerThread) {
-        onActiveThreadBranchOverrideChange?.(branch);
-        return true;
-      }
-      const nextDraftEnvMode = resolveDraftEnvModeAfterBranchChange({
+  const setThreadBranch = (
+    branch: string | null,
+    worktreePath: string | null,
+    automatic = false,
+    onMetadataFailure?: () => void,
+    remoteBase = false,
+  ) => {
+    if (
+      !activeThreadId ||
+      !activeProject ||
+      (hasServerThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+    )
+      return false;
+    if (primaryWorkspaceLocked && worktreePath !== activeWorktreePath) return false;
+    const latest = readLatestThreadState();
+    if (automatic && (latest.runtime || latest.worktreePath)) return false;
+    if (
+      isWorktreeChangeBlocked({
+        runtime: latest.runtime,
+        currentWorktreePath: latest.worktreePath,
         nextWorktreePath: worktreePath,
-        currentWorktreePath: activeWorktreePath,
-        effectiveEnvMode,
+      })
+    ) {
+      toastManager.add(
+        stackedThreadToast({ type: "warning", title: messages(WORKTREE_CHANGE_BLOCKED_MESSAGE) }),
+      );
+      return false;
+    }
+    if (hasServerThread) {
+      void (automatic ? updateEmptyThreadMetadata : updateThreadMetadata)({
+        environmentId,
+        input: {
+          threadId: activeThreadId,
+          branch,
+          worktreePath,
+          ...(automatic ? { expectedEmpty: true } : {}),
+        },
+      }).then((result) => {
+        if (result._tag !== "Success") onMetadataFailure?.();
       });
-      setDraftThreadContext(draftId ?? threadRef, {
-        branch,
-        worktreePath,
-        envMode: nextDraftEnvMode,
-        environmentSelection: resolveEnvironmentSelectionAfterBranchChange({
-          automatic,
-          remoteBase,
-          current: draftThread?.environmentSelection,
-        }),
-        projectRef: scopeProjectRef(environmentId, activeProject.id),
-      });
+    }
+    if (hasServerThread) {
+      onActiveThreadBranchOverrideChange?.(branch);
       return true;
-    },
-    [
-      activeThreadId,
-      activeProject,
-      primaryWorkspaceLocked,
-      activeWorktreePath,
-      hasServerThread,
-      onActiveThreadBranchOverrideChange,
-      readLatestThreadState,
-      setDraftThreadContext,
-      draftId,
-      threadRef,
-      environmentId,
+    }
+    const nextDraftEnvMode = resolveDraftEnvModeAfterBranchChange({
+      nextWorktreePath: worktreePath,
+      currentWorktreePath: activeWorktreePath,
       effectiveEnvMode,
-      draftThread?.environmentSelection,
-      updateEmptyThreadMetadata,
-      updateThreadMetadata,
-      isIndependentWorkspace,
-      messages,
-    ],
-  );
+    });
+    setDraftThreadContext(draftId ?? threadRef, {
+      branch,
+      worktreePath,
+      envMode: nextDraftEnvMode,
+      environmentSelection: resolveEnvironmentSelectionAfterBranchChange({
+        automatic,
+        remoteBase,
+        current: draftThread?.environmentSelection,
+      }),
+      projectRef: scopeProjectRef(environmentId, activeProject.id),
+    });
+    return true;
+  };
 
   const [isBranchMenuOpen, setIsBranchMenuOpen] = useState(false);
   const [branchQuery, setBranchQuery] = useState("");
-  // A started thread's server is creating its worktree and records the branch
-  // itself; defaulting it here would reset the thread to the base checkout and
-  // detach the agent that just started.
-  const threadStarted = serverThread?.latestRun != null;
+  // The server sets started threads' branches; defaulting here would detach the agent from its worktree.
+  const threadStarted = serverSession !== null;
   const needsDefaultWorktreeBaseBranch =
     !threadStarted && effectiveEnvMode === "worktree" && !activeWorktreePath && !activeThreadBranch;
   const shouldLoadBranches = isBranchMenuOpen || needsDefaultWorktreeBaseBranch;
@@ -339,7 +288,6 @@ export function BranchToolbarBranchSelector({
           input: { cwd: branchCwd },
         }),
   );
-  const deferredBranchQuery = useDeferredValue(branchQuery);
   const projectStatusQuery = useEnvironmentQuery(
     activeProjectCwd !== null && (isBranchMenuOpen || activeProjectCwd === branchCwd)
       ? vcsEnvironment.status({ environmentId, input: { cwd: activeProjectCwd } })
@@ -347,51 +295,26 @@ export function BranchToolbarBranchSelector({
   );
   const activeProjectCheckoutRoot = projectStatusQuery.data?.workingTree.rootPath;
   const trimmedBranchQuery = trimAsciiWhitespace(branchQuery);
-  const deferredTrimmedBranchQuery = trimAsciiWhitespace(deferredBranchQuery);
   const branchRefState = usePaginatedBranches(
     {
       environmentId,
       cwd: shouldLoadBranches ? branchCwd : null,
       // Substring search needs sanitized names to detect new-branch collisions; refs cannot contain ASCII
       // spaces.
-      query: sanitizeNewRefName(deferredTrimmedBranchQuery),
+      query: sanitizeNewRefName(trimmedBranchQuery),
     },
     messages,
   );
   const refs = branchRefState.refs;
-  const hasNextPage =
-    branchRefState.data?.nextCursor !== null && branchRefState.data?.nextCursor !== undefined;
-  const isFetchingNextPage = branchRefState.isFetchingNextPage;
-  const isInitialBranchesLoadPending = branchRefState.isPending && branchRefState.data === null;
-  const currentGitBranch = branchStatusQuery.data?.isRepo
-    ? branchStatusQuery.data.refName
-    : refs.find((refName) => refName.current)?.name;
-  const sourceControlPresentation = useMemo(
-    () => getSourceControlPresentation(branchStatusQuery.data?.sourceControlProvider),
-    [branchStatusQuery.data?.sourceControlProvider],
-  );
-  const SourceControlIcon = sourceControlPresentation.Icon;
-  const canonicalActiveBranch = resolveBranchToolbarValue({
-    envMode: effectiveEnvMode,
-    activeWorktreePath,
-    activeThreadBranch,
-    currentGitBranch,
-  });
-  const branchByName = useMemo(
-    () => new Map(refs.map((refName) => [refName.name, refName] as const)),
-    [refs],
-  );
-  const normalizedDeferredBranchQuery = deferredTrimmedBranchQuery.toLowerCase();
+  const branchByName = new Map(refs.map((refName) => [refName.name, refName] as const));
+  const normalizedBranchQuery = trimmedBranchQuery.toLowerCase();
   const prReference = parsePullRequestReference(trimmedBranchQuery);
   const isSelectingWorktreeBase =
-    !isIndependentWorkspace &&
-    effectiveEnvMode === "worktree" &&
-    !activeWorktreePath &&
-    (!envLocked || allowWorkspaceModeChange);
+    effectiveEnvMode === "worktree" && !envLocked && !activeWorktreePath;
   const isWorktreeChangeBlockedForRef = (refName: VcsRef) =>
     activeProjectCwd !== null &&
     isWorktreeChangeBlocked({
-      runtime: serverThread?.runtime ?? null,
+      runtime: serverSession,
       currentWorktreePath: serverThread ? serverThread.worktreePath : activeWorktreePath,
       nextWorktreePath: isSelectingWorktreeBase
         ? null
@@ -420,16 +343,34 @@ export function BranchToolbarBranchSelector({
     ...(pickerCreateBranchItemValue ? [pickerCreateBranchItemValue] : []),
   ];
   const filteredBranchPickerItems =
-    normalizedDeferredBranchQuery.length === 0
+    normalizedBranchQuery.length === 0
       ? branchPickerItems
       : branchPickerItems.filter((itemValue) =>
           shouldIncludeBranchPickerItem({
             itemValue,
-            normalizedQuery: normalizedDeferredBranchQuery,
+            normalizedQuery: normalizedBranchQuery,
             createBranchItemValue: pickerCreateBranchItemValue,
             checkoutPullRequestItemValue,
           }),
         );
+  const hasNextPage =
+    branchRefState.data?.nextCursor !== null && branchRefState.data?.nextCursor !== undefined;
+  const isFetchingNextPage = branchRefState.isFetchingNextPage;
+  const isInitialBranchesLoadPending = branchRefState.isPending && branchRefState.data === null;
+  const currentGitBranch = resolveCheckoutBranch(
+    branchStatusQuery.data,
+    refs.find((refName) => refName.current)?.name ?? activeThreadBranch,
+  );
+  const sourceControlPresentation = getSourceControlPresentation(
+    branchStatusQuery.data?.sourceControlProvider,
+  );
+  const SourceControlIcon = sourceControlPresentation.Icon;
+  const canonicalActiveBranch = resolveBranchToolbarValue({
+    envMode: effectiveEnvMode,
+    activeWorktreePath,
+    activeThreadBranch,
+    currentGitBranch,
+  });
   const [branchHold, setBranchHold] = useState<BranchHold | null>(null);
   const branchHoldCurrent =
     branchHold !== null &&
@@ -475,19 +416,15 @@ export function BranchToolbarBranchSelector({
         : null;
   const [isBranchActionPending, startBranchActionTransition] = useTransition();
   const totalBranchCount = branchRefState.data?.totalCount ?? 0;
-  const branchStatusText = branchRefState.isLoadingFirstPage
-    ? gt`Loading refs...`
-    : isFetchingNextPage
-      ? gt`Loading more refs...`
-      : hasNextPage
-        ? gt`${plural(
-            { total: totalBranchCount },
-            {
-              one: part`Showing ${{ shown: refs.length }} of ${{ total: totalBranchCount }} refs`,
-              other: part`Showing ${{ shown: refs.length }} of ${{ total: totalBranchCount }} refs`,
-            },
-          )}`
-        : null;
+  const branchStatusText = hasNextPage
+    ? gt`${plural(
+        { total: totalBranchCount },
+        {
+          one: part`Showing ${{ shown: refs.length }} of ${{ total: totalBranchCount }} refs`,
+          other: part`Showing ${{ shown: refs.length }} of ${{ total: totalBranchCount }} refs`,
+        },
+      )}`
+    : null;
 
   const copyBranchName = (branchName: string) => {
     void writeTextToClipboard(branchName, {
@@ -592,19 +529,6 @@ export function BranchToolbarBranchSelector({
       primaryWorkspaceLocked
     )
       return;
-
-    if (isIndependentWorkspace && hasServerThread) {
-      beginBranchPick();
-      handleOpenChange(false);
-      runBranchAction(async () => {
-        const result = await selectWorkspace({
-          environmentId,
-          input: { threadId, workspaceRoot: workspaceRootOverride!, branch: listedRef.name },
-        });
-        if (result._tag === "Success") setOptimisticBranch(result.value.branch);
-      });
-      return;
-    }
     const isCurrentPick = beginBranchPick();
     const projectCheckoutRoot = activeProjectCheckoutRoot;
     const projectRefName = projectStatusQuery.data?.refName ?? null;
@@ -733,22 +657,6 @@ export function BranchToolbarBranchSelector({
     handleOpenChange(false);
     onComposerFocusRequest?.();
 
-    if (isIndependentWorkspace && hasServerThread) {
-      runBranchAction(async () => {
-        const result = await createWorkspace({
-          environmentId,
-          input: {
-            threadId,
-            workspaceRoot: workspaceRootOverride!,
-            mode: "worktree",
-            branch: name,
-          },
-        });
-        if (result._tag === "Success") setOptimisticBranch(result.value.branch);
-      });
-      return;
-    }
-
     runBranchAction(async () => {
       const previousBranch = resolvedActiveBranch;
       setOptimisticBranch(name);
@@ -830,7 +738,7 @@ export function BranchToolbarBranchSelector({
     refreshRefsMissingStatusBranch(statusBranch);
   }, [statusBranch]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- initializes the base branch only before a thread has started
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- writes a default base branch to the server thread or draft once branches load for a new worktree thread
   useEffect(() => {
     if (
       threadStarted ||
@@ -869,24 +777,12 @@ export function BranchToolbarBranchSelector({
     ref,
     () => ({
       open: () => {
-        if (
-          isInitialBranchesLoadPending ||
-          isBranchActionPending ||
-          isBranchMenuOpen ||
-          primaryWorkspaceLocked
-        )
-          return;
+        if (isInitialBranchesLoadPending || isBranchActionPending || isBranchMenuOpen) return;
         closeOpenPopups();
         handleOpenChange(true);
       },
     }),
-    [
-      handleOpenChange,
-      isBranchActionPending,
-      isBranchMenuOpen,
-      isInitialBranchesLoadPending,
-      primaryWorkspaceLocked,
-    ],
+    [handleOpenChange, isBranchActionPending, isBranchMenuOpen, isInitialBranchesLoadPending],
   );
 
   const triggerLabel = resolveBranchTriggerLabel(

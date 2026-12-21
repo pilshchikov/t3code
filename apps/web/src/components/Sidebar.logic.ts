@@ -1,6 +1,5 @@
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { resolveThreadWorkPhase } from "@t3tools/client-runtime/state/thread-execution";
-import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
   resolveThreadConnectionStatus,
@@ -521,7 +520,7 @@ export function sidebarThreadKeyAtY(list: HTMLElement, y: number): string | null
 
 export function resolveSidebarReorderableThreadKeys(input: {
   readonly threads: ReadonlyArray<Pick<SidebarThreadSummary, "environmentId" | "id">>;
-  readonly serverConfigs: ReadonlyMap<EnvironmentId, Pick<EnvironmentServerConfig, "environment">>;
+  readonly serverConfigs: Pick<ReadonlySet<EnvironmentId>, "has">;
   readonly connectedEnvironmentIds: readonly EnvironmentId[];
 }) {
   const connectedEnvironmentIds = new Set(input.connectedEnvironmentIds);

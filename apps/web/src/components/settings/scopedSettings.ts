@@ -15,6 +15,7 @@ import {
   type ServerSettingsPatch,
 } from "@t3tools/contracts";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
+import { isSettingsConfigPending } from "@t3tools/client-runtime/state/shared-settings";
 import { resolveServerBackgroundActivitySettings } from "@t3tools/shared/backgroundActivitySettings";
 import {
   clearProjectSettingsOverrides,
@@ -149,7 +150,8 @@ export function selectScopedSettingsEnvironments<T extends ScopedSettingsEnviron
     connectedEnvironments.find((candidate) => candidate.environmentId === primaryEnvironmentId) ??
     connectedEnvironments[0] ??
     null;
-  return { environments, connectedEnvironments, environment };
+  const configPending = isSettingsConfigPending(environments);
+  return { environments, connectedEnvironments, environment, configPending };
 }
 
 export interface ScopedSettingsTarget {

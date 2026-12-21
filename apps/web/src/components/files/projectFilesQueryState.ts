@@ -501,13 +501,18 @@ export function useProjectFileQuery(
   const optimisticResult = useAtomValue(
     optimisticFileAtom(environmentId, cwd, relativePath ?? EMPTY_PROJECT_FILE_PATH),
   );
-  const optimisticFile = relativePath === null ? null : optimisticResult;
   const cause = failureCause(result);
-  const readError = isProjectReadFileError(cause)
-    ? cause
-    : isMissing && !optimisticFile && relativePath !== null
+  const failedRead = isProjectReadFileError(cause) ? cause : null;
+  // A saved overlay must not mask a failed reread; an unsaved draft still shows.
+  const optimisticFile =
+    relativePath === null || (failedRead !== null && optimisticResult?.saved)
+      ? null
+      : optimisticResult;
+  const readError =
+    failedRead ??
+    (isMissing && !optimisticFile && relativePath !== null
       ? new ProjectReadFileError({ cwd, relativePath, failure: "path_not_found" })
-      : null;
+      : null);
   const data = canReadFiles
     ? (optimisticFile?.data ?? (isMissing || result._tag === "Failure" ? null : readData))
     : null;

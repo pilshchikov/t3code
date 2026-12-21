@@ -123,20 +123,6 @@ export function resolveEnvModeLabel(mode: EnvMode, resolve: MessageResolver = mS
   return mode === "worktree" ? resolve(msg("New worktree")) : resolve(msg("Current checkout"));
 }
 
-/** Only a real pointer/keyboard choice may move a started thread to another workspace. */
-export function isExplicitWorkspaceModeSelectionReason(reason: string): boolean {
-  return reason === "item-press" || reason === "list-navigation";
-}
-
-export function resolveCurrentCheckoutWorkspaceMetadata(
-  currentCheckoutBranch: string | null | undefined,
-): { readonly worktreePath: null; readonly branch?: string } {
-  return {
-    worktreePath: null,
-    ...(currentCheckoutBranch ? { branch: currentCheckoutBranch } : {}),
-  };
-}
-
 export const WORKTREE_SUBMODULES_LABELS: Record<WorktreeSubmodules, string> = {
   recursive: msg("Recursive"),
   "top-level": msg("Top level only"),
@@ -259,14 +245,14 @@ export function resolveBranchToolbarValue(input: {
   envMode: EnvMode;
   activeWorktreePath: string | null;
   activeThreadBranch: string | null;
-  /** `null` when the checkout has a detached HEAD, `undefined` until its status is known. */
-  currentGitBranch: string | null | undefined;
+  /** From `resolveCheckoutBranch`: `null` when the checkout has a detached HEAD. */
+  currentGitBranch: string | null;
 }): string | null {
   const { envMode, activeWorktreePath, activeThreadBranch, currentGitBranch } = input;
-  if (isIsolatedEnvMode(envMode) && !activeWorktreePath) {
-    return activeThreadBranch ?? currentGitBranch ?? null;
+  if (envMode === "worktree" && !activeWorktreePath) {
+    return activeThreadBranch ?? currentGitBranch;
   }
-  return currentGitBranch === undefined ? activeThreadBranch : currentGitBranch;
+  return currentGitBranch;
 }
 
 export interface BranchHold {

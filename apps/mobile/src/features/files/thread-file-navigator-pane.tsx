@@ -1,7 +1,9 @@
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
+import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { environmentSession } from "../../state/session";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { useGT, useMessages } from "gt-react-native";
 import { useState, type ComponentProps, type ReactNode } from "react";
@@ -19,7 +21,7 @@ import { FilesHeader } from "./FilesHeader";
 import { nativeHeaderScrollEdgeEffects } from "../../native/StackHeader";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { useEnvironmentQuery } from "../../state/query";
-import { useEnvironmentPresentation } from "../../state/presentation";
+import { useEnvironmentConnection } from "../../state/presentation";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { FileTreeBrowser } from "./FileTreeBrowser";
 import { NativeInspectorContent } from "../../native/NativeInspectorContent";
@@ -57,11 +59,11 @@ export function ThreadFileNavigatorPane(props: {
   const fileAccessSession = useEnvironmentQuery(
     environmentSession.sessionStateAtom(props.environmentId),
   );
-  const fileEnvironment = useEnvironmentPresentation(props.environmentId);
+  const fileEnvironment = useEnvironmentConnection(props.environmentId);
   const fileAccess = resolveFilesystemReadAccess(
     {
       isCatalogReady: fileEnvironment.isReady,
-      connection: fileEnvironment.presentation?.connection ?? null,
+      connection: fileEnvironment.connection,
       session: fileAccessSession.data,
       sessionError: fileAccessSession.error,
     },
@@ -77,7 +79,7 @@ export function ThreadFileNavigatorPane(props: {
     preloadWorkspaceFileContents({
       cwd: props.cwd,
       environmentId: props.environmentId,
-      relativePath,
+      relativePath: projectPanelPath(relativePath),
       theme: highlightTheme,
     });
   };
@@ -133,7 +135,7 @@ export function ThreadFileNavigatorPane(props: {
           onRefresh: entriesQuery.refresh,
           onBack: toggleAuxiliaryPane,
         })}
-        {fileTree}
+        <KeyboardPaddedBody>{fileTree}</KeyboardPaddedBody>
       </View>
     );
   }
@@ -256,7 +258,9 @@ export function ThreadFileNavigatorPane(props: {
           </View>
         ) : null}
       </View>
-      <ScreenContent insetHorizontal>{fileTree}</ScreenContent>
+      <ScreenContent insetHorizontal avoidsKeyboard>
+        {fileTree}
+      </ScreenContent>
     </View>
   );
 }

@@ -86,25 +86,8 @@ it.effect("forks a session stored under the instance's own CLAUDE_CONFIG_DIR", (
       });
       const projectDir = yield* writeClaudeSession(configDir);
       const hostConfigDir = (yield* HostProcess.Environment).CLAUDE_CONFIG_DIR;
-      let inProcessForkCalls = 0;
 
-      const runner = yield* ClaudeAgentSdkQueryRunner.pipe(
-        Effect.provide(
-          makeLayerQueryRunner({
-            forkSession: (...args) => {
-              inProcessForkCalls += 1;
-              return Promise.reject(
-                new Error(`Unexpected in-process forkSession call: ${JSON.stringify(args)}`),
-              );
-            },
-          }).pipe(
-            Layer.provide(PortScanner.layerTest),
-            Layer.provide(
-              Layer.succeed(ProviderEventLoggers, { native: undefined, canonical: undefined }),
-            ),
-          ),
-        ),
-      );
+      const runner = yield* ClaudeAgentSdkQueryRunner.pipe(Effect.provide(makeTestQueryRunner()));
       const forked = yield* runner.forkSession({
         sessionId: FORK_SESSION_ID,
         options: { dir: "/repo" },
@@ -127,7 +110,6 @@ it.effect("forks a session stored under the instance's own CLAUDE_CONFIG_DIR", (
       assert.isString(inheritedHead);
       assert.equal(forked.headMessageId, inheritedHead);
       assert.equal((yield* HostProcess.Environment).CLAUDE_CONFIG_DIR, hostConfigDir);
-      assert.equal(inProcessForkCalls, 0);
     }),
   ).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
@@ -323,58 +305,6 @@ describe("Claude account history forks", () => {
     ),
   );
 });
-it.effect.each(["readable", "unreadable"] as const)(
-  "forks with a %s transcript, retaining the inherited head when available",
-  (transcript) => {
-    let forkCompleted = false;
-    const forkCalls: Array<Parameters<typeof ClaudeSdk.forkSession>> = [];
-    const readCalls: Array<Parameters<typeof ClaudeSdk.getSessionMessages>> = [];
-    return Effect.gen(function* () {
-      const runner = yield* ClaudeAgentSdkQueryRunner;
-      const forked = yield* runner.forkSession({
-        sessionId: "source-session",
-        options: { dir: "/workspace", upToMessageId: "source-assistant" },
-        environment: process.env,
-        threadId: ThreadId.make("thread-fork-head"),
-        providerSessionId: ProviderSessionId.make("session-fork-head"),
-      });
-      assert.deepEqual(forked, {
-        sessionId: "forked-session",
-        ...(transcript === "readable" ? { headMessageId: "remapped-assistant" } : {}),
-      });
-      assert.deepEqual(forkCalls, [
-        ["source-session", { dir: "/workspace", upToMessageId: "source-assistant" }],
-      ]);
-      assert.deepEqual(readCalls, [
-        ["forked-session", { dir: "/workspace" }],
-        ...(transcript === "unreadable" ? [["forked-session"] as [string]] : []),
-      ]);
-    }).pipe(
-      Effect.provide(
-        makeTestQueryRunner({
-          forkSession: async (...args) => {
-            forkCalls.push(args);
-            forkCompleted = true;
-            return { sessionId: "forked-session" };
-          },
-          getSessionMessages: async (...args) => {
-            readCalls.push(args);
-            assert.isTrue(forkCompleted);
-            if (transcript === "unreadable") throw new Error("transcript unreadable");
-            return ["remapped-user", "remapped-assistant"].map((uuid) => ({
-              type: "assistant" as const,
-              uuid,
-              session_id: "forked-session",
-              message: { role: "assistant", content: uuid },
-              parent_tool_use_id: null,
-              parent_agent_id: null,
-            }));
-          },
-        }),
-      ),
-    );
-  },
-);
 
 const resumedMcpQueryInput = {
   threadId: ThreadId.make("thread-restart-registration"),

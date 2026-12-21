@@ -1,6 +1,3 @@
-import { measureRestingComposerControls } from "./chat/restingComposerControlsMeasurement";
-import { resolveRestingComposerControlsNaturalWidth } from "./composerFooterLayout";
-import { cn } from "~/lib/utils";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -15,29 +12,14 @@ import { readLocalApi } from "../localApi";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, ProjectWorkspaceColor, ThreadId } from "@t3tools/contracts";
-import {
-  resolveThreadWorkspaces,
-  type SelectedProjectWorkspace,
-} from "@t3tools/shared/threadWorkspaces";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  FolderGit2Icon,
-  FolderGitIcon,
-  FolderIcon,
-  PlusIcon,
-  ScaleIcon,
-} from "lucide-react";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { type M, msg, T, useGT, useMessages } from "gt-react";
+import { FolderGit2Icon, FolderGitIcon, FolderIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import {
   Fragment,
   type Ref,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   memo,
   useImperativeHandle,
   useRef,
@@ -59,31 +41,14 @@ import {
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
+import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject } from "../state/entities";
 import { environmentThreadShells } from "../state/threads";
-import { useIsMobile } from "../hooks/useMediaQuery";
-import { projectEnvironment } from "../state/projects";
-import { useAtomCommand } from "../state/use-atom-command";
-
-import {
-  resolveWorkspaceColor,
-  withFolderSetting,
-  workspaceBadgeClassName,
-  workspaceDisplayName,
-} from "../lib/projectWorkspacePresentation";
-import { useThreadTaskFolder } from "../hooks/useThreadTaskFolder";
-import {
-  AgentGuidanceButton,
-  AgentGuidanceDialog,
-  FolderColorMenuItems,
-} from "./FolderSettingsControls";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import {
   ADD_TO_MACHINE_LABEL_CLASS,
   type EnvMode,
   type EnvironmentOption,
-  isExplicitWorkspaceModeSelectionReason,
   type PreviousWorktreeSeed,
   resolveContextStripLabelsCompact,
   resolveCurrentWorkspaceLabel,
@@ -124,12 +89,12 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "./ui/menu";
-import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "./ui/popover";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 import { MiddleTruncate } from "./ui/middle-truncate";
+import { ComposerSurface } from "./chat/ComposerSurface";
 import { useComposerMenuProps } from "./chat/composerEventScope";
+import { cn } from "~/lib/utils";
+
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
@@ -198,47 +163,13 @@ interface BranchToolbarProps {
   onAutoEnvironment?: (() => void) | undefined;
   envLocked: boolean;
   machineLocked?: boolean;
-  /** Allow changing the workspace mode after a server thread has started. */
-  allowWorkspaceModeChange?: boolean;
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest?: () => void;
   composerTarget?: ComposerThreadTarget | undefined;
+  /** Shown at the end of the composer strip, such as the new thread's permissions. */
+  trailing?: ReactNode;
   availableEnvironments?: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
-  contextStripCollapsed?: boolean;
-  onContextStripCollapsedChange?: (collapsed: boolean) => void;
-  /** Reserved host used by the upstream compact-composer layout. */
-  composerControlsHostRef?: (element: HTMLDivElement | null) => void;
-  contextStripVisible?: boolean;
-}
-
-function WorkspaceBadge(props: {
-  workspace: SelectedProjectWorkspace;
-  index: number;
-  compact?: boolean;
-  onColorChange: (color: ProjectWorkspaceColor) => void;
-}) {
-  const gt = useGT();
-  const color = resolveWorkspaceColor(props.workspace, props.index);
-  return (
-    <Menu>
-      <MenuTrigger
-        className={workspaceBadgeClassName(
-          color,
-          `truncate rounded px-1.5 py-0.5 text-[10px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${props.compact ? "max-w-20" : "max-w-32"}`,
-        )}
-        title={gt`${{ path: props.workspace.workspaceRoot }} · Change directory color`}
-      >
-        {workspaceDisplayName(
-          { path: props.workspace.workspaceRoot, name: props.workspace.name },
-          props.index,
-        )}
-      </MenuTrigger>
-      <MenuPopup align="start" side="top" className="w-36">
-        <FolderColorMenuItems color={color} onChange={props.onColorChange} />
-      </MenuPopup>
-    </Menu>
-  );
 }
 
 function showWorkspaceContextMenu(event: ReactMouseEvent, workspacePath: string, m: M) {
@@ -416,17 +347,7 @@ const RunContextSelector = memo(function RunContextSelector({
       ) : null}
     </SharedTooltipTrigger>
   );
-  const icon = !showEnvironmentIndicator ? (
-    workspaceIcon
-  ) : isPanel ? (
-    environmentIcon
-  ) : (
-    // Button's SVG margins consume 4px of the gap; mx-0! restores the intended 2px.
-    <span className="inline-flex shrink-0 items-center gap-0.5">
-      {environmentIcon}
-      {workspaceIcon}
-    </span>
-  );
+  const icon = showEnvironmentIndicator ? environmentIcon : workspaceIcon;
   const triggerContent = (
     <>
       {icon}
@@ -481,7 +402,6 @@ const RunContextSelector = memo(function RunContextSelector({
         ].join(" ")}
       >
         {triggerContent}
-        {!isPanel ? <ChevronDownIcon className="size-3 shrink-0 mx-0!" /> : null}
       </MenuTrigger>
       <MenuPopup
         align="start"
@@ -607,8 +527,7 @@ const RunContextSelector = memo(function RunContextSelector({
             </MenuGroupLabel>
             <MenuRadioGroup
               value={effectiveEnvMode}
-              onValueChange={(value, eventDetails) => {
-                if (!isExplicitWorkspaceModeSelectionReason(eventDetails.reason)) return;
+              onValueChange={(value) => {
                 if (value === "previous-worktree") {
                   onUsePreviousWorktree();
                   return;
@@ -749,19 +668,10 @@ function useLabelsOverflow(): readonly [
       let groups = 0;
       for (const child of current.children) {
         if (!(child instanceof HTMLElement)) continue;
-        // Reserve overflowed controls' width to prevent repeated hiding and expansion.
-        const hostedControls = child.matches('[data-chat-resting-composer-controls-host="true"]')
-          ? child.querySelector<HTMLElement>('[data-chat-composer-resting-controls="true"]')
-          : null;
-        const hostedMeasurement = hostedControls
-          ? measureRestingComposerControls(hostedControls)
-          : null;
-        const width = hostedMeasurement
-          ? resolveRestingComposerControlsNaturalWidth(hostedMeasurement)
-          : contentWidth(hostedControls ?? child);
+        const width = contentWidth(child);
         if (width <= 1) continue;
-        needed += width;
         groups += 1;
+        needed += width;
       }
       needed += stripGap * Math.max(0, groups - 1);
       const range = document.createRange();
@@ -790,7 +700,6 @@ function useLabelsOverflow(): readonly [
         [
           current,
           ...Array.from(current.children),
-          ...Array.from(current.querySelectorAll("[data-chat-composer-resting-controls='true']")),
           ...Array.from(current.querySelectorAll(COMPOSER_CONTEXT_LABEL_SELECTOR)),
         ],
         measure,
@@ -845,31 +754,23 @@ export const BranchToolbar = memo(function BranchToolbar({
   onAutoEnvironment,
   envLocked,
   machineLocked = envLocked,
-  allowWorkspaceModeChange = false,
   onCheckoutPullRequestRequest,
   onComposerFocusRequest,
   composerTarget,
   availableEnvironments,
   onEnvironmentChange,
-  contextStripCollapsed = false,
-  onContextStripCollapsedChange = () => {},
-  composerControlsHostRef,
+  trailing,
 }: BranchToolbarProps) {
-  const gt = useGT();
   const m = useMessages();
   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);
-  const composerFloatingLayerProps = useComposerMenuProps();
   const threadRef = scopeThreadRef(environmentId, threadId);
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
   // The composer retains resolved thread details while bootstrap cleanup can remove its shell.
   const activeProjectRef = scopeProjectRef(environmentId, projectId);
   const activeProject = useProject(activeProjectRef);
-  const isMobile = useIsMobile();
-  const updateProject = useAtomCommand(projectEnvironment.update, { reportFailure: false });
   const activeWorktreePath = forceNewWorktree ? null : worktreePath;
   const effectiveEnvMode = forceNewWorktree ? "worktree" : envMode;
-  const envModeLocked =
-    !allowWorkspaceModeChange && (envLocked || (isServerThread && activeWorktreePath !== null));
+  const envModeLocked = envLocked || (isServerThread && activeWorktreePath !== null);
 
   const canUsePreviousWorktree = !isServerThread && !envModeLocked && !forceNewWorktree;
   const previousWorktreeSeed = useAtomValue(
@@ -928,240 +829,6 @@ export const BranchToolbar = memo(function BranchToolbar({
     canPickEnvironment: hasMultipleEnvironments,
   });
   const [attachStrip, labelsOverflow] = useLabelsOverflow();
-  const taskFolder = useThreadTaskFolder({
-    environmentId,
-    worktreePath: activeWorktreePath,
-    tracksFolders: (activeProject?.trackedFolders?.length ?? 0) > 0,
-  });
-  const startsNewWorktreeWithFolders =
-    showGitControls &&
-    effectiveEnvMode === "worktree" &&
-    activeWorktreePath === null &&
-    (activeProject?.trackedFolders?.length ?? 0) > 0;
-  // Discovered folders sit inside the project folder and follow it. A new worktree thread picks
-  // its repositories in the task folder control instead.
-  const workspaceRoots = activeProject
-    ? resolveThreadWorkspaces(
-        {
-          workspaceRoot: activeProject.workspaceRoot,
-          trackedFolders: startsNewWorktreeWithFolders
-            ? []
-            : activeProject.trackedFolders?.filter((folder) => !folder.discovered),
-          folderSettings: activeProject.folderSettings,
-        },
-        { worktreePath: activeWorktreePath, branch: null },
-        taskFolder,
-      ).filter((root) => !root.followsTaskFolder)
-    : [];
-  const rootName = (root: SelectedProjectWorkspace, index: number) =>
-    workspaceDisplayName({ path: root.workspaceRoot, name: root.name }, index);
-  const canCollapseContextStrip = !isMobile && showGitControls && workspaceRoots.length > 1;
-  const isContextStripCollapsed =
-    (isMobile && showGitControls && workspaceRoots.length > 1) ||
-    (canCollapseContextStrip && contextStripCollapsed);
-  const updateFolderSetting = async (
-    path: string,
-    change: Parameters<typeof withFolderSetting>[2],
-  ) => {
-    if (!activeProject) return;
-    const result = await updateProject({
-      environmentId: activeProject.environmentId,
-      input: {
-        projectId: activeProject.id,
-        folderSettings: withFolderSetting(activeProject.folderSettings, path, change),
-      },
-    });
-    if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
-    const error = squashAtomCommandFailure(result);
-    toastManager.add(
-      stackedThreadToast({
-        type: "error",
-        title: gt`Failed to update project directories`,
-        description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
-      }),
-    );
-  };
-  const setWorkspaceRootColor = (path: string, color: ProjectWorkspaceColor) => {
-    void updateFolderSetting(path, { color });
-  };
-  const [guidanceWorkspacePath, setGuidanceWorkspacePath] = useState<string | null>(null);
-  const guidanceWorkspace =
-    workspaceRoots.find((root) => root.workspaceRoot === guidanceWorkspacePath) ?? null;
-  const guidanceButton = (root: SelectedProjectWorkspace, index: number) => (
-    <AgentGuidanceButton
-      folderName={rootName(root, index)}
-      hasGuidance={Boolean(root.agentGuidance)}
-      onClick={() => setGuidanceWorkspacePath(root.workspaceRoot)}
-    />
-  );
-
-  const expandContextStrip = () => {
-    if (isMobile) return;
-    onContextStripCollapsedChange(false);
-  };
-
-  const useDirectoryChips = showGitControls && workspaceRoots.length > 1;
-  const showCompactStrip = isContextStripCollapsed || useDirectoryChips;
-  const compactContextStrip = showCompactStrip ? (
-    <div
-      className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-x-auto overflow-y-hidden py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      onClick={(event) => {
-        const target = event.target;
-        if (target instanceof Element && target.closest("button,[role='button']")) {
-          return;
-        }
-        if (!useDirectoryChips) expandContextStrip();
-      }}
-    >
-      {showEnvironmentIndicator && availableEnvironments ? (
-        <BranchToolbarEnvironmentSelector
-          compact
-          envLocked={machineLocked}
-          environmentId={environmentId}
-          availableEnvironments={availableEnvironments}
-          {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-          {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
-        />
-      ) : null}
-      {workspaceRoots.map((root, rootIndex) => {
-        const isPrimary = rootIndex === 0;
-        const controls = (
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
-            <WorkspaceBadge
-              workspace={root}
-              index={rootIndex}
-              compact
-              onColorChange={(color) => setWorkspaceRootColor(root.workspaceRoot, color)}
-            />
-            {isPrimary ? (
-              <BranchToolbarEnvModeSelector
-                compact
-                envLocked={envModeLocked}
-                effectiveEnvMode={effectiveEnvMode}
-                activeWorktreePath={activeWorktreePath}
-                onEnvModeChange={onEnvModeChange}
-                previousWorktreeLabel={previousWorktreeLabel}
-                onUsePreviousWorktree={onUsePreviousWorktree}
-              />
-            ) : null}
-            {guidanceButton(root, rootIndex)}
-            <BranchToolbarBranchSelector
-              ref={branchSelectorRef}
-              compact
-              forceNewWorktree={isPrimary && forceNewWorktree}
-              className="min-w-0 max-w-36"
-              environmentId={environmentId}
-              threadId={threadId}
-              {...(draftId ? { draftId } : {})}
-              envLocked={isPrimary ? envLocked : false}
-              allowWorkspaceModeChange={isPrimary ? allowWorkspaceModeChange : false}
-              effectiveEnvModeOverride={envMode}
-              {...(isPrimary && activeThreadBranchOverride !== undefined
-                ? { activeThreadBranchOverride }
-                : {})}
-              {...(isPrimary && onActiveThreadBranchOverrideChange
-                ? { onActiveThreadBranchOverrideChange }
-                : {})}
-              startFromOrigin={startFromOrigin}
-              onStartFromOriginChange={onStartFromOriginChange}
-              {...(isPrimary && onCheckoutPullRequestRequest
-                ? { onCheckoutPullRequestRequest }
-                : {})}
-              {...(isPrimary ? { composerTarget } : {})}
-              {...(isPrimary ? {} : { workspaceRootOverride: root.workspaceRoot })}
-              {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
-            />
-          </div>
-        );
-        return useDirectoryChips ? (
-          <Popover key={root.workspaceRoot}>
-            <PopoverTrigger
-              data-composer-context-control="true"
-              className={workspaceBadgeClassName(
-                resolveWorkspaceColor(root, rootIndex),
-                "flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              )}
-              aria-label={gt`Directory controls for ${{ directory: rootName(root, rootIndex) }}`}
-              title={root.path}
-            >
-              <FolderIcon className="size-3 shrink-0" />
-              <span className="truncate">{rootName(root, rootIndex)}</span>
-              <ChevronDownIcon className="size-3 shrink-0" />
-            </PopoverTrigger>
-            <PopoverPopup
-              {...composerFloatingLayerProps}
-              side="top"
-              align="start"
-              className="w-80 max-w-[calc(100vw-2rem)] space-y-3 p-3"
-            >
-              <div className="space-y-1">
-                <PopoverTitle className="text-xs">
-                  {rootName(root, rootIndex)}
-                  {isPrimary ? (
-                    <span className="ms-2 font-normal text-muted-foreground">
-                      <T context="primary project directory">Primary</T>
-                    </span>
-                  ) : null}
-                </PopoverTitle>
-                <p className="break-all font-mono text-[10px] text-muted-foreground">{root.path}</p>
-              </div>
-              {controls}
-            </PopoverPopup>
-          </Popover>
-        ) : (
-          <div key={root.workspaceRoot} className="shrink-0">
-            {controls}
-          </div>
-        );
-      })}
-      {!useDirectoryChips ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="ms-auto shrink-0 max-md:hidden"
-                aria-label={gt`Expand project context`}
-                onClick={expandContextStrip}
-              />
-            }
-          >
-            <ChevronDownIcon className="size-3" />
-          </TooltipTrigger>
-          <TooltipPopup side="top">
-            <T>Expand project context</T>
-          </TooltipPopup>
-        </Tooltip>
-      ) : null}
-    </div>
-  ) : null;
-
-  const collapseContextStripButton = canCollapseContextStrip ? (
-    <div className="pointer-events-none absolute end-0 bottom-1 start-1 z-20 flex">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="pointer-events-auto bg-background/45 text-muted-foreground/70 shadow-xs hover:bg-background/75 hover:text-foreground"
-              aria-label={gt`Collapse project context`}
-              onClick={() => onContextStripCollapsedChange(true)}
-            />
-          }
-        >
-          <ChevronUpIcon className="size-3" />
-        </TooltipTrigger>
-        <TooltipPopup side="top">
-          <T>Collapse project context</T>
-        </TooltipPopup>
-      </Tooltip>
-    </div>
-  ) : null;
-
   const plainProjectBaseBranch = useWorktreeBaseBranch(activeProject ?? null);
 
   if (!activeProject) return null;
@@ -1244,71 +911,56 @@ export const BranchToolbar = memo(function BranchToolbar({
   }
 
   return (
-    <div
+    <ComposerSurface.ContextStrip
       ref={attachStrip}
-      data-compact={!showCompactStrip && labelsOverflow ? "" : undefined}
-      data-collapsed={showCompactStrip ? "true" : undefined}
-      className="chat-composer-context-strip group/composer-context -mt-4 mx-auto flex w-[calc(100%-2.75rem)] max-w-[calc(48rem-2.75rem)] items-center gap-2 overflow-x-clip overflow-y-visible ps-1 pe-2 pt-5 pb-1"
+      data-compact={labelsOverflow ? "" : undefined}
+      className={cn("gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground")}
     >
-      {compactContextStrip}
-      {!showCompactStrip && isMobile && showGitControls ? (
-        <div className="flex min-w-0 flex-1 items-center gap-1">
+      {showGitControls ? (
+        <div className="contents @xl/composer-surface:hidden">
           <RunContextSelector {...runContextProps} />
         </div>
-      ) : !showCompactStrip ? (
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-          <div className="flex min-w-0 max-w-full items-center gap-1">
-            {showGitControls && workspaceRoots.length > 1 ? (
-              workspaceRoots[0] ? (
-                <WorkspaceBadge
-                  workspace={workspaceRoots[0]}
-                  index={0}
-                  onColorChange={(color) =>
-                    setWorkspaceRootColor(workspaceRoots[0]!.workspaceRoot, color)
-                  }
-                />
-              ) : null
-            ) : null}
-            {showEnvironmentIndicator && availableEnvironments && (
-              <>
-                <BranchToolbarEnvironmentSelector
-                  envLocked={machineLocked}
-                  environmentId={environmentId}
-                  availableEnvironments={availableEnvironments}
-                  {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-                  {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
-                />
-                {showGitControls ? (
-                  <Separator orientation="vertical" className="mx-0.5 h-3.5!" />
-                ) : null}
-              </>
-            )}
-            {showGitControls ? (
-              <BranchToolbarEnvModeSelector
-                envLocked={envModeLocked}
-                forceNewWorktree={forceNewWorktree}
-                effectiveEnvMode={effectiveEnvMode}
-                activeWorktreePath={activeWorktreePath}
-                onEnvModeChange={onEnvModeChange}
-                previousWorktreeLabel={previousWorktreeLabel}
-                onUsePreviousWorktree={onUsePreviousWorktree}
+      ) : null}
+      {showGitControls || showEnvironmentIndicator ? (
+        <div
+          className={cn(
+            "min-h-7 min-w-10 items-center gap-1 sm:min-h-6",
+            showGitControls ? "hidden @xl/composer-surface:flex" : "flex",
+            "flex-1",
+          )}
+        >
+          {showEnvironmentIndicator && availableEnvironments && (
+            <>
+              <BranchToolbarEnvironmentSelector
+                autoEnvironmentLabel={autoEnvironmentLabel}
+                onAutoEnvironment={onAutoEnvironment}
+                envLocked={machineLocked}
+                environmentId={environmentId}
+                availableEnvironments={availableEnvironments}
+                {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
+                {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
               />
-            ) : null}
-          </div>
-          {showGitControls
-            ? workspaceRoots.slice(1).map((root, rootIndex) => (
-                <div
-                  key={root.workspaceRoot}
-                  className="flex min-w-0 max-w-full items-center gap-1"
-                >
-                  <WorkspaceBadge
-                    workspace={root}
-                    index={rootIndex + 1}
-                    onColorChange={(color) => setWorkspaceRootColor(root.workspaceRoot, color)}
-                  />
-                </div>
-              ))
-            : null}
+              {showGitControls ? (
+                <Separator
+                  orientation="vertical"
+                  className="mx-0.5 h-3.5!"
+                  data-composer-context-control
+                />
+              ) : null}
+            </>
+          )}
+          {showGitControls ? (
+            <BranchToolbarEnvModeSelector
+              forceNewWorktree={forceNewWorktree}
+              envLocked={envModeLocked}
+              effectiveEnvMode={effectiveEnvMode}
+              activeWorktreePath={activeWorktreePath}
+              onEnvModeChange={onEnvModeChange}
+              previousWorktreeLabel={previousWorktreeLabel}
+              previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
+              onUsePreviousWorktree={onUsePreviousWorktree}
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -1319,89 +971,38 @@ export const BranchToolbar = memo(function BranchToolbar({
           offersBaseBranch={!showBranchControls}
         />
       ) : null}
-      {!showCompactStrip && showGitControls && !showBranchControls && startsNewWorktree ? (
-        <span
-          className="ml-auto min-w-0 flex-initial truncate px-1.75"
-          data-composer-context-control
-        >
-          {plainProjectBaseBranch === ""
-            ? m(msg("Each repository starts from its own default branch"))
-            : m(
-                msg`Repositories start from ${{ branch: plainProjectBaseBranch }} where they have it`,
-              )}
-        </span>
-      ) : null}
-      {!showCompactStrip && showGitControls && showBranchControls ? (
-        <div className="flex min-w-0 flex-1 flex-col items-end gap-0.5 md:ml-auto md:flex-none">
-          <div className="flex min-w-0 max-w-full items-center gap-1">
-            {workspaceRoots[0] ? guidanceButton(workspaceRoots[0], 0) : null}
-            <BranchToolbarBranchSelector
-              ref={branchSelectorRef}
-              className="min-w-0 flex-1 justify-end"
-              forceNewWorktree={forceNewWorktree}
-              environmentId={environmentId}
-              threadId={threadId}
-              {...(draftId ? { draftId } : {})}
-              envLocked={envLocked}
-              allowWorkspaceModeChange={allowWorkspaceModeChange}
-              effectiveEnvModeOverride={envMode}
-              {...(activeThreadBranchOverride !== undefined ? { activeThreadBranchOverride } : {})}
-              {...(onActiveThreadBranchOverrideChange
-                ? { onActiveThreadBranchOverrideChange }
-                : {})}
-              startFromOrigin={startFromOrigin}
-              onStartFromOriginChange={onStartFromOriginChange}
-              {...(onCheckoutPullRequestRequest ? { onCheckoutPullRequestRequest } : {})}
-              {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
-              composerTarget={composerTarget}
-            />
-          </div>
-          {workspaceRoots.slice(1).map((root, rootIndex) => (
-            <div key={root.workspaceRoot} className="flex min-w-0 max-w-full items-center gap-1">
-              {isMobile ? (
-                <span className="max-w-24 truncate text-[10px] text-muted-foreground">
-                  {rootName(root, rootIndex + 1)}
-                </span>
-              ) : null}
-              {guidanceButton(root, rootIndex + 1)}
-              <BranchToolbarBranchSelector
-                className="min-w-0 flex-1 justify-end"
-                environmentId={environmentId}
-                threadId={threadId}
-                {...(draftId ? { draftId } : {})}
-                envLocked={false}
-                allowWorkspaceModeChange={false}
-                effectiveEnvModeOverride={envMode}
-                workspaceRootOverride={root.workspaceRoot}
-                startFromOrigin={startFromOrigin}
-                onStartFromOriginChange={onStartFromOriginChange}
-                {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
-              />
-            </div>
-          ))}
-        </div>
-      ) : null}
-      {composerControlsHostRef ? (
-        <div
-          ref={composerControlsHostRef}
-          data-composer-context-control
-          data-chat-resting-composer-controls-host="true"
-          className="flex min-w-0 flex-1 items-center justify-start overflow-x-clip overflow-y-visible"
+      {!showGitControls ? null : !showBranchControls ? (
+        startsNewWorktree ? (
+          <span
+            className="min-w-0 flex-initial truncate px-1.75 @xl/composer-surface:ml-auto"
+            data-composer-context-control
+          >
+            {plainProjectBaseBranch === ""
+              ? m(msg("Each repository starts from its own default branch"))
+              : m(
+                  msg`Repositories start from ${{ branch: plainProjectBaseBranch }} where they have it`,
+                )}
+          </span>
+        ) : null
+      ) : (
+        <BranchToolbarBranchSelector
+          forceNewWorktree={forceNewWorktree}
+          ref={branchSelectorRef}
+          className="min-w-0 flex-initial justify-end @xl/composer-surface:ml-auto"
+          environmentId={environmentId}
+          threadId={threadId}
+          {...(draftId ? { draftId } : {})}
+          envLocked={envLocked}
+          effectiveEnvModeOverride={effectiveEnvMode}
+          {...(activeThreadBranchOverride !== undefined ? { activeThreadBranchOverride } : {})}
+          {...(onActiveThreadBranchOverrideChange ? { onActiveThreadBranchOverrideChange } : {})}
+          startFromOrigin={startFromOrigin}
+          onStartFromOriginChange={onStartFromOriginChange}
+          {...(onCheckoutPullRequestRequest ? { onCheckoutPullRequestRequest } : {})}
+          {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
         />
-      ) : null}
-      {!showCompactStrip ? collapseContextStripButton : null}
-      {guidanceWorkspace ? (
-        <AgentGuidanceDialog
-          key={guidanceWorkspace.workspaceRoot}
-          path={guidanceWorkspace.workspaceRoot}
-          guidance={guidanceWorkspace.agentGuidance ?? ""}
-          onClose={() => setGuidanceWorkspacePath(null)}
-          onSave={(guidance) => {
-            void updateFolderSetting(guidanceWorkspace.workspaceRoot, { agentGuidance: guidance });
-            setGuidanceWorkspacePath(null);
-          }}
-        />
-      ) : null}
-    </div>
+      )}
+      {trailing}
+    </ComposerSurface.ContextStrip>
   );
 });

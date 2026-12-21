@@ -60,7 +60,8 @@ type ChecksReopenCommand = Extract<
   { readonly type: "thread.pull-request-watch.checks-reopen" }
 >;
 
-const testCrypto = SecureRandom.make((size) => new Uint8Array(size).fill(1));
+let testCryptoSeed = 0;
+const testCrypto = SecureRandom.make((size) => new Uint8Array(size).fill(++testCryptoSeed % 256));
 
 function makeThread(
   id: string,
@@ -303,7 +304,7 @@ const makeHarness = Effect.fn("makePullRequestSyncHarness")(function* (options: 
           }
           return Effect.die(new Error(`Unexpected command: ${command.type}`));
         },
-        streamDomainEvents: Stream.fromQueue(domainEvents),
+        streamReactorEvents: () => Stream.fromQueue(domainEvents),
       });
     }),
   ).pipe(Layer.provide(baseRuntime));

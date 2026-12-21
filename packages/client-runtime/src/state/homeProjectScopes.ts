@@ -59,7 +59,7 @@ export function buildHomeProjectScopes(
     readonly projects: ReadonlyArray<EnvironmentProject>;
     readonly environmentId: EnvironmentId | null;
     readonly projectGroupingMode: SidebarProjectGroupingMode;
-    readonly desktopLayout?: DesktopProjectLayout | null;
+    readonly desktopLayout?: DesktopProjectLayout | null | undefined;
   },
   resolve: M = mSource,
 ): ReadonlyArray<HomeProjectScope> {
@@ -246,6 +246,38 @@ export function sortHomeProjectScopes(input: {
       }),
     ),
   );
+}
+
+/** Home's project order across every environment, in the shape `sortProjectsByGroupOrder` takes. */
+export function homeProjectGroupOrder(
+  input: {
+    readonly projects: ReadonlyArray<EnvironmentProject>;
+    readonly threads: ReadonlyArray<EnvironmentThreadShell>;
+    readonly projectGroupingMode: SidebarProjectGroupingMode;
+    readonly desktopLayout?: DesktopProjectLayout | null | undefined;
+  },
+  resolve: M = mSource,
+) {
+  return sortHomeProjectScopes({
+    scopes: buildHomeProjectScopes(
+      {
+        projects: input.projects,
+        environmentId: null,
+        projectGroupingMode: input.projectGroupingMode,
+        desktopLayout: input.desktopLayout,
+      },
+      resolve,
+    ),
+    threads: input.threads,
+    pendingTasks: [],
+    projectSortOrder: "updated_at",
+  })
+    .filter((scope) => scope.railGroup !== "header")
+    .map((scope) => ({
+      memberProjectRefs: scope.projectRefs,
+      pinned: scope.pinned,
+      archived: scope.archived,
+    }));
 }
 
 /** Boring-mode folder scopes in activity order with archived projects last. */

@@ -1,3 +1,4 @@
+import type { OptimisticProjectFile } from "@t3tools/client-runtime/state/projects";
 import {
   AuthFilesystemReadScope,
   EnvironmentId,
@@ -29,9 +30,9 @@ vi.mock("~/state/session", () => ({
 }));
 
 vi.mock("~/state/presentation", () => ({
-  useEnvironmentPresentation: () => ({
+  useEnvironmentConnection: () => ({
     isReady: true,
-    presentation: { connection: { phase: authorizationMocks.phase, error: null } },
+    connection: { phase: authorizationMocks.phase, error: null },
   }),
 }));
 
@@ -245,6 +246,65 @@ describe("project query refresh", () => {
       expect(entries.data).toBeNull();
       expect(entries.error).toBe("This connection cannot read host files.");
       expect(entries.isPending).toBe(false);
+    } finally {
+      registry.dispose();
+      atomHooks.registry = null;
+    }
+  });
+
+  it("drops cached contents once a refreshed read finds the file gone", () => {
+    const read = Atom.make<AsyncResult.AsyncResult<ProjectReadFileResult, ProjectReadFileError>>(
+      AsyncResult.success(file("cached contents")),
+    ).pipe(Atom.keepAlive);
+    const optimistic = Atom.make<OptimisticProjectFile | null>(null).pipe(Atom.keepAlive);
+    projectMocks.readFile.mockReturnValue(read);
+    projectMocks.optimisticFile.mockReturnValue(optimistic);
+    projectMocks.watchFile.mockReturnValue(Atom.make(AsyncResult.success({ revision: 0 })));
+    const registry = AtomRegistry.make();
+    atomHooks.registry = registry;
+    const readQuery = () => {
+      reactHooks.beginRender();
+      return useProjectFileQuery(environmentId, "/repo", "src/preview.ts");
+    };
+    try {
+      expect(readQuery().data).not.toBeNull();
+
+      // An agent renamed the file; the next read after its turn fails to resolve the path.
+      const previous = registry.get(read);
+      registry.set(
+        read,
+        AsyncResult.fail(
+          new ProjectReadFileError({
+            cwd: "/repo",
+            relativePath: "src/preview.ts",
+            failure: "operation_failed",
+            operation: "realpath-target",
+            operationPath: "/repo/src/preview.ts",
+          }),
+          { previousSuccess: AsyncResult.isSuccess(previous) ? Option.some(previous) : undefined },
+        ),
+      );
+
+      const query = readQuery();
+      expect(query.error).not.toBeNull();
+      // Keeping the old contents leaves the editor live, and its autosave recreates the file.
+      expect(query.data).toBeNull();
+      expect(query.isFile).toBe(false);
+
+      // A confirmed saved overlay kept for a closed preview must not mask the same error.
+      registry.set(optimistic, {
+        saved: true,
+        confirmingQuery: read,
+        data: file("saved contents"),
+      });
+      const savedQuery = readQuery();
+      expect(savedQuery.error).not.toBeNull();
+      expect(savedQuery.data).toBeNull();
+      expect(savedQuery.isFile).toBe(false);
+
+      // An unsaved draft stays visible so the user does not lose edits.
+      registry.set(optimistic, { saved: false, data: file("unsaved draft") });
+      expect(readQuery().data?.contents).toBe("unsaved draft");
     } finally {
       registry.dispose();
       atomHooks.registry = null;

@@ -1,7 +1,5 @@
 import type { ProjectFolderSettings, ProjectWorkspaceColor } from "@t3tools/contracts";
 
-import { cn } from "~/lib/utils";
-
 export const PROJECT_WORKSPACE_COLORS: ReadonlyArray<{
   color: ProjectWorkspaceColor;
   label: string;
@@ -87,14 +85,6 @@ export function resolveWorkspaceColor(
 
 export function workspaceColorOption(color: ProjectWorkspaceColor) {
   return PROJECT_WORKSPACE_COLORS.find((option) => option.color === color)!;
-}
-
-export function workspaceBadgeClassName(color: ProjectWorkspaceColor, className?: string): string {
-  return cn(
-    "border shadow-xs/5 transition-colors hover:brightness-110",
-    workspaceColorOption(color).badgeClassName,
-    className,
-  );
 }
 
 /** The project's folder settings with one folder's color or guidance changed; null clears it. */

@@ -25,9 +25,10 @@ export const ThreadLinkedPullRequest = Schema.Struct({
 });
 export type ThreadLinkedPullRequest = typeof ThreadLinkedPullRequest.Type;
 
-/** Who created a thread ↔ pull request link. `stack-dismissed` is a tombstone
- * for a dismissed stack member or an automatically expired terminal link, so
- * discovery does not re-add it; clients hide it. */
+/**
+ * stack-dismissed hides an unlinked pull request, or an automatically expired terminal link, so
+ * neither stack sync, tracked-repository discovery, nor the branch fallback brings it back.
+ */
 export const ThreadPullRequestLinkSource = Schema.Literals([
   "manual",
   "created",

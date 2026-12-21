@@ -1,5 +1,39 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-21 (d690956b6f)
+
+- Merged 1257 upstream commits on top of `52e66c706c`.
+- The strip below the composer is upstream's again (`BranchToolbar.tsx`,
+  `BranchToolbarEnvironmentSelector.tsx`, `BranchToolbarEnvModeSelector.tsx`). The fork kept an old
+  layout with its own glass CSS, folder rows and chips, and a collapse button, and ignored
+  upstream's `trailing` prop, so a new thread showed no permissions control. Folder color and agent
+  guidance stay in Settings, Repositories; per-folder checkouts stay in the Files panel and agent
+  tools. `BranchToolbarBranchSelector.tsx` is upstream's plus two fork rules: the branch cannot change
+  while the thread has workspace-bound work, and the client does not stop the session itself because
+  the server checks and detaches.
+- Removed with it: the unused `chat-composer-glass-shell`, `chat-composer-context-strip` and related
+  rules in `apps/web/src/index.css`, and the saved collapse state in `ChatView.tsx`.
+- Telemetry and feedback removed again: upstream restored agent feedback in Maintenance (web, mobile
+  and Nitro settings, MCP tool, evals, privacy policy text) and changed its analytics, OTLP and relay
+  tracing modules.
+- Upstream's MCP gateway beta is included and stays off by default.
+  - Migrations: upstream 163 to 173 run as fork 173 to 183 (`apps/server/src/persistence/Migrations.ts`,
+    `scripts/build-npm-launcher.ts`).
+- Upstream versions taken over the fork's: `migrationPrefetch`, Claude session forks always run in the
+  worker, and unlinking a pull request always leaves a tombstone.
+- Kept from the fork: Files tree and Diff panel layout, multi-folder paths, orb send button, terminal
+  pull request retention, stricter worktree cleanup, provider instructions, `lib/turnDiffTree.ts`
+  (deleted upstream). Left out: upstream's three-document limit for hidden Office tabs (the fork keeps
+  every open one mounted) and Diff scroll restore.
+- `policy/fixtures`: added the fork's settings to `current.json`; `v0.1.14.json` uses prefix `corp`
+  because the fork rewrites the `t3` branch prefix.
+- Validation on the Mac mini: `vp run check` with 0 errors, `i18n:check`, and tests for contracts,
+  shared, client-runtime, ssh, provider-core, provider-opencode, desktop, mobile, web and the changed
+  server files. Server tests still failing there: three `ProjectionStore` query-plan assertions, two
+  path-length limits (`AssetAccess`, `GitVcsDriver`), `cli/install` `.exe` case, one accented branch
+  name, one detached Claude job, and the browser tests that need Playwright's Chromium.
+  Web browser tests were not run.
+
 ## Upstream integration, 2026-12-18 (7a4b0dcbae)
 
 - Merged 1222 upstream commits. Recovery branch: `backup/pre-upstream-20261218`.
@@ -304,9 +338,8 @@ merge must delete anything new of this kind again (upstream keeps touching `ws.t
   `RuntimePolicy.ts` passes the thread's selections. Without `checkouts` the result is upstream's.
 - Web: the Settings "Directories" section is gone. Repositories rows (and the project folder row)
   get color and agent guidance buttons (`ProjectRepositoriesSettings.tsx`,
-  `FolderSettingsControls.tsx`). The composer strip lists the primary and non-discovered tracked
-  folders, without the add-directory button or per-folder workspace mode, and hides extra rows when
-  a new worktree thread picks repositories in the task folder control. Diff's directory picker is
+  `FolderSettingsControls.tsx`). The composer strip is upstream's since 2026-12-21, with no
+  per-folder rows. Diff's directory picker is
   gone. Files, Git history, chat links and native mobile Files read tracked folders.
 - Peers still send `workspaceRoots` in environment snapshots, built from the project folder and
   tracked folders (`peerEnvironmentSnapshot.ts`). Project shells from older fork peers that carry
