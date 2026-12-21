@@ -15495,6 +15495,7 @@
     ]
   ],
   "095a31bac63ac346": "Der Pull Request des Threads kann nicht aktualisiert werden",
+  "967cb176e2d51205": "Projekte und Threads",
   "9ac86d9a92dfda2c": "aktuell",
   "bbfee7d6375fc94b": [["position"], " von ", ["count"]],
   "f52752fa2ecef485": "Aktuell",
@@ -17393,6 +17394,9 @@
   "7becdc6f3255bcdb": "Seitenleiste: Umschalten",
   "a18ad75272919742": "Letzte Threads: Nächster",
   "ce5ca2a15e248983": "Letzte Threads: Vorheriger",
+  "5913e36c03672d25": "Thread-Verlauf: Zurück",
+  "99d9b19b944658b9": "Thread-Verlauf: Vorwärts",
+  "71e24561c9440278": "Projekte und Threads: Umschalten",
   "1f7a97cb2d7aeefd": "Navigation: Zurück",
   "c772c85d5f2f8eea": "Navigation: Vorwärts",
   "4cedf35251137750": "Terminal: Umschalten",
@@ -21466,6 +21470,9 @@
   "f2c2d92538d121a6": "Fehlgeschlagen",
   "615d2fdc0a93bb24": "Aufgeweckt",
   "3289313a9cc92802": "Fertig",
+  "33efcd482ba68316": "Keine Threads in diesem Projekt",
+  "a37fcffc2e88785c": "Öffnen",
+  "5671d471000aa289": "Schließen",
   "915c92ecde05b381": "Ausstehend",
   "231c9f85d96ddef0": ["Issue ", ["key"], ": ", ["title"], ", ", ["state"]],
   "aa39617918698ec0": [

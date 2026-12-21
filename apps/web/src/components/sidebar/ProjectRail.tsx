@@ -78,7 +78,11 @@ import {
   type RailGroupColor,
   type RailModel,
 } from "./projectRailGroups.logic";
-import { RailGroupEditorPopover, RailNewGroupPopover } from "./ProjectRailGroupPopovers";
+import {
+  RailGroupEditorPopover,
+  RailNewGroupPopover,
+  RailSettledProjectsPopover,
+} from "./ProjectRailGroupPopovers";
 import { useProjectRailGroupsStore } from "./projectRailGroupsStore";
 import {
   buildRailBackgroundMenu,
@@ -531,6 +535,7 @@ export const ProjectRail = memo(function ProjectRail() {
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [newGroupOpen, setNewGroupOpen] = useState(false);
+  const [settledProjectsOpen, setSettledProjectsOpen] = useState(false);
   const actionsButtonRef = useRef<HTMLButtonElement | null>(null);
   // A short threshold, so a click still selects rather than starting a drag.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
@@ -803,18 +808,17 @@ export const ProjectRail = memo(function ProjectRail() {
 
   const openBackgroundMenu = async (position: { x: number; y: number }) => {
     const clicked = await showMenu(
-      buildRailBackgroundMenu({ named, hasGroups: shownGroups.length > 0, settledProjects }),
+      buildRailBackgroundMenu({
+        named,
+        hasGroups: shownGroups.length > 0,
+        hasSettledProjects: settledProjects.length > 0,
+      }),
       position,
     );
-    if (clicked?.startsWith("open:")) {
-      selectScope(clicked.slice("open:".length));
-      return;
-    }
-    if (clicked?.startsWith("unsettle:")) {
-      setProjectSettled(clicked.slice("unsettle:".length), false);
-      return;
-    }
     switch (clicked) {
+      case "settled-projects":
+        setSettledProjectsOpen(true);
+        return;
       case "new-group":
         setNewGroupOpen(true);
         return;
@@ -1179,6 +1183,20 @@ export const ProjectRail = memo(function ProjectRail() {
         onCreate={({ name, color, projectKeys }) => {
           createGroupFrom(projectKeys, name, color);
           setNewGroupOpen(false);
+        }}
+      />
+      <RailSettledProjectsPopover
+        open={settledProjectsOpen && settledProjects.length > 0}
+        anchor={() => actionsButtonRef.current}
+        projects={settledProjects}
+        onClose={() => setSettledProjectsOpen(false)}
+        onOpen={(projectKey) => {
+          setSettledProjectsOpen(false);
+          selectScope(projectKey);
+        }}
+        onUnsettle={(projectKey) => {
+          if (settledProjects.length === 1) setSettledProjectsOpen(false);
+          setProjectSettled(projectKey, false);
         }}
       />
     </nav>

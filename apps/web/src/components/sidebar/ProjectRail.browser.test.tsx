@@ -180,19 +180,14 @@ it("opens a settled project without restoring it, and restores it explicitly fro
   const groups = useProjectRailGroupsStore.getState().groups;
   await userEvent.click(screen.getByRole("button", { name: "Project actions", exact: true }));
   await userEvent.click(page.getByRole("menuitem", { name: "Settled projects", exact: true }));
-  await userEvent.click(page.getByRole("menuitem", { name: "beta", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "beta", exact: true }));
   await vi.waitFor(() =>
     expect(JSON.parse(localStorage.getItem("t3code:sidebar-project-scope:v1")!)).toBe("local:beta"),
   );
   expect(project(screen.container, "beta")).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Project actions", exact: true }));
   await userEvent.click(page.getByRole("menuitem", { name: "Settled projects", exact: true }));
-  await userEvent.click(page.getByRole("menuitem", { name: "Unsettle project", exact: true }));
-  await userEvent.click(
-    page
-      .elementLocator(document.querySelector('[data-level="2"]')!)
-      .getByRole("menuitem", { name: "beta", exact: true }),
-  );
+  await userEvent.click(page.getByRole("button", { name: "Unsettle beta", exact: true }));
   await vi.waitFor(() => expect(project(screen.container, "beta")).not.toBeNull());
   expect(useProjectRailGroupsStore.getState().groups).toEqual(groups);
   expect(project(screen.container, "beta")?.getAttribute("aria-current")).toBe("true");
@@ -207,7 +202,7 @@ it("keeps the rail and restore menu usable when every project is settled", async
   await userEvent.click(screen.getByRole("button", { name: "Project actions", exact: true }));
   await userEvent.click(page.getByRole("menuitem", { name: "Settled projects", exact: true }));
   for (const name of ["alpha", "beta", "gamma"])
-    await expect.element(page.getByRole("menuitem", { name, exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name, exact: true })).toBeVisible();
 });
 
 it("moves visible projects past settled ones while preserving their group membership", async () => {

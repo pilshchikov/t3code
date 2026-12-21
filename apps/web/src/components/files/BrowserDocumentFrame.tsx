@@ -82,6 +82,9 @@ const HTML_RENDER_SHORTCUT_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
   "structure.open",
   "thread.previous",
   "thread.next",
+  "thread.history.back",
+  "thread.history.forward",
+  "threadSwitcher.toggle",
   ...THREAD_JUMP_KEYBINDING_COMMANDS,
   ...PROJECT_KEYBINDING_COMMANDS,
   // Share Cmd/Ctrl+digit with thread jumps, and act only while the picker is open.

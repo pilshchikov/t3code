@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { ArchiveRestoreIcon, CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
@@ -251,6 +251,91 @@ function RailNewGroupForm({
           Create group
         </Button>
       </div>
+    </>
+  );
+}
+
+export function RailSettledProjectsPopover({
+  open,
+  anchor,
+  projects,
+  onClose,
+  onOpen,
+  onUnsettle,
+}: {
+  open: boolean;
+  anchor: PopoverAnchor;
+  projects: ReadonlyArray<SidebarProjectSnapshot>;
+  onClose: () => void;
+  onOpen: (projectKey: string) => void;
+  onUnsettle: (projectKey: string) => void;
+}) {
+  return (
+    <RailPopover open={open} anchor={anchor} title="Settled projects" onClose={onClose}>
+      {open ? (
+        <RailSettledProjectsList projects={projects} onOpen={onOpen} onUnsettle={onUnsettle} />
+      ) : null}
+    </RailPopover>
+  );
+}
+
+function RailSettledProjectsList({
+  projects,
+  onOpen,
+  onUnsettle,
+}: {
+  projects: ReadonlyArray<SidebarProjectSnapshot>;
+  onOpen: (projectKey: string) => void;
+  onUnsettle: (projectKey: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const matches = projects.filter((project) => project.displayName.toLowerCase().includes(needle));
+  return (
+    <>
+      <p className="text-sm font-semibold">Settled projects</p>
+      <Input
+        size="sm"
+        autoFocus
+        aria-label="Find a settled project"
+        placeholder="Find a project"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || !matches[0]) return;
+          event.preventDefault();
+          onOpen(matches[0].projectKey);
+        }}
+      />
+      <ul aria-label="Settled projects" className="flex max-h-80 flex-col overflow-y-auto">
+        {matches.map((project) => (
+          <li
+            key={project.projectKey}
+            className="flex items-center gap-1 rounded-md hover:bg-accent focus-within:bg-accent"
+          >
+            <button
+              type="button"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              onClick={() => onOpen(project.projectKey)}
+            >
+              <ProjectFavicon project={project} className="size-5" />
+              <span className="min-w-0 flex-1 truncate">{project.displayName}</span>
+            </button>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              title="Unsettle project"
+              aria-label={`Unsettle ${project.displayName}`}
+              onClick={() => onUnsettle(project.projectKey)}
+            >
+              <ArchiveRestoreIcon />
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {matches.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No matching projects.</p>
+      ) : null}
     </>
   );
 }

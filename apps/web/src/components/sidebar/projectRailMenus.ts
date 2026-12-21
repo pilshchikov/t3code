@@ -68,27 +68,6 @@ export function buildRailProjectMenu(input: {
   ];
 }
 
-function buildSettledProjectsMenu(
-  projects: ReadonlyArray<{ readonly projectKey: string; readonly displayName: string }>,
-): ContextMenuItem[] {
-  return [
-    { id: "header", label: "Settled projects", header: true },
-    ...projects.map((project) => ({
-      id: `open:${project.projectKey}`,
-      label: project.displayName,
-    })),
-    {
-      id: "unsettle",
-      label: "Unsettle project",
-      separatorBefore: true,
-      children: projects.map((project) => ({
-        id: `unsettle:${project.projectKey}`,
-        label: project.displayName,
-      })),
-    },
-  ];
-}
-
 export function buildRailGroupMenu(input: {
   readonly group: RailGroup;
   readonly summary: string;
@@ -142,10 +121,7 @@ export function buildRailGroupMenu(input: {
 export function buildRailBackgroundMenu(input: {
   readonly named: boolean;
   readonly hasGroups: boolean;
-  readonly settledProjects: ReadonlyArray<{
-    readonly projectKey: string;
-    readonly displayName: string;
-  }>;
+  readonly hasSettledProjects: boolean;
 }): ContextMenuItem[] {
   return [
     { id: "new-group", label: "New group", icon: "folder-tree" },
@@ -154,8 +130,7 @@ export function buildRailBackgroundMenu(input: {
       id: "settled-projects",
       label: "Settled projects",
       icon: "archive",
-      disabled: input.settledProjects.length === 0,
-      children: buildSettledProjectsMenu(input.settledProjects),
+      disabled: !input.hasSettledProjects,
     },
     {
       id: "expand-all",

@@ -132,9 +132,16 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
           (binding) => [binding.command, binding.key] as const,
         ),
       );
+      const keysFor = (command: string) =>
+        SharedKeybindings.DEFAULT_KEYBINDINGS.filter((binding) => binding.command === command).map(
+          (binding) => binding.key,
+        );
 
-      assert.equal(defaultsByCommand.get("thread.previous"), "mod+shift+[");
-      assert.equal(defaultsByCommand.get("thread.next"), "mod+shift+]");
+      assert.deepStrictEqual(keysFor("thread.previous"), ["mod+shift+[", "ctrl+shift+tab"]);
+      assert.deepStrictEqual(keysFor("thread.next"), ["mod+shift+]", "ctrl+tab"]);
+      assert.equal(defaultsByCommand.get("thread.history.back"), "mod+shift+arrowleft");
+      assert.equal(defaultsByCommand.get("thread.history.forward"), "mod+shift+arrowright");
+      assert.equal(defaultsByCommand.get("threadSwitcher.toggle"), "mod+e");
       assert.equal(defaultsByCommand.get("thread.copyReference"), "mod+shift+c");
       assert.equal(defaultsByCommand.get("thread.settle"), "mod+shift+s");
       // mod+1..9 recall project slots in this fork; thread.jump.* stays a bindable command.

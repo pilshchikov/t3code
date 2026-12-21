@@ -15368,6 +15368,7 @@
     ]
   ],
   "095a31bac63ac346": "Det gick inte att uppdatera trådens pull request",
+  "967cb176e2d51205": "Projekt och trådar",
   "9ac86d9a92dfda2c": "aktuell",
   "bbfee7d6375fc94b": [["position"], " av ", ["count"]],
   "f52752fa2ecef485": "Aktuell",
@@ -17217,6 +17218,9 @@
   "7becdc6f3255bcdb": "Sidofält: växla",
   "a18ad75272919742": "Senaste trådar: nästa",
   "ce5ca2a15e248983": "Senaste trådar: föregående",
+  "5913e36c03672d25": "Trådhistorik: Bakåt",
+  "99d9b19b944658b9": "Trådhistorik: Framåt",
+  "71e24561c9440278": "Projekt och trådar: Växla",
   "1f7a97cb2d7aeefd": "Navigering: bakåt",
   "c772c85d5f2f8eea": "Navigering: framåt",
   "4cedf35251137750": "Terminal: växla",
@@ -21273,6 +21277,9 @@
   "f2c2d92538d121a6": "Misslyckades",
   "615d2fdc0a93bb24": "Väckt",
   "3289313a9cc92802": "Klar",
+  "33efcd482ba68316": "Inga trådar i det här projektet",
+  "a37fcffc2e88785c": "Öppna",
+  "5671d471000aa289": "Stäng",
   "915c92ecde05b381": "Väntar",
   "231c9f85d96ddef0": ["Ärende ", ["key"], ": ", ["title"], ", ", ["state"]],
   "aa39617918698ec0": [

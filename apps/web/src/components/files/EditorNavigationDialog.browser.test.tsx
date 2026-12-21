@@ -199,7 +199,7 @@ describe("EditorNavigationDialog", () => {
     await screen.unmount();
   });
 
-  it("opens persisted recent files with Cmd+E", async () => {
+  it("opens persisted recent files with Cmd+Option+E", async () => {
     setup();
     useEditorNavigationStore.setState({
       recentFilesByWorkspace: {
@@ -212,8 +212,10 @@ describe("EditorNavigationDialog", () => {
 
     window.dispatchEvent(
       new KeyboardEvent("keydown", {
-        key: "e",
+        key: "´",
+        code: "KeyE",
         metaKey: true,
+        altKey: true,
         bubbles: true,
         cancelable: true,
       }),

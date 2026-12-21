@@ -1,18 +1,9 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import {
-  parseScopedThreadKey,
-  scopedThreadKey,
-  scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
-import { threadKey } from "@t3tools/client-runtime/state/entities";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { threadSearchRecency } from "@t3tools/client-runtime/state/thread-search";
+import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
-import { movedThreadCopyKeys } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
-import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { type AtomRegistry } from "effect/reactivity";
@@ -26,7 +17,6 @@ import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { registerCommands } from "../../shortcuts/dispatcher";
 import { useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentIdentities, useEnvironmentMachines } from "../../state/environments";
-import { environmentThreadShells } from "../../state/threads";
 import {
   buildThreadRouteParams,
   isThreadRoutePathname,
@@ -57,6 +47,13 @@ import {
   type SwitcherOpen,
   type SwitcherResult,
 } from "./recentThreadSwitcher.logic";
+import {
+  OPEN_MODAL_SELECTOR,
+  readListedThreads,
+  readOpenableThreadKeys,
+  recentUseOf,
+  threadKeyOf,
+} from "./recentThreadSources";
 import { recentThreadList } from "./recentThreadVisits.logic";
 import {
   readThreadVisits,
@@ -75,13 +72,6 @@ interface SwitcherView {
 
 type Dispatch = (event: SwitcherEvent) => void;
 
-const threadKeyOf = (thread: Pick<EnvironmentThreadShell, "environmentId" | "id">) =>
-  scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
-
-// Closed popups can stay mounted, so only open ones count.
-const MODAL_SELECTOR =
-  '[data-slot="dialog-popup"][data-open],[data-slot="alert-dialog-popup"][data-open],[data-slot="sheet-popup"][data-open]';
-
 // Window listeners added after the dispatcher's, such as the chat's while the terminal is
 // focused, act on handled keys too.
 function takeEvent(event: KeyboardEvent) {
@@ -96,18 +86,7 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
   let stop: (() => void) | null = null;
   const listeners = new Set<() => void>();
 
-  // Persisted, non-archived, non-hidden, non-moved threads (includes subagents opened in main view).
-  const openableThreadKeys = () => {
-    const active = registry
-      .get(environmentThreadShells.visibleThreadShellsAtom)
-      .filter((t) => t.archivedAt === null);
-    const moved = movedThreadCopyKeys(active);
-    return new Set(
-      active
-        .filter((t) => !moved.has(threadKey(scopeThreadRef(t.environmentId, t.id))))
-        .map(threadKeyOf),
-    );
-  };
+  const openableThreadKeys = () => readOpenableThreadKeys(registry);
 
   const routeThreadRef = () => resolveThreadRouteRef(router.state.matches.at(-1)?.params ?? {});
 
@@ -138,10 +117,9 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
 
   const readList = (backwards: boolean) => {
     const { keys, ownCount } = recentThreadList(readThreadVisits(), openableThreadKeys(), () =>
-      registry.get(environmentThreadShells.liveNavigationThreadShellsAtom).map((thread) => ({
+      readListedThreads(registry).map((thread) => ({
         key: threadKeyOf(thread),
-        // Not `threadSearchSubject`: its cache holds one subject per shell, the palette's.
-        recentUse: threadRecentUse(threadSearchRecency(thread)),
+        recentUse: recentUseOf(thread),
       })),
     );
     // The first row is covered unless the window is on its thread. The latest location already
@@ -168,7 +146,8 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
   };
 
   const open = (event: KeyboardEvent, backwards: boolean) => {
-    if (isCommandPaletteOpen() || document.querySelector(MODAL_SELECTOR) !== null) return false;
+    if (isCommandPaletteOpen() || document.querySelector(OPEN_MODAL_SELECTOR) !== null)
+      return false;
     takeEvent(event);
     const list = readList(backwards);
     // Only Ctrl is held for the list; any other binding switches at once.

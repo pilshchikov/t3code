@@ -1,3 +1,9 @@
+import {
+  EMPTY_THREAD_HISTORY,
+  recordHistoryVisit,
+  type ThreadHistory,
+} from "./threadHistory.logic";
+
 /** This window's thread visits, most recent first. Lives in memory only. */
 let visits: readonly string[] = [];
 
@@ -7,6 +13,17 @@ export function readThreadVisits(): readonly string[] {
 
 export function recordThreadVisit(threadKey: string): void {
   visits = [threadKey, ...visits.filter((key) => key !== threadKey)];
+  history = recordHistoryVisit(history, threadKey);
+}
+
+let history: ThreadHistory = EMPTY_THREAD_HISTORY;
+
+export function readThreadHistory(): ThreadHistory {
+  return history;
+}
+
+export function setThreadHistory(next: ThreadHistory): void {
+  history = next;
 }
 
 let switcherOpen = false;

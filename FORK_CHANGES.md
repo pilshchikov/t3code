@@ -1,5 +1,22 @@
 # Fork Changes
 
+## Keyboard thread switching and settled project icons, 2026-12-21
+
+- `mod+e` opens a two-column switcher: projects on the left and their threads on the right, both by
+  last use. Enter opens the thread and scopes the sidebar to its project
+  (`recentThreads/ProjectThreadSwitcher.tsx`, `projectThreadSwitcher.logic.ts`). The Files panel's
+  recent files moved from `mod+e` to `mod+alt+e` (`files/EditorNavigationDialog.tsx`).
+- `mod+shift+arrowleft` and `mod+shift+arrowright` step through the last ten opened threads
+  (`recentThreads/threadHistory.logic.ts`). After a restart the history continues into recently used
+  threads. A sidebar scoped to one project follows; All projects stays as it is. The shortcuts
+  replace selecting to the line start or end in text fields.
+- New commands: `threadSwitcher.toggle`, `thread.history.back`, `thread.history.forward`.
+- The project rail's Settled projects entry opens a searchable list with project icons instead of a
+  text submenu (`sidebar/ProjectRailGroupPopovers.tsx`, `projectRailMenus.ts`).
+- Web and desktop only. The mobile clients have no project rail or shortcut list for these.
+- Validation: `vp run check`, `vp run i18n:check`, the two logic test files, web shortcut and sidebar
+  unit tests, and server, shared and contract keybinding tests. Browser tests were updated but not run.
+
 ## Upstream integration, 2026-12-21 (d690956b6f)
 
 - Merged 1257 upstream commits on top of `52e66c706c`.
@@ -4280,7 +4297,7 @@ fork-specific behavior so future upstream syncs are easier to review.
     parameters, and text use source-content search through the server workspace index.
   - The Actions scope exposes relevant T3 Code commands, including settings, command palette,
     file explorer, workspace refresh, and tab visibility.
-  - Cmd+E opens recent editor files. Recents are persisted per environment and workspace in client
+  - Cmd+Option+E opens recent editor files. Recents are persisted per environment and workspace in client
     storage and survive desktop app updates.
   - Cmd-clicking an identifier searches exact workspace definitions/usages. A single target opens
     directly; multiple targets open a searchable chooser and reveal the selected source line.

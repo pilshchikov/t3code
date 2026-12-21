@@ -218,14 +218,15 @@ export function EditorNavigationDialog(props: EditorNavigationDialogProps) {
     setOpen(true);
   }, []);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Owns the window Double-Shift and Cmd+E listeners that open the dialog.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Owns the window Double-Shift and Cmd+Option+E listeners that open the dialog.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if (event.key !== "Shift" && !event.metaKey && !event.ctrlKey && !event.altKey) {
         lastShiftReleasedAtRef.current = 0;
       }
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "e") {
+      // Option changes the typed character on macOS, so this reads the physical key.
+      if ((event.metaKey || event.ctrlKey) && event.altKey && event.code === "KeyE") {
         event.preventDefault();
         event.stopPropagation();
         openRecent();
