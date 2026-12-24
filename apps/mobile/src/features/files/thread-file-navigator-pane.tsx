@@ -1,12 +1,24 @@
 import { resolveFilesystemReadAccess } from "@t3tools/client-runtime/state/filesystem";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { environmentSession } from "../../state/session";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { SymbolView } from "../../components/ui/AppSymbol";
-import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { useGT, useMessages } from "gt-react-native";
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEnvironmentQuery } from "../../state/query";
+import { useEnvironmentConnection } from "../../state/presentation";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import { FileTreeBrowser } from "./FileTreeBrowser";
+import { useFileTreeEntries } from "./useFileTreeEntries";
+import { preloadWorkspaceFileContents } from "./preload-workspace-file";
+import { SymbolView } from "../../components/ui/AppSymbol";
+import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";
+import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
+import { FilesHeader } from "./FilesHeader";
+import { nativeHeaderScrollEdgeEffects } from "../../native/StackHeader";
+import { useUniwindTheme } from "../../lib/useUniwindTheme";
+import { NativeInspectorContent } from "../../native/NativeInspectorContent";
+import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 import { Platform, Pressable, View, type NativeSyntheticEvent } from "react-native";
 import {
   Screen,
@@ -15,19 +27,6 @@ import {
   ScreenStackHeaderSearchBarView,
   SearchBar,
 } from "react-native-screens";
-
-import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
-import { FilesHeader } from "./FilesHeader";
-import { nativeHeaderScrollEdgeEffects } from "../../native/StackHeader";
-import { useUniwindTheme } from "../../lib/useUniwindTheme";
-import { useEnvironmentQuery } from "../../state/query";
-import { useEnvironmentConnection } from "../../state/presentation";
-import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import { FileTreeBrowser } from "./FileTreeBrowser";
-import { NativeInspectorContent } from "../../native/NativeInspectorContent";
-import { useFileTreeEntries } from "./useFileTreeEntries";
-import { preloadWorkspaceFileContents } from "./preload-workspace-file";
-import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 
 export function ThreadFileNavigatorPane(props: {
   readonly renderHeader?: (input: {

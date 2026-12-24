@@ -1,16 +1,15 @@
-import type {
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2Run,
-  OrchestrationV2ThreadShell,
-  OrchestrationV2TurnItem,
-  ThreadId,
-  ThreadPullRequestLink,
-  PeerThreadWatch,
-} from "@t3tools/contracts";
-import { isOrchestrationV2WorkActive, RunId } from "@t3tools/contracts";
+import { type ThreadId, RunId } from "@t3tools/contracts/baseSchemas";
+import {
+  type OrchestrationV2PendingBackgroundTask,
+  type OrchestrationV2ProviderThread,
+  type OrchestrationV2Run,
+  type OrchestrationV2ThreadShell,
+  type OrchestrationV2TurnItem,
+  isOrchestrationV2WorkActive,
+  type PeerThreadWatch,
+} from "@t3tools/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as Predicate from "effect/Predicate";
-
 import { resolveT3McpToolId } from "./t3McpToolPresentation.ts";
 
 const BACKGROUND_TURN_ITEM_TYPES = new Set<OrchestrationV2TurnItem["type"]>([
@@ -28,14 +27,6 @@ const EXECUTION_TURN_ITEM_TYPES = new Set<OrchestrationV2TurnItem["type"]>([
   "compaction",
 ]);
 
-const TERMINAL_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
-  "cancelled",
-  "completed",
-  "failed",
-  "interrupted",
-  "rolled_back",
-]);
-
 // waiting is completed work awaiting checkpoints; exclude rolled_back entirely because provider threads are not run-tied.
 const SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES = new Set<OrchestrationV2Run["status"]>([
   "cancelled",
@@ -44,8 +35,6 @@ const SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES = new Set<OrchestrationV2Run["sta
   "interrupted",
   "waiting",
 ]);
-
-void TERMINAL_RUN_STATUSES;
 
 export type PendingBackgroundWorkTask = OrchestrationV2PendingBackgroundTask;
 
@@ -189,15 +178,6 @@ function subagentChildKey(item: PendingBackgroundWorkTurnItem): string | null {
   return remote === undefined ? null : `${remote.environmentId}:${remote.threadId}`;
 }
 
-function isLatestRunSettledForBackgroundWait(
-  latestRun: PendingBackgroundWorkRun | null | undefined,
-): boolean {
-  if (latestRun === undefined || latestRun === null) {
-    return false;
-  }
-  return SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES.has(latestRun.status);
-}
-
 function isPersistentDynamicToolInput(input: unknown): boolean {
   if (input === null || typeof input !== "object" || Array.isArray(input)) {
     return false;
@@ -315,7 +295,7 @@ export function derivePendingBackgroundWork(input: {
       ...peerWatchTasks(input.peerThreadWatches),
     ];
   }
-  if (!isLatestRunSettledForBackgroundWait(input.latestRun)) {
+  if (!SETTLED_FOR_BACKGROUND_WAIT_RUN_STATUSES.has(input.latestRun.status)) {
     return [];
   }
 

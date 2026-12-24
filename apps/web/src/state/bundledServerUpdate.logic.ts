@@ -1,5 +1,6 @@
 import type { ConnectionCatalogEntry } from "@t3tools/client-runtime/connection";
-import type { BundledServerRuntime, ServerConfig } from "@t3tools/contracts";
+import type { BundledServerRuntime } from "@t3tools/contracts/ipc";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 
 export function sshServerUpdateTarget(entry: ConnectionCatalogEntry) {

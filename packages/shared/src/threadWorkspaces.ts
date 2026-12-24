@@ -1,11 +1,11 @@
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import type {
-  OrchestrationV2ThreadShell,
   ProjectFolderSettings,
   ProjectTrackedFolder,
   ProjectWorkspaceColor,
-  TaskFolder,
-  ThreadWorkspaceSelection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
+import type { ThreadWorkspaceSelection } from "@t3tools/contracts/threadWorkspace";
+import type { TaskFolder } from "@t3tools/contracts/workspaceFolders";
 
 export const PRIMARY_WORKSPACE_BUSY_MESSAGE =
   "The primary checkout cannot change while this thread has active or background work. Wait for it to finish or press Stop first.";

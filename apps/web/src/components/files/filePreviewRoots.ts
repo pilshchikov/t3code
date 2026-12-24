@@ -1,4 +1,4 @@
-import type { VcsRef } from "@t3tools/contracts";
+import type { VcsRef } from "@t3tools/contracts/git";
 
 export interface FileWorktreeOption {
   readonly path: string;

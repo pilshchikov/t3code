@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
-import type { ServerProviderUsageWindow } from "@t3tools/contracts";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import { formatResetAt } from "@t3tools/shared/limitsFormat";
 import {
   collectLimitAccounts,
@@ -14,7 +14,6 @@ import {
 import { part, plural, T, useGT } from "gt-react";
 import { TicketIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-
 import { cn } from "../../lib/utils";
 import { environmentPresentations } from "../../state/presentation";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";

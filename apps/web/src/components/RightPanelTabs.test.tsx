@@ -1,10 +1,9 @@
-import type { DesktopPreviewFavicon, PreviewSessionSnapshot } from "@t3tools/contracts";
+import type { DesktopPreviewFavicon } from "@t3tools/contracts/ipc";
+import type { PreviewSessionSnapshot } from "@t3tools/contracts/preview";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { describe, expect, it } from "vite-plus/test";
-
 import { renderStaticMarkup } from "../../test/staticMarkup";
 import { OwnerWindowContext } from "../lib/ownerWindow";
-
 import { RightPanelTabs, surfaceShortcutActionForKey } from "./RightPanelTabs";
 
 function shortcutEvent(

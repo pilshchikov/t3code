@@ -12,7 +12,8 @@ import {
   type PreparedConnection,
 } from "@t3tools/client-runtime/connection";
 import type { RpcSession } from "@t3tools/client-runtime/rpc";
-import { EnvironmentId, WS_METHODS } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 
 const { call, watch } = vi.hoisted(() => ({ call: vi.fn(), watch: vi.fn() }));
 vi.mock("@t3tools/client-runtime/rpc", () => ({

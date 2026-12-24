@@ -5,22 +5,20 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  DEFAULT_SERVER_SETTINGS,
   PEER_FILE_CHUNK_BYTES,
   PEER_FILE_MAX_CHUNK_BYTES,
   type PeerFilesError,
   type PeerRelayReply,
   type PeerRelayRequest,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/peers";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
-
 import * as ServerConfig from "../config.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";

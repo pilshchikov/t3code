@@ -1,6 +1,6 @@
 import * as NetService from "@t3tools/shared/Net";
 import { isWildcardHost, normalizeHostname } from "@t3tools/shared/hostClassification";
-import { DesktopBackendBootstrap } from "@t3tools/contracts";
+import { DesktopBackendBootstrap } from "@t3tools/contracts/desktopBootstrap";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -14,7 +14,7 @@ import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as CliError from "effect/cli/CliError";
-
+import { isRemoteReachableHost } from "../auth/utils.ts";
 import { readBootstrapEnvelope } from "../bootstrap.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
@@ -360,6 +360,8 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   const host = Option.getOrElse(explicitHost, () =>
     privateNetworkOnly ? "0.0.0.0" : mode === "desktop" ? "127.0.0.1" : undefined,
   );
+  const loopbackByDefault =
+    Option.isNone(normalizedFlags.host) && env.host === undefined && !isRemoteReachableHost(host);
   const port = yield* Option.match(
     resolveOptionPrecedence(
       normalizedFlags.port,
@@ -393,6 +395,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     serverTracePath,
     host,
     ...(privateNetworkOnly ? { privateNetworkOnly } : {}),
+    ...(loopbackByDefault ? { loopbackByDefault } : {}),
     staticDir,
     devUrl,
     ...(devAuthToken === undefined ? {} : { devAuthToken }),

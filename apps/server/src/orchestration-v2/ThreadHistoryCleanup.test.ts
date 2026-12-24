@@ -7,8 +7,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Tracer from "effect/Tracer";
 import * as SqlClient from "effect/sql/SqlClient";
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
-
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as Sqlite from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";

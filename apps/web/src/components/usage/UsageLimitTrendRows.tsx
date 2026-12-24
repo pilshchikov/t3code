@@ -1,4 +1,7 @@
-import type { UsageLimitHistory, UsageLimitHistoryPoint } from "@t3tools/contracts";
+import type {
+  UsageLimitHistory,
+  UsageLimitHistoryPoint,
+} from "@t3tools/contracts/usageLimitHistory";
 import { formatAgo, formatResetAt } from "@t3tools/shared/limitsFormat";
 import {
   useMemo,
@@ -6,7 +9,6 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-
 import { cn } from "../../lib/utils";
 import { ClaudeAI, OpenAI } from "../Icons";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";

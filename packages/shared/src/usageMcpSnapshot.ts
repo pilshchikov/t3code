@@ -1,9 +1,6 @@
-import {
-  isProviderAvailable,
-  type McpUsageLimitsSnapshot,
-  type ServerProvider,
-  type UsageLimitSourceSnapshots,
-} from "@t3tools/contracts";
+import type { UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
+import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
+import type { McpUsageLimitsSnapshot } from "@t3tools/contracts/usageMcp";
 
 export function usageMcpSnapshot(
   providers: ReadonlyArray<ServerProvider>,

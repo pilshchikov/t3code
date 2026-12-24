@@ -1,7 +1,6 @@
-import { dismissContextMenu } from "./contextMenuFallback";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { showContextMenuFallback } from "./contextMenuFallback";
+import { dismissContextMenu, showContextMenuFallback } from "./contextMenuFallback";
 
 type FakeListener = (event: FakeDomEvent) => void;
 
@@ -68,6 +67,10 @@ class FakeElement {
 
   matches(_selector: string) {
     return false;
+  }
+
+  getAttribute(name: string) {
+    return this.attributes.get(name) ?? null;
   }
 
   setAttribute(name: string, value: string) {

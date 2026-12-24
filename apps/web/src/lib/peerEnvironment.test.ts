@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import {
   EnvironmentSupervisor,
   PrimaryConnectionTarget,
@@ -13,14 +13,10 @@ import {
 } from "@t3tools/client-runtime/connection";
 import type { RpcSession } from "@t3tools/client-runtime/rpc";
 import type { EnvironmentShellState } from "@t3tools/client-runtime/state/shell";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  EnvironmentAuthorizationError,
-  AuthOrchestrationReadScope,
-  WS_METHODS,
-  ProjectId,
-} from "@t3tools/contracts";
+import { EnvironmentAuthorizationError, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { resetAppAtomRegistryForTests } from "../rpc/atomRegistry";
 const state = vi.hoisted(() => ({
   call: vi.fn(),

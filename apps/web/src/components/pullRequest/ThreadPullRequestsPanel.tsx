@@ -1,19 +1,9 @@
-import {
-  PULL_REQUEST_ROW_CLASS,
-  PULL_REQUEST_ROW_NUMBER_CLASS,
-  PullRequestRowGlyph,
-  PullRequestRowLines,
-  PullRequestRowAuthor,
-  PullRequestRowBranches,
-} from "./PullRequestListRow";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
-import type {
-  EnvironmentId,
-  PullRequestRef,
-  ScopedThreadRef,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import {
   sourceControlClients,
   UNKNOWN_SOURCE_CONTROL_CLIENT,
@@ -41,8 +31,7 @@ import {
 } from "lucide-react";
 import { LegendList } from "@legendapp/list/react";
 import { msg, T, useGT, useMessages, Var, select, plural, part, type Msg } from "gt-react";
-import { memo, useCallback, useMemo, useState } from "react";
-
+import { memo, useState, useCallback, useMemo } from "react";
 import {
   COMPOSER_PULL_REQUEST_DRAG_TYPE,
   encodePullRequestDragPayload,
@@ -72,10 +61,17 @@ import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { openLinkPullRequestDialog } from "./LinkPullRequestDialog";
-import { threadPullRequestsOverview } from "./threadPullRequestsOverview";
 import { PullRequestCompactFilterMenu } from "./PullRequestCompactFilterMenu";
 import type { PullRequestFilterOption } from "./PullRequestListFilters";
 import { resolveFilterOptions, SORT_OPTIONS } from "./pullRequestListOptions";
+import {
+  PULL_REQUEST_ROW_CLASS,
+  PULL_REQUEST_ROW_NUMBER_CLASS,
+  PullRequestRowAuthor,
+  PullRequestRowBranches,
+  PullRequestRowGlyph,
+  PullRequestRowLines,
+} from "./PullRequestListRow";
 import {
   PullRequestDiffStat,
   PullRequestReviewDecisionGlyph,
@@ -88,9 +84,9 @@ import {
   PullRequestSpeedModeContext,
   usePullRequestSpeedMode,
 } from "./PullRequestSpeedActions";
-
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { threadPullRequestsOverview } from "./threadPullRequestsOverview";
 
 const SOURCE_LABELS: Record<ThreadPullRequestLink["source"], string | Msg> = {
   manual: msg("Linked by you"),
@@ -345,14 +341,27 @@ function LinkRowImpl({
                   label={
                     stack.kind === "native"
                       ? gt`${{ host: sourceControlClients.hostLabelForChangeRequestUrl(link.url) }} stack of ${{ size: stack.size }}: merging a layer lands the ones below it.`
-                      : gt`${{ size: stack.size }} ${select(
-                          { terms: changeRequestTermKind(linkHost.changeRequest) },
+                      : gt`${plural(
+                          { count: stack.size },
                           {
-                            mr: "merge requests",
-                            cr: "change requests",
-                            other: "pull requests",
+                            one: part`${{ count: stack.size }} ${select(
+                              { terms: changeRequestTermKind(linkHost.changeRequest) },
+                              {
+                                mr: "merge requests",
+                                cr: "change requests",
+                                other: "pull requests",
+                              },
+                            )} chained by base branch.`,
+                            other: part`${{ count: stack.size }} ${select(
+                              { terms: changeRequestTermKind(linkHost.changeRequest) },
+                              {
+                                mr: "merge requests",
+                                cr: "change requests",
+                                other: "pull requests",
+                              },
+                            )} chained by base branch.`,
                           },
-                        )} chained by base branch.`
+                        )}`
                   }
                 >
                   <PullRequestGlyph.stack aria-hidden className="size-3" />

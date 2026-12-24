@@ -1,9 +1,4 @@
-import { useStableCallback } from "~/hooks/useStableCallback";
-import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
-import { useHideTestFiles } from "./diffs/useHideTestFiles";
-import { toolCallDiff } from "../lib/toolCallDiff";
-import type { ReviewDiffPreviewInput } from "@t3tools/contracts";
-import { part, plural, T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { useAtomValue } from "@effect/atom-react";
 import type { FileDiffContentsLoader, FileDiffMetadata } from "@pierre/diffs";
@@ -14,12 +9,10 @@ import {
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadStructure } from "@t3tools/client-runtime/state/shell";
-import {
-  CHECKPOINT_DIFF_TRUNCATED_MARKER,
-  type ReviewBranchCommitsResult,
-  type ScopedThreadRef,
-  type RunId,
-} from "@t3tools/contracts";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
+import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@t3tools/contracts/checkpointDiff";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ReviewBranchCommitsResult, ReviewDiffPreviewInput } from "@t3tools/contracts/review";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -37,21 +30,21 @@ import {
 import {
   memo,
   type MouseEvent,
-  useCallback,
   useEffect,
-  useLayoutEffect,
-  useMemo,
   useRef,
   useState,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
 } from "react";
 import { useCodeViewFileReveal } from "./diffs/useCodeViewFileReveal";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { useOpenInPreferredEditor } from "../editorPreferences";
 import { useFileContextMenuHandler } from "../fileContextMenu";
-import { type DraftId } from "../composerDraftStore";
+import type { DraftId } from "../composerDraftStore";
 import { openDiffFilePrimaryAction } from "../diffFileActions";
+import { toolCallDiff } from "../lib/toolCallDiff";
 import { useCheckpointDiff, useTurnItemDetail } from "~/state/queries";
-import type { DiffTreeFile } from "~/lib/turnDiffTree";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import {
@@ -62,21 +55,22 @@ import {
   useDiffPanelSessionStore,
   useDiffPanelStore,
 } from "../diffPanelStore";
+import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
+import { useHideTestFiles } from "./diffs/useHideTestFiles";
 import { useRenderedAppearance } from "../hooks/useTheme";
 import {
-  buildFileDiffContentVersion,
-  buildFileDiffIdentityKey,
   getDiffLineStat,
   getRenderablePatch,
   useDiffThemeName,
   resolveFileDiffPath,
+  buildFileDiffContentVersion,
+  buildFileDiffIdentityKey,
 } from "../lib/diffRendering";
 import {
   areAllDiffFilesCollapsed,
   toggleAllDiffFiles,
   withNewFilesFolded,
 } from "../lib/diffCollapse";
-import { useWorkspaceMutationRefresh } from "../hooks/useWorkspaceMutationRefresh";
 import {
   useProject,
   useThreadCheckpointSummaries,
@@ -91,8 +85,6 @@ import { DiffFilePathCopyButton } from "./DiffFilePathCopyButton";
 import { DiffPanelLoadingState, DiffPanelShell, type DiffPanelMode } from "./DiffPanelShell";
 import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
-import { DiffFilesTreeNavigator } from "./diffs/DiffFilesTreeNavigator";
-import { ResizableColumns } from "./ui/resizable-columns";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { Button, InlineButton } from "./ui/button";
 import { ToggleGroup, Toggle } from "./ui/toggle-group";
@@ -126,8 +118,8 @@ import { filesystemEnvironment } from "../state/filesystem";
 import { vcsEnvironment } from "../state/vcs";
 import { buildBaseRefChoices, filterBaseRefChoices } from "../lib/baseRefChoices";
 import { createGitDiffFileContentsLoader } from "../lib/diffFileContents";
-import { useProjectEntriesWatchRefresh } from "./files/projectFilesQueryState";
-
+import { useStableCallback } from "~/hooks/useStableCallback";
+import type { DiffTreeFile } from "~/lib/turnDiffTree";
 import { useReviewFilePatches } from "./diffs/useReviewFilePatches";
 import { DiffFileLoadingBoundary } from "./diffs/DiffFileLoadingBoundary";
 import { DiffFileStatus } from "./diffs/DiffFileStatus";
@@ -141,6 +133,10 @@ import {
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
+import { useWorkspaceMutationRefresh } from "../hooks/useWorkspaceMutationRefresh";
+import { DiffFilesTreeNavigator } from "./diffs/DiffFilesTreeNavigator";
+import { ResizableColumns } from "./ui/resizable-columns";
+import { useProjectEntriesWatchRefresh } from "./files/projectFilesQueryState";
 
 type DiffThemeType = "light" | "dark";
 const AUTOMATIC_BASE_REF = "__automatic_base_ref__";
@@ -911,6 +907,7 @@ export default function DiffPanel({
     theme: resolvedTheme,
     previewInput: branchDiffPreviewInput,
     preview: renderablePatch,
+    startsFolded: settings.diffFilesCollapsed,
   });
   const revalidateOnOpen = useRef(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Revalidate cached patches when the external panel becomes visible.
@@ -1656,7 +1653,9 @@ export default function DiffPanel({
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: gitRepository?.name ?? threadFolderName }}`}
             >
-              <span className="truncate">{gitRepository?.name ?? threadFolderName}</span>
+              <span dir={gitRepository ? "ltr" : "auto"} className="truncate">
+                {gitRepository?.name ?? threadFolderName}
+              </span>
               <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-h-80 max-w-72">
@@ -1666,7 +1665,9 @@ export default function DiffPanel({
               >
                 {threadFolderIsRepo ? (
                   <DropdownMenuRadioItem value={THREAD_FOLDER} closeOnClick>
-                    <span className="min-w-0 truncate">{threadFolderName}</span>
+                    <span dir="auto" className="min-w-0 truncate">
+                      {threadFolderName}
+                    </span>
                   </DropdownMenuRadioItem>
                 ) : null}
                 {gitRepositories.map((repository) => (
@@ -1675,7 +1676,9 @@ export default function DiffPanel({
                     value={repository.repositoryPath}
                     closeOnClick
                   >
-                    <span className="min-w-0 truncate">{repository.name}</span>
+                    <span dir="ltr" className="min-w-0 truncate">
+                      {repository.name}
+                    </span>
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
@@ -1689,7 +1692,12 @@ export default function DiffPanel({
               className="min-w-14 max-w-48 shrink"
               aria-label={gt`Repository: ${{ name: selectedSection?.name ?? gt`All repositories` }}`}
             >
-              <span className="truncate">{selectedSection?.name ?? gt`All repositories`}</span>
+              <span
+                dir={selectedSection?.repositoryPath === null ? "auto" : "ltr"}
+                className="truncate"
+              >
+                {selectedSection?.name ?? gt`All repositories`}
+              </span>
               <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-h-80 max-w-72">
@@ -1705,9 +1713,17 @@ export default function DiffPanel({
                 {repositorySections.map((section) => (
                   <DropdownMenuRadioItem key={section.key} value={section.key} closeOnClick>
                     <span className="flex min-w-0 items-center gap-3">
-                      <span className="min-w-0 truncate">{section.name}</span>
+                      <span
+                        dir={section.repositoryPath === null ? "auto" : "ltr"}
+                        className="min-w-0 truncate"
+                      >
+                        {section.name}
+                      </span>
                       {section.relativePath !== "" && section.relativePath !== section.name ? (
-                        <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">
+                        <span
+                          dir="ltr"
+                          className="ml-auto min-w-0 truncate text-xs text-muted-foreground"
+                        >
                           {section.relativePath}
                         </span>
                       ) : null}
@@ -1731,10 +1747,12 @@ export default function DiffPanel({
                   <span className="flex min-w-[min(3rem,calc(100%-2.75rem))] items-center gap-2 overflow-hidden @max-[20rem]/diff-refs:hidden" />
                 }
               >
-                <span className="min-w-0 max-w-48 truncate">{comparisonHeadRef}</span>
+                <span dir="ltr" className="min-w-0 max-w-48 truncate">
+                  {comparisonHeadRef}
+                </span>
                 <ArrowRightIcon className="size-3.5 shrink-0 opacity-70" />
               </TooltipTrigger>
-              <TooltipPopup side="top">
+              <TooltipPopup side="top" dir="ltr">
                 {`${comparisonHeadRef} → ${comparisonBaseRef}`}
               </TooltipPopup>
             </Tooltip>
@@ -1750,7 +1768,7 @@ export default function DiffPanel({
                 <T>vs</T>
               </TooltipTrigger>
               <TooltipPopup side="top">
-                {`${comparisonHeadRef} → ${comparisonBaseRef}`}
+                <bdi dir="ltr">{`${comparisonHeadRef} → ${comparisonBaseRef}`}</bdi>
               </TooltipPopup>
             </Tooltip>
             <Combobox
@@ -1771,7 +1789,9 @@ export default function DiffPanel({
                 className="min-w-9 max-w-48 @max-[20rem]/diff-refs:shrink"
                 aria-label={gt`Change comparison target. Currently ${{ base: comparisonBaseRef }}`}
               >
-                <span className="min-w-0 truncate">{comparisonBaseRef}</span>
+                <span dir="ltr" className="min-w-0 truncate">
+                  {comparisonBaseRef}
+                </span>
                 <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
               </ComboboxTrigger>
               <ComboboxPopup
@@ -1779,6 +1799,7 @@ export default function DiffPanel({
                 className="w-72 min-w-0 max-w-[calc(100vw-1rem)] overflow-hidden [&>[data-slot=combobox-popup]]:min-w-0 [&>[data-slot=combobox-popup]]:overflow-hidden"
               >
                 <ComboboxSearchInput
+                  dir="ltr"
                   placeholder={gt`Search refs...`}
                   value={baseRefQuery}
                   onChange={(event) => setBaseRefQuery(event.target.value)}
@@ -1823,7 +1844,9 @@ export default function DiffPanel({
                         value={item}
                       >
                         <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2rem] items-center overflow-hidden">
-                          <span className="block min-w-0 truncate pe-2">{choice.label}</span>
+                          <span dir="ltr" className="block min-w-0 truncate pe-2">
+                            {choice.label}
+                          </span>
                           {hasBoth ? (
                             <div
                               className="flex justify-end"

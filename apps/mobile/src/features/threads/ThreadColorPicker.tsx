@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { ACCENT_COLOR_OPTIONS, resolveAccentHex } from "@t3tools/shared/accentColors";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { Modal, Pressable, View } from "react-native";
 
 import { AppText } from "../../components/ui/AppText";

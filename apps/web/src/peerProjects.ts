@@ -1,6 +1,6 @@
-import type { EnvironmentId, PeerProject, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { PeerProject } from "@t3tools/contracts/peers";
 import { peerWorkspaceRoots } from "@t3tools/shared/peerEnvironmentSnapshot";
-
 import { getClientSettings } from "./hooks/useSettings";
 import {
   deriveLogicalProjectKeyFromSettings,

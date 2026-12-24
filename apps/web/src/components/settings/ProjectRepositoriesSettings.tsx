@@ -8,18 +8,17 @@ import {
   getBrowseParentPath,
   suggestedTrackedFolders,
 } from "@t3tools/client-runtime/state/projects";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthOrchestrationOperateScope,
   PROJECT_TRACKED_FOLDERS_MAX,
-  type EnvironmentId,
   type ProjectTrackedFolder,
   type ProjectWorkspaceColor,
-  type WorkspaceFolderState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
+import type { WorkspaceFolderState } from "@t3tools/contracts/workspaceFolders";
 import { FolderIcon, PlusIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { useId, useState } from "react";
-
 import { checkProjectAccess, reportProjectFailure } from "../../hooks/useProjectGroupUpdate";
 import type { SidebarProjectGroupMember } from "../../sidebarProjectGrouping";
 import { useEnvironments } from "../../state/environments";
@@ -31,16 +30,6 @@ import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { textDirection } from "../../textDirection";
 import { getEnvironmentBrowsePlatform } from "../CommandPalette.logic";
-import {
-  AgentGuidanceButton,
-  AgentGuidanceDialog,
-  FolderColorButton,
-} from "../FolderSettingsControls";
-import {
-  resolveWorkspaceColor,
-  withFolderSetting,
-  workspaceDirectoryName,
-} from "../../lib/projectWorkspacePresentation";
 import { resolveTrackedFolderInput, trackedFolderDisplayPath } from "./trackedFolders.logic";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -56,6 +45,16 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
+import {
+  AgentGuidanceButton,
+  AgentGuidanceDialog,
+  FolderColorButton,
+} from "../FolderSettingsControls";
+import {
+  resolveWorkspaceColor,
+  withFolderSetting,
+  workspaceDirectoryName,
+} from "../../lib/projectWorkspacePresentation";
 
 const NO_TRACKED_FOLDERS: ReadonlyArray<ProjectTrackedFolder> = [];
 const BROWSE_SUGGESTION_LIMIT = 100;

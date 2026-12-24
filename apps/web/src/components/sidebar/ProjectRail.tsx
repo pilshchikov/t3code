@@ -1,5 +1,4 @@
 import "./projectRail.css";
-
 import { memo, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import {
@@ -19,8 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { ChevronDownIcon, LayersIcon, LayoutDashboardIcon, EllipsisIcon } from "lucide-react";
-import type { ContextMenuItem } from "@t3tools/contracts";
-
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import { openCommandPalette } from "../../commandPaletteBus";
 import { namedClipboardTarget, writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { useIsMobile } from "../../hooks/useMediaQuery";

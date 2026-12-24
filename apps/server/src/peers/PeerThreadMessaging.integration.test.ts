@@ -8,20 +8,18 @@ import {
   EventId,
   MessageId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ThreadId,
   TurnItemId,
-  type ExecutionEnvironmentDescriptor,
-  type PeerRelayReply,
   RunId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts/environment";
+import type { PeerRelayReply } from "@t3tools/contracts/peers";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as OrchestratorMcpService from "../mcp/OrchestratorMcpService.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -36,6 +34,7 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderRegistryMock from "../provider/testUtils/providerRegistryMock.ts";
 import * as ScheduledTasks from "../scheduledTasks/ScheduledTaskService.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
+import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -77,9 +76,13 @@ const backend = ProviderReplayHarness.layerWithRegistry(
   registry,
   { runEffectWorker: false },
 );
+const serverConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-peer-messaging-" }).pipe(
+  Layer.provide(NodeServices.layer),
+);
 const threads = ThreadManagement.layer.pipe(
   Layer.provideMerge(backend),
   Layer.provide(ServerSettings.layerTest()),
+  Layer.provide(serverConfig),
   Layer.provide(CommandReceipts.layer.pipe(Layer.provide(SqlitePersistence.layerMemory))),
 );
 const api = OrchestratorMcpService.layer.pipe(
@@ -111,6 +114,7 @@ const messagingLayer = (environmentId: EnvironmentId) =>
     Layer.provideMerge(recipient),
     Layer.provideMerge(Peers.layer.pipe(Layer.provide(Layer.mock(PeerFiles.PeerFiles)({})))),
     Layer.provide(environmentLayer(environmentId)),
+    Layer.provide(serverConfig),
   );
 const layerTest = messagingLayer(source);
 

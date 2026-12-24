@@ -4,7 +4,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { threadSearchRecency } from "@t3tools/client-runtime/state/thread-search";
 import { movedThreadCopyKeys } from "@t3tools/client-runtime/state/threads";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
-import type { AtomRegistry } from "effect/reactivity";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { environmentThreadShells } from "../../state/threads";
 
@@ -17,7 +17,7 @@ export const recentUseOf = (thread: EnvironmentThreadShell) =>
 
 // Closed popups can stay mounted, so only open ones count.
 export const OPEN_MODAL_SELECTOR =
-  '[data-slot="dialog-popup"][data-open],[data-slot="alert-dialog-popup"][data-open],[data-slot="sheet-popup"][data-open]';
+  '[data-slot="dialog-popup"][data-open],[data-slot="media-dialog-popup"][data-open],[data-slot="alert-dialog-popup"][data-open],[data-slot="sheet-popup"][data-open]';
 
 /** Persisted, non-archived, non-hidden, non-moved threads (includes subagents opened in main view). */
 export function readOpenableThreadKeys(registry: AtomRegistry.AtomRegistry): ReadonlySet<string> {

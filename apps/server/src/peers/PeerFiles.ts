@@ -7,7 +7,6 @@ import * as NodePath from "node:path";
 import * as NodeStream from "node:stream";
 import * as NodeStreamPromises from "node:stream/promises";
 import * as NodeZlib from "node:zlib";
-
 import {
   PEER_FILES_LIST_MAX_ENTRIES,
   type PeerFileEntry,
@@ -24,12 +23,11 @@ import {
   type PeerFilesUnpackInput,
   type PeerFilesUnpackResult,
   type PeerFilesRemovePackInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/peers";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

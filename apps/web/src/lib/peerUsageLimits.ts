@@ -1,7 +1,7 @@
 import { EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { request, subscribe } from "@t3tools/client-runtime/rpc";
-import { WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { usageMcpSnapshot } from "@t3tools/shared/usageMcpSnapshot";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";

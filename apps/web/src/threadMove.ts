@@ -5,14 +5,10 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-  WS_METHODS,
-} from "@t3tools/contracts";
-
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { stackedThreadToast, toastManager } from "./components/ui/toast";
 import { connectionAtomRuntime } from "./connection/runtime";
 import { getClientSettings } from "./hooks/useSettings";

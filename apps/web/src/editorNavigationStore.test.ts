@@ -1,6 +1,5 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
-
 import {
   canGoBack,
   canGoForward,

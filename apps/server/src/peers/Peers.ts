@@ -2,24 +2,24 @@
 /** Requests to other environments are relayed by a client connected to both. */
 import * as NodeCrypto from "node:crypto";
 import * as NodePath from "node:path";
-
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type {
+  PeerEnvironmentReadInput,
+  PeerEnvironmentSnapshot,
+} from "@t3tools/contracts/peerEnvironment";
 import {
-  type EnvironmentId,
-  type PeerEnvironmentReadInput,
-  type PeerEnvironmentSnapshot,
   PEER_FILE_CHUNK_BYTES,
   PEER_FILE_MAX_CHUNK_BYTES,
   type PeerEnvironment,
   PeerFilesFailureCode,
-  OrchestratorMcpFailure,
   type PeerFilesListInput,
   type PeerFilesListResult,
   type PeerRelayOperation,
   type PeerRelayReply,
   type PeerRelayRequest,
   type PeerRelayRespondInput,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/peers";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -28,7 +28,6 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-
 import * as PeerFiles from "./PeerFiles.ts";
 import { normalizeRelativePath } from "./PeerFiles.ts";
 

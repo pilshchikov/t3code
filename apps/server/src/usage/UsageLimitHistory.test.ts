@@ -2,8 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
-import { SqlClient } from "effect/sql";
-import type { UsageLimitHistoryPoint } from "@t3tools/contracts";
+import * as SqlClient from "effect/sql/SqlClient";
+import type { UsageLimitHistoryPoint } from "@t3tools/contracts/usageLimitHistory";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { UsageLimitHistory, layer } from "./UsageLimitHistory.ts";
 

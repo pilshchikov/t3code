@@ -1,6 +1,8 @@
-import { SHARED_ENVIRONMENT_PROXY_PREFIX, type SharedEnvironmentCatalog } from "@t3tools/contracts";
+import {
+  SHARED_ENVIRONMENT_PROXY_PREFIX,
+  type SharedEnvironmentCatalog,
+} from "@t3tools/contracts/environmentSharing";
 import * as Effect from "effect/Effect";
-
 import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";
 import * as ManagedRelay from "../relay/managedRelay.ts";
 import { executeAuthenticatedEnvironmentHttpRequest } from "../state/environmentHttpAuth.ts";

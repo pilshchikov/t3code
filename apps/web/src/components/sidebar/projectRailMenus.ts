@@ -1,5 +1,4 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
-
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import {
   RAIL_GROUP_COLORS,
   railGroupName,

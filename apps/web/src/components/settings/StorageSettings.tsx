@@ -1,9 +1,9 @@
-import { DEFAULT_SETTLED_THREAD_RETENTION_DAYS } from "@t3tools/contracts";
-import type {
-  StorageCleanupReport,
-  StorageCleanupSettings,
-  WorktreeCleanupRules,
-} from "@t3tools/contracts";
+import {
+  type StorageCleanupReport,
+  type StorageCleanupSettings,
+  type WorktreeCleanupRules,
+  DEFAULT_SETTLED_THREAD_RETENTION_DAYS,
+} from "@t3tools/contracts/settings";
 import { resolvePastedPath } from "@t3tools/shared/path";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 import { useRef, useState } from "react";
@@ -25,7 +25,6 @@ import { toastManager } from "../ui/toast";
 import { getMessages, mSource, msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import type { MessageResolver } from "../../i18n/messages";
-
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
@@ -93,6 +92,7 @@ export function WorktreesDirectoryRow() {
           autoCapitalize="none"
           spellCheck={false}
           placeholder={mixed ? gt`Mixed` : gt`Default`}
+          dir="ltr"
           defaultValue={mixed ? "" : settings.worktreesDirectory}
           onFocus={(event) => {
             draft.current = event.target.value;

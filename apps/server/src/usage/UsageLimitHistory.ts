@@ -1,15 +1,15 @@
+import { UsageReadError } from "@t3tools/contracts/usage";
 import {
   UsageLimitHistory as History,
   type UsageLimitHistoryInput,
   type UsageLimitHistoryPoint,
-  UsageReadError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/usageLimitHistory";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { SqlClient } from "effect/sql";
+import * as SqlClient from "effect/sql/SqlClient";
 
 const SAMPLE_MS = 30_000;
 const RETENTION_MS = 90 * 24 * 60 * 60_000;

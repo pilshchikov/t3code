@@ -1,4 +1,4 @@
-import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
 import {
   CheckIcon,
   CircleIcon,
@@ -27,7 +27,6 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-
 import { useComposerDraftStore, type ComposerImageAttachment } from "../../composerDraftStore";
 import { prepareImageForAttachment } from "../../lib/imageCompression";
 import { observeResize } from "../../lib/observeResize";

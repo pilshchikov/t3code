@@ -1,8 +1,6 @@
-import type {
-  ServerProvider,
-  UsageLimitSourceSnapshot,
-  UsageLimitHistoryPoint,
-} from "@t3tools/contracts";
+import type { UsageLimitSourceSnapshot } from "@t3tools/contracts/providerUsageLimits";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { UsageLimitHistoryPoint } from "@t3tools/contracts/usageLimitHistory";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";

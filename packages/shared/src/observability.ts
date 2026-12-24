@@ -11,7 +11,6 @@ import * as References from "effect/References";
 import * as Result from "effect/Result";
 import * as Semaphore from "effect/Semaphore";
 import * as Tracer from "effect/Tracer";
-
 import { makeAsyncRotatingFileSink } from "./logging.ts";
 import { keepRoutineSample, ROUTINE_ATTRIBUTE, SLOW_ROUTINE_SPAN_NANOS } from "./routineSpan.ts";
 

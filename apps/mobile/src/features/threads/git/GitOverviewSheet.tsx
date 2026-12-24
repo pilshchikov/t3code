@@ -1,10 +1,3 @@
-import * as Option from "effect/Option";
-import { useSelectedThreadDetailState } from "../../../state/use-thread-detail";
-import { useThreadMergeBack } from "../useThreadMergeBack";
-import { useThreadProjectTools } from "../../terminal/useThreadProjectTools";
-import { projectScriptMenuLabel } from "@t3tools/shared/projectScriptsCopy";
-import { ThreadColorPicker } from "../ThreadColorPicker";
-import { useEnvironmentScope } from "../../../state/session";
 import * as Dialog from "../../../components/ui/Dialog";
 import { useOpenPullRequest } from "../../../native/useOpenPullRequest";
 import {
@@ -14,14 +7,11 @@ import {
   requiresDefaultBranchConfirmation,
 } from "@t3tools/client-runtime/state/vcs";
 import type { ThreadRepositorySection } from "@t3tools/client-runtime/state/thread-repositories";
-import {
-  AuthTerminalReadScope,
-  AuthTerminalOperateScope,
-  EnvironmentId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { AuthTerminalReadScope, AuthTerminalOperateScope } from "@t3tools/contracts/auth";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { resolveCheckoutBranch } from "@t3tools/client-runtime/checkout-branch";
+import { projectScriptMenuLabel } from "@t3tools/shared/projectScriptsCopy";
 import { changeRequestTermKind } from "../../../lib/changeRequestTerm";
 import {
   CommonActions,
@@ -33,7 +23,6 @@ import { useGT, useMessages, plural, part, select } from "gt-react-native";
 import { use, useEffect, useState } from "react";
 import { RefreshControl } from "../../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
-
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBar } from "../../../components/ui/AppBar";
 import { ListRow } from "../../../components/ui/ListRow";
@@ -67,6 +56,11 @@ import {
   useLinkedPullRequestLines,
 } from "../LinkedPullRequestList";
 import { useLinkedPullRequestActions } from "../useLinkedPullRequestActions";
+import { useQuietThreadStructure } from "../../../state/use-thread-detail";
+import { useThreadMergeBack } from "../useThreadMergeBack";
+import { useThreadProjectTools } from "../../terminal/useThreadProjectTools";
+import { ThreadColorPicker } from "../ThreadColorPicker";
+import { useEnvironmentScope } from "../../../state/session";
 
 type GitOverviewSheetProps = StaticScreenProps<
   {
@@ -105,10 +99,16 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
   const { projectScripts, runProjectScript } = useThreadProjectTools();
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
-  const { selectedThread, selectedThreadProject, selectedEnvironmentRuntime } =
-    useThreadSelection();
-  const detail = useSelectedThreadDetailState();
-  const onMergeBack = useThreadMergeBack(selectedThread, Option.getOrNull(detail.data));
+  const {
+    selectedThread,
+    selectedThreadDetailRef,
+    selectedThreadProject,
+    selectedEnvironmentRuntime,
+  } = useThreadSelection();
+  const onMergeBack = useThreadMergeBack(
+    selectedThread,
+    useQuietThreadStructure(selectedThreadDetailRef)?.projection ?? null,
+  );
   const openPullRequest = useOpenPullRequest({
     replace: presentation === "sheet",
     context: selectedThread ?? undefined,

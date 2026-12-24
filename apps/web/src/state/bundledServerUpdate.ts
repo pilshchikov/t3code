@@ -1,8 +1,5 @@
-import {
-  WS_METHODS,
-  type BundledServerRuntime,
-  type DesktopBundledServerUpdateInput,
-} from "@t3tools/contracts";
+import type { BundledServerRuntime, DesktopBundledServerUpdateInput } from "@t3tools/contracts/ipc";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { subscribe } from "@t3tools/client-runtime/rpc";
 import { createRuntimeCommand } from "@t3tools/client-runtime/state/runtime";

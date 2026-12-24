@@ -1,13 +1,13 @@
+import { CommandId } from "@t3tools/contracts/baseSchemas";
+import type { VcsListRefsResult } from "@t3tools/contracts/git";
 import {
-  CommandId,
   ThreadWorkspaceError,
   ThreadWorkspaceInspectInput,
   ThreadWorkspaceInspectResult,
   ThreadWorkspaceSelectInput,
   ThreadWorkspaceCreateInput,
   ThreadWorkspaceResult,
-  type VcsListRefsResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadWorkspace";
 import {
   PRIMARY_WORKSPACE_BUSY_MESSAGE,
   resolveThreadWorkspaces,

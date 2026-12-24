@@ -1,12 +1,12 @@
 import { useGT } from "gt-react-native";
+import { Pressable, ScrollView } from "react-native";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { Chip } from "../../components/ui/Chip";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { Pressable, ScrollView } from "react-native";
-import { ProjectFavicon } from "../../components/ProjectFavicon";
-import { SymbolView } from "../../components/ui/AppSymbol";
-import { AppText } from "../../components/ui/AppText";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { HomeListFilterMenuEnvironment } from "./home-list-filter-menu";
+import { ProjectFavicon } from "../../components/ProjectFavicon";
+import { AppText } from "../../components/ui/AppText";
 import { findHomeProjectScope, type HomeProjectScope } from "./homeThreadList";
 import type { ProjectNavigationMode } from "./ProjectNavigationPanel";
 

@@ -1,47 +1,48 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
-import { joinHostPath } from "./filePath";
-import { isMarkdownPreviewFile } from "./filePreviewMode";
-import { useFileDownload } from "./useFileDownload";
-import type { EnvironmentId, ProjectEntry } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectEntry } from "@t3tools/contracts/project";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import { resolveEventKeys } from "@t3tools/shared/keybindingMatching";
+import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon, Trash2Icon, XIcon } from "lucide-react";
 import {
   type Ref,
-  useCallback,
-  useDeferredValue,
   useEffect,
   useEffectEvent,
-  useMemo,
   useRef,
   useState,
+  useCallback,
+  useDeferredValue,
+  useMemo,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-
 import { Button } from "~/components/ui/button";
 import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
 import { toastManager } from "~/components/ui/toast";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useComposerHandleContext } from "~/composerHandleContext";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { useTheme } from "~/hooks/useTheme";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
-import { cn, isMacPlatform } from "~/lib/utils";
-import { readLocalApi } from "~/localApi";
 import { useFileContextMenu } from "~/fileContextMenu";
-import { projectEnvironment } from "~/state/projects";
-import { useAtomCommand } from "~/state/use-atom-command";
+import { readLocalApi } from "~/localApi";
+import { joinHostPath } from "./filePath";
+import { isMarkdownPreviewFile } from "./filePreviewMode";
+import { useFileCopy } from "./useFileCopy";
+import { useFileDownload } from "./useFileDownload";
 import { useProjectPathSearch } from "~/state/queries";
-import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
+import { isMacPlatform, cn } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { NativeProjectFileTree } from "./NativeProjectFileTree";
 import { useProjectDirectoryListings, useProjectEntriesQuery } from "./projectFilesQueryState";
 import { mergeDirectoryListings } from "./directoryListings";
 import { useGitDetailedStatus } from "./gitChangesState";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
+import { projectEnvironment } from "~/state/projects";
+import { useAtomCommand } from "~/state/use-atom-command";
 
 function ExpandedDirectory(props: {
   environmentId: EnvironmentId;
@@ -143,6 +144,7 @@ function FileSearchField({
     <InputGroup variant="ghost" className="h-7 min-w-0 flex-1">
       {/* Native search inputs clear on Escape even during IME composition. */}
       <InputGroupInput
+        dir="ltr"
         ref={ref}
         type="text"
         role="searchbox"
@@ -210,6 +212,7 @@ export default function FileBrowserPanel({
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
   const downloadFile = useFileDownload(environmentId);
+  const copyFile = useFileCopy(environmentId);
   const entriesQuery = useProjectEntriesQuery(environmentId, cwd, "", active);
   const [expandedDirectories, setExpandedDirectories] = useState<readonly string[]>([]);
   const directoryListings = useProjectDirectoryListings(environmentId, cwd, expandedDirectories);
@@ -508,6 +511,7 @@ export default function FileBrowserPanel({
           ...(downloadFile && isFile
             ? [{ id: "download", label: gt({ context: "verb, saves a file" })`Download` }]
             : []),
+          ...(copyFile && isFile ? [{ id: "copy-file", label: gt`Copy file` }] : []),
           ...(isFile ? [{ id: "copy-mention", label: gt`Copy mention` }] : []),
           { id: "copy-absolute-path", label: gt`Copy absolute path` },
           ...(isFile ? [{ id: "add-to-chat", label: gt`Add to chat` }] : []),
@@ -536,6 +540,10 @@ export default function FileBrowserPanel({
       }
       if (clicked === "download") {
         downloadFile?.(cwd, projectPanelPath(relativePath));
+        return;
+      }
+      if (clicked === "copy-file") {
+        copyFile?.(cwd, projectPanelPath(relativePath));
         return;
       }
       if (clicked === "copy-mention") {

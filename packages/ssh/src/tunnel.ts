@@ -1,19 +1,14 @@
 import {
-  bundledRuntimeActivationScript,
-  bundledRuntimeProbeScript,
-  bundledRuntimeUploadScript,
-} from "./bundledRuntime.ts";
-import {
-  type BundledServerRuntime,
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopBootstrap";
 import type {
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentEnsureOptions,
   DesktopSshEnvironmentTarget,
-} from "@t3tools/contracts";
+  BundledServerRuntime,
+} from "@t3tools/contracts/ipc";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { waitForHttpReady as waitForHttpReadyShared } from "@t3tools/shared/httpReadiness";
 import { cliReleaseDownloadBaseUrl } from "@t3tools/shared/cliRelease";
 import {
@@ -40,9 +35,9 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { HttpClient } from "effect/http";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
-
+import * as HttpClient from "effect/http/HttpClient";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as SshAuth from "./auth.ts";
 import {
   baseSshArgs,
@@ -67,6 +62,11 @@ import {
   SshPasswordPromptError,
   SshReadinessError,
 } from "./errors.ts";
+import {
+  bundledRuntimeActivationScript,
+  bundledRuntimeProbeScript,
+  bundledRuntimeUploadScript,
+} from "./bundledRuntime.ts";
 
 const DEFAULT_REMOTE_PORT = 3773;
 const REMOTE_PORT_SCAN_WINDOW = 200;

@@ -1,4 +1,3 @@
-import { type OrchestrationV2ProviderSession } from "@t3tools/contracts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
@@ -10,24 +9,40 @@ import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { TestClock } from "effect/testing";
+import * as TestClock from "effect/testing/TestClock";
 import * as SqlClient from "effect/sql/SqlClient";
 import type * as Statement from "effect/sql/Statement";
 import * as Sqlite from "./persistence/Sqlite.ts";
 import { checkpointRefForScopeOrdinal } from "./orchestration-v2/CheckpointService.ts";
 import {
+  CheckpointScopeId,
+  EventId,
+  ProjectId,
+  ProviderSessionId,
+  RunId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ServerCommand,
+  OrchestrationV2ThreadShell,
+  OrchestrationV2ProviderSession,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
   DEFAULT_SERVER_SETTINGS,
   type WorktreeKeepWhen,
   type StorageCleanupSettings,
-  type TerminalSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ServerConfig from "./config.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
-import * as ThreadHistoryCleanup from "./orchestration-v2/ThreadHistoryCleanup.ts";
 import * as CheckpointCaptureIndex from "./vcs/checkpointCaptureIndex.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
@@ -46,28 +61,14 @@ import * as TerminalManager from "./terminal/Manager.ts";
 import { ServerActivation } from "./serverActivation.ts";
 import { withTurnStartLease } from "./workspace/workspaceLease.ts";
 import { describe, expect, it } from "@effect/vitest";
-import {
-  CheckpointScopeId,
-  EventId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  RunId,
-  RuntimeRequestId,
-  ThreadId,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
-import * as Path from "effect/Path";
 import * as DateTime from "effect/DateTime";
 import {
+  storageCleanupPullRequestMerged,
   storageCleanupThreadIdle,
   secondaryWorkspaceOwnsCheckout,
-  storageCleanupPullRequestMerged,
 } from "./storageCleanup.ts";
 import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import * as ThreadHistoryCleanup from "./orchestration-v2/ThreadHistoryCleanup.ts";
 
 const NOW_MS = Date.parse("2026-06-10T12:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -400,7 +401,7 @@ const cleanupFixture = (
     yield* fs.makeDirectory(config.worktreesDir, { recursive: true });
     const worktree = `${config.worktreesDir}/feature`;
     yield* command(repo, ["worktree", "add", "-b", "feature", worktree]);
-    let settings: import("@t3tools/contracts").ServerSettings = {
+    let settings: import("@t3tools/contracts/settings").ServerSettings = {
       ...DEFAULT_SERVER_SETTINGS,
       storageCleanup,
     };
@@ -412,13 +413,10 @@ const cleanupFixture = (
     let pendingSettleThreadIds: ReadonlyArray<string> = [];
     let openSessionCwd: string | null = null;
     let sessionLive = true;
-    let sessionLiveChecks = 0;
     let onLiveCheck: Effect.Effect<void> = Effect.void;
-    let outboxStatus: string | null = null;
     let scheduledThreadIds: string[] = [];
     let branchPullRequests: Record<string, GitManager.GitBranchPullRequest> = {};
     let duringPullRequestLookup: (cwd: string) => Effect.Effect<unknown> = () => Effect.void;
-    let fullStatusCalls = 0;
     let statusCommands = 0;
     let gitInspections = 0;
     const worktreeListCalls: Array<{
@@ -426,7 +424,8 @@ const cleanupFixture = (
       include: ((worktree: string) => boolean) | undefined;
     }> = [];
     let snapshotReads = 0;
-    const dispatchedCommands: import("@t3tools/contracts").OrchestrationV2Command[] = [];
+    const dispatchedCommands: import("@t3tools/contracts/orchestrationV2").OrchestrationV2Command[] =
+      [];
     let terminals: TerminalSummary[] = [];
     let taskFolders: Pick<TaskFolders.TaskFolders["Service"], "find" | "remove"> = {
       find: () => Effect.succeed(null),
@@ -447,10 +446,6 @@ const cleanupFixture = (
               yield* fs.writeFileString(`${worktree}/tracked.txt`, "late edit\n");
             return yield* git.execute(input);
           }),
-        statusDetailsLocal: (...args) => {
-          fullStatusCalls++;
-          return git.statusDetailsLocal(...args);
-        },
         listWorktreePaths: (cwd, include) => {
           worktreeListCalls.push({ cwd, include });
           return git.listWorktreePaths(cwd, include);
@@ -528,14 +523,11 @@ const cleanupFixture = (
       } as unknown as GitWorkflowService.GitWorkflowService["Service"]),
       Effect.provideService(ProviderSessionManager.ProviderSessionManagerV2, {
         isLive: () =>
-          Effect.sync(() => {
-            sessionLiveChecks++;
-            return sessionLive;
-          }).pipe(Effect.tap(() => Effect.suspend(() => onLiveCheck))),
+          Effect.sync(() => sessionLive).pipe(Effect.tap(() => Effect.suspend(() => onLiveCheck))),
       } as unknown as ProviderSessionManager.ProviderSessionManagerV2["Service"]),
       Effect.provideService(Orchestrator.OrchestratorV2, {
         streamReactorEvents: () => Stream.suspend(() => events),
-        dispatch: (command: import("@t3tools/contracts").OrchestrationV2Command) =>
+        dispatch: (command: import("@t3tools/contracts/orchestrationV2").OrchestrationV2Command) =>
           Effect.sync(() => {
             dispatchedCommands.push(command);
           }),
@@ -565,22 +557,19 @@ const cleanupFixture = (
                         }),
                       },
                     ]
-                  : outboxStatus !== null &&
-                      strings.join("").includes("orchestration_v2_effect_outbox")
-                    ? [{ status: outboxStatus }]
-                    : strings.join("").includes("deleted_at IS NOT NULL")
-                      ? deletedThreads.map((thread) => ({
-                          payload_json: JSON.stringify(thread),
-                          workspaceRoot: repo,
-                        }))
-                      : strings.join("").includes('AS "worktreePath"')
-                        ? [
-                            ...threads.flatMap((thread) => thread.worktreePath ?? []),
-                            ...storedWorktreePaths,
-                          ].map((worktreePath) => ({ worktreePath }))
-                        : strings.join("").includes("scheduled_tasks")
-                          ? scheduledThreadIds.map((threadId) => ({ threadId }))
-                          : [],
+                  : strings.join("").includes("deleted_at IS NOT NULL")
+                    ? deletedThreads.map((thread) => ({
+                        payload_json: JSON.stringify(thread),
+                        workspaceRoot: repo,
+                      }))
+                    : strings.join("").includes('AS "worktreePath"')
+                      ? [
+                          ...threads.flatMap((thread) => thread.worktreePath ?? []),
+                          ...storedWorktreePaths,
+                        ].map((worktreePath) => ({ worktreePath }))
+                      : strings.join("").includes("scheduled_tasks")
+                        ? scheduledThreadIds.map((threadId) => ({ threadId }))
+                        : [],
             )) as unknown as SqlClient.SqlClient),
       ),
       Effect.provideService(GitManager.GitManager, {
@@ -630,10 +619,6 @@ const cleanupFixture = (
       setTaskFolders: (service: typeof taskFolders) => {
         taskFolders = service;
       },
-      setTerminals: (next: TerminalSummary[]) =>
-        Effect.sync(() => {
-          terminals = next;
-        }),
       editBeforeRemoval: () => {
         editBeforeRemoval = true;
       },
@@ -686,9 +671,6 @@ const cleanupFixture = (
       setOnLiveCheck: (hook: Effect.Effect<void>) => {
         onLiveCheck = hook;
       },
-      setOutboxStatus: (status: string | null) => {
-        outboxStatus = status;
-      },
       setScheduledThreadIds: (next: string[]) => {
         scheduledThreadIds = next;
       },
@@ -731,10 +713,8 @@ const cleanupFixture = (
         }),
       gitInspections: () => gitInspections,
       worktreeListCalls: () => [...worktreeListCalls],
-      fullStatusCalls: () => fullStatusCalls,
       statusCommands: () => statusCommands,
       snapshotReads: () => snapshotReads,
-      sessionLiveChecks: () => sessionLiveChecks,
       activate: (domainEvents: Stream.Stream<OrchestrationV2DomainEvent>) => {
         events = domainEvents;
         return Deferred.succeed(activated, undefined);
@@ -1059,6 +1039,8 @@ describe("checkpoint ref cleanup", () => {
         // A correlated CO-ROUTINE re-runs the recursive CTE once per deleted thread.
         const candidates = yield* planOf((text) => text.includes("retained_checkpoint_threads"));
         expect(candidates).not.toContain("CO-ROUTINE retained_checkpoint_threads");
+        // A bare SCAN reads every live thread to find the few deleted ones.
+        expect(candidates).not.toMatch(/^SCAN t$/m);
         const batchDelete = yield* planOf((text) =>
           text.includes("DELETE FROM orchestration_v2_projection_checkpoint_scopes"),
         );

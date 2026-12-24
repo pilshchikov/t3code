@@ -1,4 +1,4 @@
-import type { ProjectEntry } from "@t3tools/contracts";
+import type { ProjectEntry } from "@t3tools/contracts/project";
 import { ChevronRightIcon, FolderClosedIcon, FolderOpenIcon } from "lucide-react";
 import {
   useCallback,
@@ -8,7 +8,6 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-
 import {
   COMPOSER_MENTION_DRAG_TYPE,
   composerMentionFromTreePath,

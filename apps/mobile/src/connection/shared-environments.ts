@@ -9,7 +9,7 @@ import {
   type PreparedConnection,
   type PrimaryConnectionRegistration,
 } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { environmentGatewayPath } from "@t3tools/shared/environmentGateway";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

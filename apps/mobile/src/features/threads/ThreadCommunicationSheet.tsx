@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   communicationDetailRefs,
@@ -14,7 +15,7 @@ import {
   type CommunicationSelection,
 } from "@t3tools/client-runtime/state/thread-communication";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

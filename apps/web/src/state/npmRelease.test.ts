@@ -1,5 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
-
+import { vi, afterAll, afterEach, describe, expect, it } from "vite-plus/test";
 import { isNpmReleasePublished } from "./npmRelease";
 
 const version = "0.0.46-nightly.20261012.3021";

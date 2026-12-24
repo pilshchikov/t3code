@@ -8,7 +8,7 @@ import {
   type PlatformConnectionRegistration,
   type PreparedConnection,
 } from "@t3tools/client-runtime/connection";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { RemoteEnvironmentAuthorization } from "@t3tools/client-runtime/authorization";
 import { ManagedRelay } from "@t3tools/client-runtime/relay";
 import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
@@ -18,7 +18,7 @@ import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { TestClock } from "effect/testing";
+import * as TestClock from "effect/testing/TestClock";
 import { discoverSharedHostEnvironments, layer } from "./shared-environments";
 
 const host: PreparedConnection = {

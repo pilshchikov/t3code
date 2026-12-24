@@ -1,12 +1,10 @@
+import { CommandId, type RunId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
-  OrchestratorMcpFailure,
   isProviderNativeSubagentThread,
-  type RunId,
   type OrchestrationV2Command,
-  type ThreadQueueInput,
-  type ThreadQueueResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { ThreadQueueInput, ThreadQueueResult } from "@t3tools/contracts/threadQueue";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

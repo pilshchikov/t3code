@@ -1,5 +1,5 @@
-import type { EnvironmentId, TaskFolder } from "@t3tools/contracts";
-
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TaskFolder } from "@t3tools/contracts/workspaceFolders";
 import { filesystemEnvironment } from "../state/filesystem";
 import { useEnvironmentQuery } from "../state/query";
 

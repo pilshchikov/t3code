@@ -2,8 +2,7 @@ import type {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
   ThreadPullRequestSnapshot,
-} from "@t3tools/contracts";
-
+} from "@t3tools/contracts/threadPullRequest";
 import { parseUrl } from "./url.ts";
 
 /** Host close/merge time, or the first observed terminal state for hosts without it. */

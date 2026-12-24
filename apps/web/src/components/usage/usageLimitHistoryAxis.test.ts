@@ -1,6 +1,5 @@
-import type { UsageLimitHistoryPoint } from "@t3tools/contracts";
+import type { UsageLimitHistoryPoint } from "@t3tools/contracts/usageLimitHistory";
 import { describe, expect, it } from "vite-plus/test";
-
 import { historyAxisTicks, historyPointsByDay, nearestHistoryPoint } from "./usageLimitHistoryAxis";
 
 const point = (measuredAt: string, remainingPercent: number): UsageLimitHistoryPoint =>

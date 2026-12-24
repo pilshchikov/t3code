@@ -1,6 +1,5 @@
-import { isLocalEditorFileUrl } from "@t3tools/contracts";
-import { resolvePathLinkTarget, splitFilePathPosition } from "@t3tools/shared/fileLinks";
-
+import { isLocalEditorFileUrl } from "@t3tools/contracts/editor";
+import { splitFilePathPosition, resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { formatWorkspaceRelativePath } from "./filePathDisplay";
 import { isTerminalLinkActivation } from "@t3tools/terminal-ghostty/links";
 

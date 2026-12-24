@@ -4,17 +4,17 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   GitCommitStagedResult,
   GitDetailedStatusResult,
   GitFileDiffResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useCallback } from "react";
-
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { gitEnvironment } from "~/state/git";
 

@@ -1,17 +1,4 @@
 import {
-  ThreadWorkspaceInspectInput,
-  ThreadWorkspaceInspectResult,
-  ThreadWorkspaceSelectInput,
-  ThreadWorkspaceCreateInput,
-  ThreadWorkspaceResult,
-  ThreadWorkspaceError,
-} from "./threadWorkspace.ts";
-import {
-  ListResumableSessionsInput,
-  ListResumableSessionsResult,
-  ListResumableSessionsError,
-} from "./resumableSessions.ts";
-import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
@@ -62,14 +49,6 @@ import {
   ChatGptHandoffState,
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
-import {
-  ProjectMemory,
-  ProjectMemorySummary,
-  ProjectMemoryError,
-  ProjectMemoryKey,
-  ProjectMemoryListInput,
-  ProjectMemorySaveInput,
-} from "./projectMemory.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -96,7 +75,6 @@ import {
   ProviderSetupError,
   ProviderSetupInput,
 } from "./providerSetup.ts";
-
 import {
   AcpRegistryAcceptUrlAuthInput,
   AcpRegistryAcceptUrlAuthResult,
@@ -186,22 +164,6 @@ import {
 } from "./worktreeSetup.ts";
 import {
   GitActionProgressEvent,
-  GitCommitStagedInput,
-  GitCommitStagedResult,
-  GitDetailedStatusResult,
-  GitDiscardChangesInput,
-  GitFileDiffInput,
-  GitFileDiffResult,
-  GitHistoryInput,
-  GitHistoryResult,
-  GitCommitDetailsInput,
-  GitCommitDetailsResult,
-  GitCommitDiffInput,
-  GitCommitDiffResult,
-  GitGenerateCommitMessageResult,
-  GitResolveConflictInput,
-  GitStageFilesInput,
-  GitUnstageFilesInput,
   VcsSwitchRefInput,
   VcsSwitchRefResult,
   GitCommandError,
@@ -209,8 +171,6 @@ import {
   VcsCreateRefResult,
   VcsCreateWorktreeInput,
   VcsCreateWorktreeResult,
-  VcsFetchInput,
-  VcsFetchResult,
   VcsInitInput,
   VcsListRefsInput,
   VcsListRefsResult,
@@ -228,6 +188,24 @@ import {
   VcsStatusSubscriptionInput,
   VcsRefreshStatusResponse,
   VcsStatusStreamEvent,
+  GitCommitStagedInput,
+  GitCommitStagedResult,
+  GitDetailedStatusResult,
+  GitDiscardChangesInput,
+  GitFileDiffInput,
+  GitFileDiffResult,
+  GitHistoryInput,
+  GitHistoryResult,
+  GitCommitDetailsInput,
+  GitCommitDetailsResult,
+  GitCommitDiffInput,
+  GitCommitDiffResult,
+  GitGenerateCommitMessageResult,
+  GitResolveConflictInput,
+  GitStageFilesInput,
+  GitUnstageFilesInput,
+  VcsFetchInput,
+  VcsFetchResult,
 } from "./git.ts";
 import {
   ReviewBranchCommitsInput,
@@ -366,31 +344,31 @@ import {
   ProjectListEntriesError,
   ProjectListEntriesInput,
   ProjectListEntriesResult,
-  ProjectEntriesChangedEvent,
-  ProjectDeleteEntryError,
-  ProjectDeleteEntryInput,
-  ProjectDeleteEntryResult,
   ProjectListIgnoredFilesInput,
   ProjectListIgnoredFilesResult,
   ProjectReadFileError,
   ProjectReadFileInput,
-  ProjectLocateFileError,
-  ProjectLocateFileInput,
-  ProjectLocateFileResult,
   ProjectReadFileResult,
-  ProjectFileChangedEvent,
   ProjectSearchContentsError,
   ProjectSearchContentsInput,
   ProjectSearchContentsResult,
-  ProjectSearchCodeError,
-  ProjectSearchCodeInput,
-  ProjectSearchCodeResult,
   ProjectSearchEntriesError,
   ProjectSearchEntriesInput,
   ProjectSearchEntriesResult,
   ProjectWriteFileError,
   ProjectWriteFileInput,
   ProjectWriteFileResult,
+  ProjectEntriesChangedEvent,
+  ProjectDeleteEntryError,
+  ProjectDeleteEntryInput,
+  ProjectDeleteEntryResult,
+  ProjectLocateFileError,
+  ProjectLocateFileInput,
+  ProjectLocateFileResult,
+  ProjectFileChangedEvent,
+  ProjectSearchCodeError,
+  ProjectSearchCodeInput,
+  ProjectSearchCodeResult,
 } from "./project.ts";
 import {
   TerminalAttachInput,
@@ -484,7 +462,6 @@ import {
   ResourceTelemetryRetryResult,
   ResourceTelemetrySnapshot,
 } from "./resourceTelemetry.ts";
-import { UsageLimitHistory, UsageLimitHistoryInput } from "./usageLimitHistory.ts";
 import { UsageLimitSourceError } from "./providerUsageLimits.ts";
 import { UsagePricing, UsageReadError, UsageSummary, UsageSummaryInput } from "./usage.ts";
 import {
@@ -577,6 +554,29 @@ import {
   SourceControlSignInResult,
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
+import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  ThreadWorkspaceInspectInput,
+  ThreadWorkspaceInspectResult,
+  ThreadWorkspaceSelectInput,
+  ThreadWorkspaceCreateInput,
+  ThreadWorkspaceResult,
+  ThreadWorkspaceError,
+} from "./threadWorkspace.ts";
+import {
+  ListResumableSessionsInput,
+  ListResumableSessionsResult,
+  ListResumableSessionsError,
+} from "./resumableSessions.ts";
+import {
+  ProjectMemory,
+  ProjectMemorySummary,
+  ProjectMemoryError,
+  ProjectMemoryKey,
+  ProjectMemoryListInput,
+  ProjectMemorySaveInput,
+} from "./projectMemory.ts";
+import { UsageLimitHistory, UsageLimitHistoryInput } from "./usageLimitHistory.ts";
 import {
   PeerFilesError,
   PeerFilesListInput,
@@ -599,7 +599,6 @@ import {
   PeerRelayReply,
 } from "./peers.ts";
 import { OrchestratorMcpFailure } from "./orchestratorMcp.ts";
-import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",

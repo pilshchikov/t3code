@@ -1,16 +1,13 @@
 // oxlint-disable effecttsgo/node-builtin-import -- plain path joins for move archives.
 import * as NodePath from "node:path";
-
-import {
-  CommandId,
-  type EnvironmentId,
-  type OrchestrationV2HistoricalMessage,
-  OrchestratorMcpFailure,
-  type PeerThreadMoveInput,
-  type PeerThreadMoveRequest,
-  type PeerThreadMoveResult,
-  type ProjectId,
-} from "@t3tools/contracts";
+import { CommandId, type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2HistoricalMessage } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type {
+  PeerThreadMoveInput,
+  PeerThreadMoveRequest,
+  PeerThreadMoveResult,
+} from "@t3tools/contracts/peers";
 import {
   historicalMessage,
   renderHistory,
@@ -22,7 +19,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type * as Tool from "effect/ai/Tool";
-
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import { ProjectToolkit } from "../mcp/toolkits/project/tools.ts";

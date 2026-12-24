@@ -1,4 +1,4 @@
-import type { ProjectFolderSettings, ProjectWorkspaceColor } from "@t3tools/contracts";
+import type { ProjectFolderSettings, ProjectWorkspaceColor } from "@t3tools/contracts/project";
 
 export const PROJECT_WORKSPACE_COLORS: ReadonlyArray<{
   color: ProjectWorkspaceColor;

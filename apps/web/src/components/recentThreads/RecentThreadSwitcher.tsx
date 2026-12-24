@@ -2,14 +2,13 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
-import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
-import { type AtomRegistry } from "effect/reactivity";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { use, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-
 import { resolveShortcutCommand } from "../../keybindings";
 import { isEditableFocused } from "../../lib/editableFocus";
 import { primaryServerKeybindingsAtom } from "../../state/server";
@@ -47,6 +46,12 @@ import {
   type SwitcherOpen,
   type SwitcherResult,
 } from "./recentThreadSwitcher.logic";
+import { recentThreadList } from "./recentThreadVisits.logic";
+import {
+  readThreadVisits,
+  recordThreadVisit,
+  setRecentThreadSwitcherOpen,
+} from "./recentThreadVisitsStore";
 import {
   OPEN_MODAL_SELECTOR,
   readListedThreads,
@@ -54,12 +59,6 @@ import {
   recentUseOf,
   threadKeyOf,
 } from "./recentThreadSources";
-import { recentThreadList } from "./recentThreadVisits.logic";
-import {
-  readThreadVisits,
-  recordThreadVisit,
-  setRecentThreadSwitcherOpen,
-} from "./recentThreadVisitsStore";
 
 const SHOW_DELAY_MS = 200;
 const EMPTY_PROVIDER_ENTRIES: ReadonlyMap<string, SidebarProviderEntry> = new Map();

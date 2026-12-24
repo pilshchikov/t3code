@@ -1,6 +1,7 @@
 import { PullRequestGlyph } from "./pullRequest/pullRequestIcons";
 import type { CodeViewDiffItem } from "@pierre/diffs";
-import type { EnvironmentId, GitHistoryCommit } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GitHistoryCommit } from "@t3tools/contracts/git";
 import type { SelectedProjectWorkspace } from "@t3tools/shared/threadWorkspaces";
 import {
   ChevronDownIcon,
@@ -14,7 +15,6 @@ import {
   TextWrapIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-
 import { useTheme } from "~/hooks/useTheme";
 import { workspaceDisplayName } from "~/lib/projectWorkspacePresentation";
 import { cn } from "~/lib/utils";

@@ -1,6 +1,5 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
-
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { getClientSettings, persistClientSettingsPatch } from "./hooks/useSettings";
 import {
   deriveLogicalProjectKeyFromSettings,

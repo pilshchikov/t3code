@@ -8,9 +8,9 @@ import {
   AuthTerminalReadScope,
   AuthStandardClientScopes,
   type AuthEnvironmentScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
 import { AUTH_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
-import { togglePairingScopeSelection } from "./ConnectionsSettings.logic";
+import { togglePairingScopeSelection } from "@t3tools/client-runtime/environment-access";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {

@@ -2,13 +2,13 @@ import {
   AuthOrchestrationReadScope,
   AuthSettingsWriteScope,
   sessionGrantsScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
 import { DesktopProjectLayout, DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
-
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useProjectRailGroupsStore } from "../components/sidebar/projectRailGroupsStore";
 import { environmentCatalog } from "../connection/catalog";
 import {

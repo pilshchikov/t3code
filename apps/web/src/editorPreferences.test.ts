@@ -1,12 +1,12 @@
 import {
   AuthOrchestrationOperateScope,
-  AuthTerminalOperateScope,
   EnvironmentAuthorizationError,
-  EnvironmentId,
-  DEFAULT_CLIENT_SETTINGS,
-} from "@t3tools/contracts";
+  AuthTerminalOperateScope,
+} from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { assert, beforeEach, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({

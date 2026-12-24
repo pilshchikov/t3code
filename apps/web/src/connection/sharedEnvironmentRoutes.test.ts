@@ -7,7 +7,7 @@ import {
   BearerConnectionTarget,
   type PreparedConnection,
 } from "@t3tools/client-runtime/connection";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { sharedEnvironmentPublication, type SharedHostConnection } from "./sharedEnvironmentRoutes";
 

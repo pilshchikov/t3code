@@ -2,15 +2,14 @@ import { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { request, subscribe } from "@t3tools/client-runtime/rpc";
 import { readPeerEnvironment } from "./peerEnvironment";
 import { readPeerUsageLimits } from "./peerUsageLimits";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import {
-  type EnvironmentId,
   PeerFilesError,
-  OrchestratorMcpFailure,
   type PeerRelayOperation,
   type PeerRelayReply,
-  type ProjectId,
-  WS_METHODS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/peers";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import * as FiberMap from "effect/FiberMap";
 import * as Layer from "effect/Layer";

@@ -1,11 +1,10 @@
-import {
-  isProviderAvailable,
-  type OrchestrationProjectShell,
-  type PeerEnvironmentReadInput,
-  type PeerEnvironmentSnapshot,
-  type PeerWorkspace,
-  type ServerConfig,
-} from "@t3tools/contracts";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type {
+  PeerEnvironmentReadInput,
+  PeerEnvironmentSnapshot,
+  PeerWorkspace,
+} from "@t3tools/contracts/peerEnvironment";
+import { isProviderAvailable, type ServerConfig } from "@t3tools/contracts/server";
 import { resolveProjectSettings } from "./projectSettings.ts";
 
 type Source = Pick<

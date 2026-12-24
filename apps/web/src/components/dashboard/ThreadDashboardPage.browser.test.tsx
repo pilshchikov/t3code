@@ -6,7 +6,7 @@ import { render } from "../../../test/render";
 import { SidebarProvider } from "../ui/sidebar";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { DEFAULT_CLIENT_SETTINGS, type DashboardLayout } from "@t3tools/contracts/settings";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   dashboardProjects,
   dashboardThread,

@@ -1,7 +1,5 @@
 import "../sidebar/projectRail.css";
-
-import type { ProjectRailGroupStyle } from "@t3tools/contracts";
-
+import type { ProjectRailGroupStyle } from "@t3tools/contracts/settings";
 import { cn } from "~/lib/utils";
 
 const STYLES: ReadonlyArray<{

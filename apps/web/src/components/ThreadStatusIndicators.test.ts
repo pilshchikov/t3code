@@ -1,14 +1,14 @@
-import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
-import { resolveThreadPullRequestBadgePresentation } from "./ThreadStatusIndicators";
-import { prStatusIndicator } from "./ThreadStatusIndicators";
-import { SourceControlProviderKind } from "@t3tools/contracts";
-import { ProjectId, type VcsStatusResult } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { describe, expect, it } from "@effect/vitest";
-
 import {
   resolveDisplayedThreadPr,
   resolveDisplayedThreadPrProvider,
+  resolveThreadPullRequestBadgePresentation,
+  prStatusIndicator,
 } from "./ThreadStatusIndicators";
+import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 
 function status(overrides: Partial<VcsStatusResult> = {}): VcsStatusResult {
   return {

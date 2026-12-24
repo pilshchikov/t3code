@@ -1,22 +1,17 @@
 import { expect, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  ThreadId,
-  UsageLimitSourceId,
-  type ServerProvider,
-  type UsageSummaryInput,
-  type UsageLimitSourceSnapshot,
-  type PeerEnvironment,
-  type PeerRelayReply,
-  type PeerRelayOperation,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PeerEnvironment, PeerRelayReply, PeerRelayOperation } from "@t3tools/contracts/peers";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { UsageLimitSourceSnapshot } from "@t3tools/contracts/providerUsageLimits";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { UsageSummaryInput } from "@t3tools/contracts/usage";
+import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import * as Effect from "effect/Effect";
 import * as ErrorReporter from "effect/ErrorReporter";
 import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
-import { McpSchema, McpServer } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as McpServer from "effect/ai/McpServer";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
 import * as Peers from "../../../peers/Peers.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
@@ -513,7 +508,6 @@ it.effect("distinguishes missing limits and a failed probe from zero usage", () 
 it.effect("exposes the same usage buckets and defaults to today in the requested timezone", () => {
   const h = harness();
   return Effect.gen(function* () {
-    yield* TestClock.setTime(Date.parse("2026-10-18T01:00:00Z"));
     const result = yield* call("t3_usage_read", {
       timeZone: "America/Vancouver",
       awaitRefresh: true,
@@ -538,7 +532,11 @@ it.effect("exposes the same usage buckets and defaults to today in the requested
       ],
       sources: [{ sourceLabel: "Work", instanceId: "claude-work" }],
     });
-  }).pipe(Effect.provide(h.layer));
+  }).pipe(
+    Effect.provide(h.layer),
+    // Set first: the layer has a repeating timer that would run through every tick since 1970.
+    (test) => TestClock.setTime(Date.parse("2026-10-18T01:00:00Z")).pipe(Effect.andThen(test)),
+  );
 });
 
 it.effect(

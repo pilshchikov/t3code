@@ -1,10 +1,8 @@
 import { EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
 import { request } from "@t3tools/client-runtime/rpc";
-import {
-  OrchestratorMcpFailure,
-  WS_METHODS,
-  type PeerEnvironmentReadInput,
-} from "@t3tools/contracts";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { PeerEnvironmentReadInput } from "@t3tools/contracts/peerEnvironment";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { peerEnvironmentSnapshot } from "@t3tools/shared/peerEnvironmentSnapshot";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

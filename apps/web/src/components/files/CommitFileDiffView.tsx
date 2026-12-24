@@ -1,7 +1,7 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { LoaderCircle } from "lucide-react";
 import { useMemo } from "react";
-
 import { AnnotatableCodeView } from "~/components/diffs/AnnotatableCodeView";
 import type { DraftId } from "~/composerDraftStore";
 import { useClientSettings } from "~/hooks/useSettings";
@@ -13,7 +13,6 @@ import {
   resolveDiffThemeName,
   resolveFileDiffPath,
 } from "~/lib/diffRendering";
-
 import { useGitFileDiff } from "./gitChangesState";
 
 type DiffThemeType = "light" | "dark";

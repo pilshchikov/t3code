@@ -1,17 +1,18 @@
 import type { OptimisticProjectFile } from "@t3tools/client-runtime/state/projects";
+import { AuthFilesystemReadScope, type AuthSessionState } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthFilesystemReadScope,
-  EnvironmentId,
-  type AuthSessionState,
-  type ProjectFileFailure,
-  type ProjectListEntriesResult,
   ProjectReadFileError,
   type ProjectReadFileResult,
-} from "@t3tools/contracts";
+  type ProjectFileFailure,
+  type ProjectListEntriesResult,
+} from "@t3tools/contracts/project";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const authorizationMocks = vi.hoisted(() => ({
@@ -303,7 +304,12 @@ describe("project query refresh", () => {
       expect(savedQuery.isFile).toBe(false);
 
       // An unsaved draft stays visible so the user does not lose edits.
-      registry.set(optimistic, { saved: false, data: file("unsaved draft") });
+      registry.set(optimistic, {
+        saved: false,
+        data: file("unsaved draft"),
+        replaces: [],
+        changedOnDisk: false,
+      });
       expect(readQuery().data?.contents).toBe("unsaved draft");
     } finally {
       registry.dispose();
@@ -1034,6 +1040,6 @@ describe("project query refresh", () => {
 
 function projectEntries(
   paths: readonly string[],
-): import("@t3tools/contracts").ProjectListEntriesResult {
+): import("@t3tools/contracts/project").ProjectListEntriesResult {
   return { entries: paths.map((path) => ({ path, kind: "file" })), truncated: false };
 }

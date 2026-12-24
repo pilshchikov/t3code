@@ -1,4 +1,5 @@
-import type { EnvironmentId, ProjectCodeSearchMatch, ProjectEntry } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectCodeSearchMatch, ProjectEntry } from "@t3tools/contracts/project";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -11,7 +12,6 @@ import {
   SquareTerminal,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
 import { isCommandPaletteOpen, useOpenCommandPalette } from "~/commandPaletteContext";
 import {
   editorWorkspaceKey,

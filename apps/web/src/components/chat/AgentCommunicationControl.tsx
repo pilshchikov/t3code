@@ -10,8 +10,9 @@ import {
   type CommunicationSelection,
   type CommunicationParticipant,
 } from "@t3tools/client-runtime/state/thread-communication";
-import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useMemo, useState } from "react";
 import {
   environmentThreadDetails,

@@ -1,14 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { GitChangeKind, GitFileChange } from "@t3tools/contracts/git";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
-  type EnvironmentId,
-  type GitChangeKind,
-  type GitFileChange,
-  type ModelSelection,
-  type ProviderInstanceId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -16,7 +15,6 @@ import {
 import { createModelSelection } from "@t3tools/shared/model";
 import { Bot, Check, PanelLeft, PanelRight, PenLine, RefreshCw, RotateCcw } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-
 import { ProviderModelPicker } from "~/components/chat/ProviderModelPicker";
 import { toastManager } from "~/components/ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
@@ -29,7 +27,6 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { getAppModelOptionsForInstance } from "~/modelSelection";
 import { providerInstanceEntriesFor } from "~/providerInstances";
 import { cn, newMessageId } from "~/lib/utils";
-
 import {
   commitGitStaged,
   discardGitChanges,

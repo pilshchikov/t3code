@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   EnvironmentId,
-  ProviderDriverKind,
   ThreadId,
   NodeId,
   TurnItemId,
   MessageId,
   RunId,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
-  type OrchestrationV2ConversationMessage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2Subagent,
+  OrchestrationV2TurnItem,
+  OrchestrationV2ConversationMessage,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import { v2Projection, v2Now } from "./orchestrationV2TestFixtures.ts";
 import {

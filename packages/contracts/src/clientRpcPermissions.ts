@@ -1,4 +1,3 @@
-import { LaunchEditorInput } from "./editor.ts";
 import * as Schema from "effect/Schema";
 import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./git.ts";
 import {
@@ -17,6 +16,7 @@ import {
 import { PeerLinkLinkPairingInput } from "./peerLink.ts";
 import { ORCHESTRATION_V2_WS_METHODS } from "./orchestrationV2.ts";
 import { WS_METHODS } from "./rpc.ts";
+import { LaunchEditorInput } from "./editor.ts";
 import { PeerOrchestrationCall, PeerThreadOperation } from "./peers.ts";
 
 /** Incremental client enforcement; the server still authorizes every request. */

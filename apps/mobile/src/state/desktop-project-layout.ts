@@ -1,5 +1,5 @@
 import { isSharedHostConnectionTarget } from "@t3tools/client-runtime/connection";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "../connection/catalog";
 import { serverEnvironment } from "./server";

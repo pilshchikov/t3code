@@ -1,11 +1,9 @@
-import {
-  UsageDay,
-  UsageReadError,
-  type McpUsageLimitsInput,
-  type McpUsageLimitsReport,
-  type McpUsageReadInput,
-  type UsageSummary,
-} from "@t3tools/contracts";
+import { UsageDay, UsageReadError, type UsageSummary } from "@t3tools/contracts/usage";
+import type {
+  McpUsageLimitsInput,
+  McpUsageLimitsReport,
+  McpUsageReadInput,
+} from "@t3tools/contracts/usageMcp";
 import { usageMcpSnapshot } from "@t3tools/shared/usageMcpSnapshot";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

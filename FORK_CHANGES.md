@@ -1,5 +1,32 @@
 # Fork Changes
 
+## Upstream integration, 2026-12-23 (efc867469a)
+
+- Merged 790 upstream commits on top of `848cd3fe64`.
+- Upstream's tiered telemetry (#56412) is deleted, not switched off: analytics services, tool and
+  health events, client error reports, relay traces, agent feedback, their RPC methods, settings,
+  Settings, General, Telemetry, and the settings search entry. Old `telemetryTier` and `agentFeedback`
+  policy keys still load and are ignored (`apps/server/src/policy/managedSettings.ts`). What stays is
+  local only: `DefectReporter` logs, `EventLoopMonitor`, and resource use in Diagnostics.
+- Upstream removed the `@t3tools/contracts` barrel. Fork files import `@t3tools/contracts/<module>` too.
+- Migrations: upstream 174 to 181 run as fork 184 to 191 (`apps/server/src/persistence/Migrations.ts`).
+- Chat file links can open in upstream's dialog (Settings, General). The fork's default stays the side
+  panel, where its editor lives (`packages/contracts/src/settings.ts`). The dialog also opens files from
+  a project's other repositories (`files/FilePreviewDialog.tsx`, `files/fileLinkOpener.ts`).
+- Upstream versions taken over the fork's: files changed on disk ask before a save replaces them, tool
+  and file updates no longer render the whole chat view (`chat/ThreadWorkspaceReaders.tsx`), provider
+  setting locks live in client-runtime, and unused `threadCommands.create` is gone.
+- Kept from the fork: auto-settle modes, peer relay for linked tools, the diff panel's own pending-file
+  loading, project scope in the sidebar, folder and multi-repository workspaces, branch prefix.
+- Checks are `vp run check` now; `vp run typecheck` no longer exists.
+- Validation: `vp run check` has no errors, `vp run i18n:check` passes, and migrations 184 to 191 ran on a
+  copy of a 14 GB database in 6 seconds. Unit tests ran for server, web, desktop, both mobile clients, relay, client-runtime, provider-
+  core, SSH, shared and contracts. Left failing on macOS: 13 web assertions that upstream's own
+  code and tests disagree on (`ThreadStatusIndicators`, `threadActionMenu`), tests that need
+  Chromium, two detached Claude job tests, and path, case or file-time cases in unchanged upstream
+  files (`AssetAccess`, `cli/install`, `sharedCheckoutGuard`, `AgentSessionScanner`, two
+  Antigravity tests, `GitVcsDriverCore`). Browser tests and evals were not run.
+
 ## Keyboard thread switching and settled project icons, 2026-12-21
 
 - `mod+e` opens a two-column switcher: projects on the left and their threads on the right, both by

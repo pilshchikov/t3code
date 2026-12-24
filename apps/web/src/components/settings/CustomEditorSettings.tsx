@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CustomEditorCommand } from "@t3tools/contracts";
+import type { CustomEditorCommand } from "@t3tools/contracts/editor";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

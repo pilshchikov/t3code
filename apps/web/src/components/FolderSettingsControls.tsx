@@ -1,8 +1,7 @@
-import type { ProjectWorkspaceColor } from "@t3tools/contracts";
+import type { ProjectWorkspaceColor } from "@t3tools/contracts/project";
 import { CheckIcon, NotebookPenIcon } from "lucide-react";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-
 import {
   PROJECT_WORKSPACE_COLORS,
   workspaceColorOption,

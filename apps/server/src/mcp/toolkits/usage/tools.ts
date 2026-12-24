@@ -1,11 +1,12 @@
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { UsageSummary } from "@t3tools/contracts/usage";
 import {
   McpUsageLimitsInput,
   McpUsageLimitsResult,
   McpUsageReadInput,
-  OrchestratorMcpFailure,
-  UsageSummary,
-} from "@t3tools/contracts";
-import { Tool, Toolkit } from "effect/ai";
+} from "@t3tools/contracts/usageMcp";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 import * as Schema from "effect/Schema";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";

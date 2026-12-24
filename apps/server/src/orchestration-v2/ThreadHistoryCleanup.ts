@@ -1,4 +1,5 @@
-import { CheckpointRef, ThreadId, type StorageCleanupReportEntry } from "@t3tools/contracts";
+import { CheckpointRef, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { StorageCleanupReportEntry } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import * as Layer from "effect/Layer";
@@ -6,7 +7,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as SqlClient from "effect/sql/SqlClient";
-
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
