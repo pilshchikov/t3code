@@ -89,6 +89,10 @@ vi.mock("../commandPaletteBus", () => ({
   openCommandPalette: vi.fn(),
   isCommandPaletteOpen: () => false,
 }));
+vi.mock(import("./sidebar/projectRailVisibility"), async (original) => ({
+  ...(await original()),
+  useThreadHeaderShown: () => true,
+}));
 vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeHeader: () => null,
   SidebarChromeFooter: () => null,

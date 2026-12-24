@@ -42,6 +42,7 @@ vi.mock(import("@tanstack/react-router"), async (original) => ({
   useLocation: (() => "/") as never,
 }));
 
+import { SidebarProvider } from "../ui/sidebar";
 import { ProjectRail } from "./ProjectRail";
 import { useProjectRailGroupsStore } from "./projectRailGroupsStore";
 import { useUiStateStore } from "../../uiStateStore";
@@ -54,6 +55,7 @@ function setup() {
     "t3code:sidebar:project-rail-layout",
     "t3code:sidebar:project-rail-visible",
     "t3code:sidebar-project-scope:v1",
+    "t3code:sidebar:thread-header-visible",
   ];
   const saved = storageKeys.map((key) => [key, localStorage.getItem(key)] as const);
   const state = useProjectRailGroupsStore.getState();
@@ -86,7 +88,13 @@ function setup() {
 }
 
 // Router hooks are mocked; these tests exercise rail selection and saved preferences.
-const renderRail = () => render(<ProjectRail />, { router: false });
+const renderRail = () =>
+  render(
+    <SidebarProvider>
+      <ProjectRail />
+    </SidebarProvider>,
+    { router: false },
+  );
 const rail = (container: HTMLElement) =>
   container.querySelector<HTMLElement>("[data-project-rail]")!;
 const groupHead = (container: HTMLElement) =>
@@ -254,4 +262,16 @@ it("places Dashboard above All projects and opens its route", async () => {
   expect(dashboard.compareDocumentPosition(all) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "Dashboard", exact: true }));
   expect(navigation).toHaveBeenCalledWith({ to: "/dashboard" });
+});
+
+it("shows and hides the search and project picker above the threads", async () => {
+  using _state = setup();
+  await using screen = await renderRail();
+  const toggle = screen.getByRole("button", { name: "Search and project picker", exact: true });
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(toggle);
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(localStorage.getItem("t3code:sidebar:thread-header-visible")).toBe("true");
+  await userEvent.click(toggle);
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
 });

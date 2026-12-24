@@ -2,8 +2,10 @@ import * as Schema from "effect/Schema";
 import { create } from "zustand";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { useIsMobile } from "../../hooks/useMediaQuery";
 
 const PROJECT_RAIL_VISIBLE_KEY = "t3code:sidebar:project-rail-visible";
+const THREAD_HEADER_VISIBLE_KEY = "t3code:sidebar:thread-header-visible";
 const PROJECT_RAIL_LAYOUT_KEY = "t3code:sidebar:project-rail-layout";
 
 export const PROJECT_RAIL_SHORT_WIDTH = 52;
@@ -25,6 +27,18 @@ const DEFAULT_LAYOUT: ProjectRailLayout = {
 
 export function useProjectRailVisible() {
   return useLocalStorage(PROJECT_RAIL_VISIBLE_KEY, true, Schema.Boolean);
+}
+
+export function useThreadHeaderVisible() {
+  return useLocalStorage(THREAD_HEADER_VISIBLE_KEY, false, Schema.Boolean);
+}
+
+/** Only the rail can bring the header back, so it stays while there is no rail. */
+export function useThreadHeaderShown(): boolean {
+  const isMobile = useIsMobile();
+  const [railVisible] = useProjectRailVisible();
+  const [headerVisible] = useThreadHeaderVisible();
+  return isMobile || !railVisible || headerVisible;
 }
 
 export function clampProjectRailNamedWidth(width: number): number {

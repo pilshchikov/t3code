@@ -53,6 +53,7 @@ import {
   useProjectRailDragWidth,
   useProjectRailLayout,
   useProjectRailVisible,
+  useThreadHeaderShown,
 } from "./sidebar/projectRailVisibility";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
@@ -343,6 +344,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     return installSidebarSwipe(document, { open: openMobile, onOpenChange: setOpenMobile });
   }, [isMobile, openMobile, setOpenMobile]);
   const isSidebarVisible = useSidebarVisibility();
+  const threadHeaderShown = useThreadHeaderShown();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
   const stageBackdropVariant = useSidebarStageBackdropVariant(environmentIdentificationMode);
   const shortcutLabel = shortcutLabelForCommand(keybindings, "sidebar.toggle", {
@@ -413,7 +415,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       )}
       data-sidebar-control=""
     >
-      {showSidebar ? (
+      {showSidebar && (threadHeaderShown || !isSidebarVisible) ? (
         <SharedTooltipTrigger
           render={
             <SidebarTrigger

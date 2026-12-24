@@ -1,5 +1,16 @@
 # Fork Changes
 
+## Hidden header above the threads, 2026-12-24
+
+- The area above the thread list (sidebar button, wordmark, back and forward, search, new thread,
+  project picker and its filter chip) is hidden by default. "Search and project picker" in the project
+  rail shows and hides it, and the choice is saved (`sidebar/projectRailVisibility.ts`,
+  `sidebar/ProjectRail.tsx`, `Sidebar.tsx`, `AppSidebarLayout.tsx`).
+- It always shows on small screens and while the project rail is hidden, because only the rail can
+  bring it back. Hiding it drops an active search. The sidebar button returns while the sidebar is
+  collapsed.
+- Validation: `vp run check`. Browser tests were updated but not run.
+
 ## Upstream integration, 2026-12-23 (efc867469a)
 
 - Merged 790 upstream commits on top of `848cd3fe64`.

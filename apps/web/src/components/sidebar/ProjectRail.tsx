@@ -17,7 +17,13 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { ChevronDownIcon, LayersIcon, LayoutDashboardIcon, EllipsisIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  EllipsisIcon,
+  LayersIcon,
+  LayoutDashboardIcon,
+  PanelTopIcon,
+} from "lucide-react";
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import { openCommandPalette } from "../../commandPaletteBus";
 import { namedClipboardTarget, writeTextToClipboard } from "../../hooks/useCopyToClipboard";
@@ -36,6 +42,7 @@ import { useUiStateStore } from "../../uiStateStore";
 import { cn } from "~/lib/utils";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "../ui/preview-card";
+import { useSidebar } from "../ui/sidebar";
 import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
@@ -98,6 +105,7 @@ import {
   useProjectRailDragWidth,
   useProjectRailLayout,
   useProjectRailVisible,
+  useThreadHeaderVisible,
 } from "./projectRailVisibility";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import { textDirection } from "~/textDirection";
@@ -447,12 +455,14 @@ function RailFooterButton({
   children,
   buttonRef,
   active = false,
+  pressed,
   named = false,
   opensMenu = false,
 }: {
   named?: boolean;
   opensMenu?: boolean;
   active?: boolean;
+  pressed?: boolean;
   label: string;
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
@@ -467,6 +477,7 @@ function RailFooterButton({
             type="button"
             aria-label={label}
             aria-current={active ? "page" : undefined}
+            aria-pressed={pressed}
             aria-haspopup={opensMenu ? "menu" : undefined}
             className={named ? ROW_CLASS : ITEM_CLASS}
             onClick={onClick}
@@ -503,6 +514,25 @@ const railCollisionDetection: CollisionDetection = (args) => {
 function RailEndDropZone() {
   const { setNodeRef } = useDroppable({ id: "end" });
   return <div ref={setNodeRef} aria-hidden="true" className="min-h-6 w-full flex-1" />;
+}
+
+function ThreadHeaderToggle({ named }: { named: boolean }) {
+  const [headerVisible, setHeaderVisible] = useThreadHeaderVisible();
+  const { open, setOpen } = useSidebar();
+  const shown = headerVisible && open;
+  return (
+    <RailFooterButton
+      label="Search and project picker"
+      named={named}
+      pressed={shown}
+      onClick={() => {
+        setHeaderVisible(!shown);
+        if (!open) setOpen(true);
+      }}
+    >
+      <PanelTopIcon className={cn("size-4.5", !shown && "opacity-60")} />
+    </RailFooterButton>
+  );
 }
 
 /** Rail groups retain manual order independently of the sidebar's activity sort. */
@@ -1047,6 +1077,9 @@ export const ProjectRail = memo(function ProjectRail() {
           <LayersIcon className="size-4.5" />
         </RailFooterButton>
       )}
+      <div className={cn(named && "px-1.5")}>
+        <ThreadHeaderToggle named={named} />
+      </div>
 
       <div
         className={cn(
