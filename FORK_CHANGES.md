@@ -1,5 +1,13 @@
 # Fork Changes
 
+## Code block header covering the first line, 2026-12-24
+
+- Removed the fork's old `.chat-markdown-codeblock` rules from `apps/web/src/index.css`. Their
+  `overflow: hidden` overrode upstream's `overflow-clip`, so the sticky header (#64421) stuck to the
+  code block instead of the chat and sat 24px too low, over the code. The component's own classes
+  already set the margin, radius and header layout, and nothing set `data-editor-theme-type` any more.
+- Validation: `vp run check`. Not viewed in a browser.
+
 ## Hidden header above the threads, 2026-12-24
 
 - The area above the thread list (sidebar button, wordmark, back and forward, search, new thread,
